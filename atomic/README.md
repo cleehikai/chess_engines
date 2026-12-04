@@ -1,5 +1,10 @@
 # Atomic Chess Lab
 
+> **Repository note (2026-11-11).** The shared variant hub at the repo root
+> (`python run_ui.py`) now serves this lab's engine and puzzles alongside
+> 3-Check. Standard chess was removed; this lab, its trainer, and its
+> measurement harness remain.
+
 A measurement-first workbench for atomic chess engines.
 
 The question is **not** "can I build an atomic engine" — it is **"which way of

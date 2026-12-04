@@ -33,7 +33,7 @@ from lab import config
 
 DB_PATH: Path = config.DATA / "trainer.sqlite"
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 11
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -50,6 +50,12 @@ CREATE TABLE IF NOT EXISTS games (
     rated         INTEGER NOT NULL,
     speed         TEXT,
     source        TEXT,               -- lobby / arena / ai / friend ...
+    -- Whose corpus this game belongs to: 'me' for an imported account whose
+    -- mistakes are the subject of every personal report, 'reference' for a
+    -- strong player imported so their games can feed puzzles and the pattern
+    -- pool on request. `my_color` still names the side the account played, so
+    -- review/pattern queries work unchanged once the pool is chosen.
+    pool          TEXT NOT NULL DEFAULT 'me',
     created_at    INTEGER,            -- ms since epoch, from Lichess
     white         TEXT,
     black         TEXT,
@@ -65,6 +71,7 @@ CREATE TABLE IF NOT EXISTS games (
 );
 
 CREATE INDEX IF NOT EXISTS games_account ON games(account, created_at);
+CREATE INDEX IF NOT EXISTS games_pool ON games(pool, created_at);
 CREATE INDEX IF NOT EXISTS games_pending ON games(analysed_nodes) WHERE analysed_nodes IS NULL;
 
 -- The analysis cache. `lines` is the MultiPV result from the side to move's
@@ -106,6 +113,69 @@ CREATE TABLE IF NOT EXISTS plies (
 
 CREATE INDEX IF NOT EXISTS plies_loss ON plies(loss DESC);
 CREATE INDEX IF NOT EXISTS plies_fen  ON plies(fen);
+
+-- The atomic concept signature of every judged ply, from the mover's point of
+-- view. Derived entirely from `plies` and pure Python (see `concepts.py`), so
+-- it may be dropped and rebuilt at any time — never `positions`.
+--
+-- `*_before` is the position the move was played in; `*_after` is after the
+-- played move; `*_best` is after the engine's move. `ref_uci` is the next
+-- ply's stored engine-best reply in the same game and `ref_type` says how it
+-- punishes the move: capture / check / quiet / unknown. `concepts_json` holds
+-- the full before / played / best vectors plus the played-minus-best delta.
+CREATE TABLE IF NOT EXISTS ply_concepts (
+    game_id        TEXT NOT NULL,
+    ply            INTEGER NOT NULL,
+    fuse_before    INTEGER NOT NULL,
+    fuse_after     INTEGER NOT NULL,
+    fuse_best      INTEGER,
+    latent_before  INTEGER NOT NULL,
+    latent_after   INTEGER NOT NULL,
+    intruders      INTEGER NOT NULL,
+    shared_fuses   INTEGER NOT NULL,
+    fuse_pressure  INTEGER NOT NULL,
+    blast_see_played REAL,
+    blast_see_best   REAL,
+    material_before  REAL,
+    material_after   REAL,
+    material_best    REAL,
+    ref_uci          TEXT,
+    ref_type         TEXT NOT NULL,   -- capture / check / quiet / unknown
+    concepts_json    TEXT NOT NULL,   -- full before/after/best vectors + deltas
+    PRIMARY KEY (game_id, ply),
+    FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS ply_concepts_game ON ply_concepts(game_id);
+
+-- The practice queue: personal positions worth drilling, derived from the
+-- diagnosed leaks. An item is the position *before* one of your mistakes+,
+-- together with the engine's move (the answer). Rows carry the SM-2-lite
+-- schedule state so a rebuild can be `INSERT OR IGNORE` without losing review
+-- history: the id is a content hash of (fen, solution), exactly like
+-- `puzzles.id`. Derived and rebuildable; it never touches `puzzles`,
+-- `puzzle_attempts` or `positions`.
+CREATE TABLE IF NOT EXISTS practice_items (
+    id           TEXT PRIMARY KEY,   -- sha1(fen4 + '|' + solution_uci)[:16]
+    concept      TEXT NOT NULL,      -- leak key / concept id
+    label        TEXT NOT NULL,
+    fen          TEXT NOT NULL,      -- 4-field FEN
+    solution_uci TEXT,
+    solution_san TEXT,
+    source       TEXT NOT NULL,      -- own_game / minimal_pair / tablebase
+    game_id      TEXT,
+    ply          INTEGER,
+    due_at       REAL NOT NULL,
+    stability    REAL NOT NULL,
+    ease         REAL NOT NULL,
+    reps         INTEGER NOT NULL,
+    lapses       INTEGER NOT NULL,
+    last_grade   INTEGER,
+    created_at   REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS practice_due ON practice_items(due_at);
+CREATE INDEX IF NOT EXISTS practice_concept ON practice_items(concept);
 
 -- The opening book, counted from the Lichess rated dumps. One row per
 -- (position, move). `fen` is a 4-field FEN — no halfmove or fullmove counter —
@@ -375,6 +445,7 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
 def _widen(db: sqlite3.Connection) -> None:
     """Add columns to tables that already exist, before the schema script runs."""
     _add_column(db, "puzzles", "pos_key", "TEXT")
+    _add_column(db, "games", "pool", "TEXT NOT NULL DEFAULT 'me'")
 
 
 def _current_version(db: sqlite3.Connection) -> int | None:
@@ -454,6 +525,18 @@ def _migrate(db: sqlite3.Connection) -> None:
     # `_SCHEMA` creates on the way in. `traps` and `trap_scans` are derived from
     # the book plus engine time and may be dropped and rescanned; `opening_names`
     # is authored and may not, for the same reason `repertoire` notes may not.
+    # v8 -> v9 added `ply_concepts`, which `_SCHEMA` creates on the way in. It is
+    # derived from `plies` and the pure-Python concept extractor, so a later
+    # migration may drop and rebuild it (`concepts.backfill_ply_concepts`); it
+    # never touches `plies`, and `positions` must never be touched.
+    # v9 -> v10 added `practice_items` (the phase 07 practice queue), which
+    # `_SCHEMA` creates on the way in. It is derived from `plies`,
+    # `ply_concepts` and the tablebase puzzles, and its rows are safe to
+    # rebuild; the scheduler state is cheap to regenerate and nothing here
+    # touches `puzzles`, `puzzle_attempts`, `positions` or authored repertoire.
+    # v10 -> v11 added `games.pool` (the column itself arrives in `_widen`).
+    # Existing rows are the user's own games, which is exactly the default, so
+    # the migration only has to let the default land.
     set_meta(db, "schema_version", str(SCHEMA_VERSION))
 
 
@@ -530,3 +613,49 @@ def cache_stats(db: sqlite3.Connection) -> dict[str, Any]:
         "SELECT COUNT(*) AS n, MIN(nodes) AS lo, MAX(nodes) AS hi FROM positions"
     ).fetchone()
     return {"positions": row["n"], "min_nodes": row["lo"], "max_nodes": row["hi"]}
+
+
+# -- per-ply concepts ------------------------------------------------------
+
+#: The columns `write_ply_concepts` fills, in table order after (game_id, ply).
+_PLY_CONCEPT_COLUMNS = (
+    "fuse_before", "fuse_after", "fuse_best",
+    "latent_before", "latent_after", "intruders", "shared_fuses",
+    "fuse_pressure", "blast_see_played", "blast_see_best",
+    "material_before", "material_after", "material_best",
+    "ref_uci", "ref_type", "concepts_json",
+)
+
+
+def write_ply_concepts(
+    db: sqlite3.Connection, game_id: str, records: list[dict[str, Any]]
+) -> None:
+    """Upsert `ply_concepts` rows for one game, in a single transaction.
+
+    Each record carries ``ply`` plus the columns above; records are derived and
+    idempotent, so `INSERT OR REPLACE` makes a re-run a no-op rather than a
+    duplicate-key error.
+    """
+    if not records:
+        return
+    columns = ", ".join(("game_id", "ply", *_PLY_CONCEPT_COLUMNS))
+    placeholders = ", ".join("?" for _ in range(len(_PLY_CONCEPT_COLUMNS) + 2))
+    rows = [
+        (game_id, int(record["ply"]), *(record[name] for name in _PLY_CONCEPT_COLUMNS))
+        for record in records
+    ]
+    db.executemany(
+        f"INSERT OR REPLACE INTO ply_concepts ({columns}) VALUES ({placeholders})",
+        rows,
+    )
+    db.commit()
+
+
+def cached_ply_concepts(
+    db: sqlite3.Connection, game_id: str, ply: int
+) -> dict[str, Any] | None:
+    """The stored concept row for one ply, or None."""
+    row = db.execute(
+        "SELECT * FROM ply_concepts WHERE game_id = ? AND ply = ?", (game_id, ply)
+    ).fetchone()
+    return dict(row) if row else None

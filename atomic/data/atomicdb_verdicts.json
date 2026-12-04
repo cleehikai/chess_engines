@@ -1,0 +1,5655 @@
+{
+  "fetched_at": 1794397225.7720814,
+  "note": "practical, not proven; use for provenance and triage, not as a replacement for the repo's own confirming pass.",
+  "source": "AtomicDB",
+  "verdicts": {
+    "3k1b1r/p2ppppp/2p5/q7/4n3/2N1PQ2/PPPP1PPP/R1B1K1NR w KQ - 1 6": {
+      "best_move": "f3e4",
+      "fen": "3k1b1r/p2ppppp/2p5/q7/4n3/2N1PQ2/PPPP1PPP/R1B1K1NR w KQ - 1 6",
+      "fetched_at": 1794393543.4498174,
+      "point": 756,
+      "proven": false,
+      "puzzle_ids": [
+        "5da0b9892a02ce04"
+      ],
+      "score": 855,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "4kbnr/p1pp2pp/4p3/1B3p2/8/2P1P1P1/P2P1P1P/4K1NR b Kk - 1 6": {
+      "best_move": null,
+      "fen": "4kbnr/p1pp2pp/4p3/1B3p2/8/2P1P1P1/P2P1P1P/4K1NR b Kk - 1 6",
+      "fetched_at": 1794393196.723968,
+      "point": -112,
+      "proven": false,
+      "puzzle_ids": [
+        "034548fc517de3bc"
+      ],
+      "score": -112,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "4kbnr/p1pp2pp/4p3/5p2/1q6/4P1P1/PPPP1P1P/RNB1KBNR w KQk - 1 5": {
+      "best_move": "c2c3",
+      "fen": "4kbnr/p1pp2pp/4p3/5p2/1q6/4P1P1/PPPP1P1P/RNB1KBNR w KQk - 1 5",
+      "fetched_at": 1794392938.3086667,
+      "point": 9,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 10,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "9eab2a5de809f807"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "4kbnr/p2p3p/2p1ppp1/8/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQk - 1 7": {
+      "best_move": "c2c3",
+      "fen": "4kbnr/p2p3p/2p1ppp1/8/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQk - 1 7",
+      "fetched_at": 1794392949.4010494,
+      "point": 12,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 41,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b8f70fae8b1bae46"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "4kbnr/p2p3p/2p1ppp1/8/7q/4PNP1/PPPP1P1P/RNB1KB1R b KQk - 0 6": {
+      "best_move": "h4b4",
+      "fen": "4kbnr/p2p3p/2p1ppp1/8/7q/4PNP1/PPPP1P1P/RNB1KB1R b KQk - 0 6",
+      "fetched_at": 1794393157.1264095,
+      "point": -53,
+      "proven": false,
+      "puzzle_ids": [
+        "23dc1fc14e2b027a"
+      ],
+      "score": -41,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1b1kb1r/pp4pp/2np4/1B2pP2/3PP2q/7P/PPP3P1/R2QK2R w KQkq - 1 12": {
+      "best_move": "g2g3",
+      "fen": "r1b1kb1r/pp4pp/2np4/1B2pP2/3PP2q/7P/PPP3P1/R2QK2R w KQkq - 1 12",
+      "fetched_at": 1794393099.7510047,
+      "point": 287,
+      "proven": false,
+      "puzzle_ids": [
+        "0ddb48c63c96e4e6"
+      ],
+      "score": 207,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1b1kb1r/pppp2p1/2n2q1n/4Np1p/1P1Pp2P/4P3/P1P2PP1/RNBQKB1R b KQkq - 4 8": {
+      "best_move": "d7d5",
+      "fen": "r1b1kb1r/pppp2p1/2n2q1n/4Np1p/1P1Pp2P/4P3/P1P2PP1/RNBQKB1R b KQkq - 4 8",
+      "fetched_at": 1794393132.763466,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [
+        "3851fc2a2642ca70"
+      ],
+      "score": 13,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1b3nr/ppQp1k1p/2n1ppp1/8/1q6/4P3/PP1P1PPP/RNB1KB1R w KQ - 1 13": {
+      "best_move": "b1c3",
+      "fen": "r1b3nr/ppQp1k1p/2n1ppp1/8/1q6/4P3/PP1P1PPP/RNB1KB1R w KQ - 1 13",
+      "fetched_at": 1794393562.5910501,
+      "point": 889,
+      "proven": false,
+      "puzzle_ids": [
+        "4fdeb6c9aa9b8875"
+      ],
+      "score": 852,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bk1bnr/pppp1ppp/4pqB1/2n5/8/2P1PN2/PP1P1PPP/RNBQK2R w KQ - 5 6": {
+      "best_move": "d1a4",
+      "fen": "r1bk1bnr/pppp1ppp/4pqB1/2n5/8/2P1PN2/PP1P1PPP/RNBQK2R w KQ - 5 6",
+      "fetched_at": 1794393337.6907225,
+      "point": 342,
+      "proven": false,
+      "puzzle_ids": [
+        "40a8366f0690dac9"
+      ],
+      "score": 336,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bq1bnr/pp1p1k1p/1Qn1ppp1/8/2B5/4P3/PPPP1PPP/RNB1K2R b KQ - 5 8": {
+      "best_move": "f7g7",
+      "fen": "r1bq1bnr/pp1p1k1p/1Qn1ppp1/8/2B5/4P3/PPPP1PPP/RNB1K2R b KQ - 5 8",
+      "fetched_at": 1794393143.3768187,
+      "point": -362,
+      "proven": false,
+      "puzzle_ids": [
+        "9189a32098a11f5b"
+      ],
+      "score": -375,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bq1k1r/ppNp2pp/n1p1p2n/5p2/1b1PP1P1/2P5/PP3P1P/RNBQKB1R b KQ - 0 9": {
+      "best_move": null,
+      "fen": "r1bq1k1r/ppNp2pp/n1p1p2n/5p2/1b1PP1P1/2P5/PP3P1P/RNBQKB1R b KQ - 0 9",
+      "fetched_at": 1794393576.8264523,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "97a5364fbf5b06e0"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqk1nr/pp1p2pp/2n1pp2/1B6/1b1PP3/5N2/PPP2PPP/R1BQK2R w KQkq - 1 7": {
+      "best_move": "c2c3",
+      "fen": "r1bqk1nr/pp1p2pp/2n1pp2/1B6/1b1PP3/5N2/PPP2PPP/R1BQK2R w KQkq - 1 7",
+      "fetched_at": 1794392934.5786893,
+      "point": 747,
+      "proven": false,
+      "puzzle_ids": [
+        "75d450e36b6531ad"
+      ],
+      "score": 1286,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "75d450e36b6531ad"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqk1nr/pppp2pp/8/4ppN1/1b5P/8/PP1PPPP1/RNBQKB1R w KQkq - 1 6": {
+      "best_move": "b1c3",
+      "fen": "r1bqk1nr/pppp2pp/8/4ppN1/1b5P/8/PP1PPPP1/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392943.8095386,
+      "point": 600,
+      "proven": false,
+      "puzzle_ids": [
+        "7a493a00c9a612eb"
+      ],
+      "score": 619,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7a493a00c9a612eb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqk2r/pp1p2pp/2n1pp1n/1B6/1b1PP1P1/5N2/PPP2P1P/R1BQK2R w KQkq - 1 8": {
+      "best_move": "c2c3",
+      "fen": "r1bqk2r/pp1p2pp/2n1pp1n/1B6/1b1PP1P1/5N2/PPP2P1P/R1BQK2R w KQkq - 1 8",
+      "fetched_at": 1794393429.7899928,
+      "point": 23,
+      "proven": false,
+      "puzzle_ids": [
+        "1aa3a84c5e487cb7"
+      ],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkb1r/pppp1ppp/2n1pn2/8/2B5/4PQ2/PPPP1PPP/RNB1K1NR w KQkq - 0 4": {
+      "best_move": null,
+      "fen": "r1bqkb1r/pppp1ppp/2n1pn2/8/2B5/4PQ2/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "fetched_at": 1794393341.261233,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "f4cb1413b2fded92"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkb1r/ppppp1pp/2n2p2/8/8/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": null,
+      "fen": "r1bqkb1r/ppppp1pp/2n2p2/8/8/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794393338.5451822,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "ea58370c6188099f"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/1p1p3p/4ppp1/8/8/4P3/PPPP1PPP/RNB1KB1R w KQkq - 0 8": {
+      "best_move": "f1b5",
+      "fen": "r1bqkbnr/1p1p3p/4ppp1/8/8/4P3/PPPP1PPP/RNB1KB1R w KQkq - 0 8",
+      "fetched_at": 1794393352.7834637,
+      "point": 530,
+      "proven": false,
+      "puzzle_ids": [
+        "cef7b961ec1f5d7e"
+      ],
+      "score": 838,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pp1p1p1p/1Qn1p1p1/8/8/4P3/PPPP1PPP/R1B1KBNR b KQkq - 3 6": {
+      "best_move": "d8f6",
+      "fen": "r1bqkbnr/pp1p1p1p/1Qn1p1p1/8/8/4P3/PPPP1PPP/R1B1KBNR b KQkq - 3 6",
+      "fetched_at": 1794392786.1552727,
+      "point": -99,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -99,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8364d331ae6c3d5e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pp1p2pp/2p1N3/1B2pp2/1n1PP3/8/PPP2PPP/RNBQK2R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pp1p2pp/2p1N3/1B2pp2/1n1PP3/8/PPP2PPP/RNBQK2R b KQkq - 1 6",
+      "fetched_at": 1794393044.311705,
+      "point": 832,
+      "proven": false,
+      "puzzle_ids": [
+        "0beff3a00c30985c"
+      ],
+      "score": 832,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pp1ppppp/n1p5/2N5/8/8/PPPPPPPP/R1BQKBNR b KQkq - 3 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pp1ppppp/n1p5/2N5/8/8/PPPPPPPP/R1BQKBNR b KQkq - 3 3",
+      "fetched_at": 1794392867.9721603,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a896cc1bc2977989"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/ppp3pp/8/4pp1Q/1n1PP3/8/PPP2PPP/RNB1KB1R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "r1bqkbnr/ppp3pp/8/4pp1Q/1n1PP3/8/PPP2PPP/RNB1KB1R b KQkq - 1 6",
+      "fetched_at": 1794393047.5291257,
+      "point": 791,
+      "proven": false,
+      "puzzle_ids": [
+        "985984cab399957f"
+      ],
+      "score": 791,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1pp1/2n1p2p/7Q/2B5/4P2N/PPPP1PPP/RNB1K2R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppp1pp1/2n1p2p/7Q/2B5/4P2N/PPPP1PPP/RNB1K2R b KQkq - 1 4",
+      "fetched_at": 1794393569.4516132,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "f684ca1e6761536b"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1pp1/4p2p/8/1n2PN2/2P3P1/PP1P1P1P/RNBQKB1R b KQkq - 0 5": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppp1pp1/4p2p/8/1n2PN2/2P3P1/PP1P1P1P/RNBQKB1R b KQkq - 0 5",
+      "fetched_at": 1794393254.794374,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "bb4ec89141474354"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1pp1/n3p2p/1B6/3PP3/7N/PPP2PPP/RNBQK2R b KQkq - 2 4": {
+      "best_move": "c7c6",
+      "fen": "r1bqkbnr/pppp1pp1/n3p2p/1B6/3PP3/7N/PPP2PPP/RNBQK2R b KQkq - 2 4",
+      "fetched_at": 1794393426.7620566,
+      "point": -3,
+      "proven": false,
+      "puzzle_ids": [
+        "8fab1c5d90647038"
+      ],
+      "score": -18,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1pp1/n3p2p/1B6/5N2/4P3/PPPP1PPP/RNBQK2R b KQkq - 3 4": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppp1pp1/n3p2p/1B6/5N2/4P3/PPPP1PPP/RNBQK2R b KQkq - 3 4",
+      "fetched_at": 1794393469.6083798,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "e77a050ad62e6033"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1ppp/2n1p3/7Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppp1ppp/2n1p3/7Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392951.2682498,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7e5e926806ae3d25"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 2 3": {
+      "best_move": "d7d5",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 2 3",
+      "fetched_at": 1794392789.5071728,
+      "point": -163,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -222,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6382df2ae0b2bf21"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp1ppp/8/4p1N1/1n1PP3/8/PPP2PPP/RNBQKB1R b KQkq - 2 4": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppp1ppp/8/4p1N1/1n1PP3/8/PPP2PPP/RNBQKB1R b KQkq - 2 4",
+      "fetched_at": 1794393049.882957,
+      "point": -67,
+      "proven": false,
+      "puzzle_ids": [
+        "64437de16f7192c9"
+      ],
+      "score": -67,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp2pp/2n5/4pp2/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4": {
+      "best_move": "f3d5",
+      "fen": "r1bqkbnr/pppp2pp/2n5/4pp2/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4",
+      "fetched_at": 1794393428.2340233,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "84c94f77029c985b"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "r1bqkbnr/pppp2pp/4N3/4pp2/1n1PP3/8/PPP2PPP/RNBQKB1R b KQkq - 1 5": {
+      "best_move": "d7e6",
+      "fen": "r1bqkbnr/pppp2pp/4N3/4pp2/1n1PP3/8/PPP2PPP/RNBQKB1R b KQkq - 1 5",
+      "fetched_at": 1794393048.7486615,
+      "point": 516,
+      "proven": false,
+      "puzzle_ids": [
+        "946f7f7a6b7eddf9"
+      ],
+      "score": 526,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppp2pp/8/4ppN1/3n3P/2P5/PP1PPPP1/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "c3d4",
+      "fen": "r1bqkbnr/pppp2pp/8/4ppN1/3n3P/2P5/PP1PPPP1/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392948.3052616,
+      "point": 600,
+      "proven": false,
+      "puzzle_ids": [
+        "afcc683313230f57"
+      ],
+      "score": 619,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c243bc55a9303365"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/ppppp1pp/2n2p2/8/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 2 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/ppppp1pp/2n2p2/8/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 2 3",
+      "fetched_at": 1794392814.6730435,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a42aff9ffa53a16b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/ppppp1pp/2n2p2/8/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 2 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/ppppp1pp/2n2p2/8/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 2 3",
+      "fetched_at": 1794392823.8261645,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8c4ad062b9fa063c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/ppppp1pp/2n5/8/8/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 0 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/ppppp1pp/2n5/8/8/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 0 3",
+      "fetched_at": 1794392842.5902503,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "50321a91152006d8"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/ppppp1pp/5p2/8/1n6/3P1N2/PPPQPPPP/RNB1KB1R w KQkq - 3 4": {
+      "best_move": null,
+      "fen": "r1bqkbnr/ppppp1pp/5p2/8/1n6/3P1N2/PPPQPPPP/RNB1KB1R w KQkq - 3 4",
+      "fetched_at": 1794393519.4546366,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "fc0649f75f01e911"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppppp1p/2n3p1/8/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppppp1p/2n3p1/8/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392798.4201176,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "72232b868a129578"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppppppp/2n5/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2": {
+      "best_move": "f7f6",
+      "fen": "r1bqkbnr/pppppppp/2n5/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2",
+      "fetched_at": 1794392844.2238863,
+      "point": -259,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -253,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0aa4948e300adeaa"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppppppp/2n5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppppppp/2n5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2",
+      "fetched_at": 1794392811.6018693,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8413f6a9a6d255fc"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppppppp/2n5/8/2B5/4P3/PPPP1PPP/RNBQK1NR b KQkq - 2 2": {
+      "best_move": null,
+      "fen": "r1bqkbnr/pppppppp/2n5/8/2B5/4P3/PPPP1PPP/RNBQK1NR b KQkq - 2 2",
+      "fetched_at": 1794392810.7900345,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6ce98e5c942a6d07"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r1bqkbnr/pppppppp/n7/8/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 2 2": {
+      "best_move": "h3g5",
+      "fen": "r1bqkbnr/pppppppp/n7/8/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 2 2",
+      "fetched_at": 1794393191.760555,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "c62fe29ea323af15"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "r2qkbnr/ppp1p1pp/n7/1B1p4/8/1P2PP2/P1PP2PP/RNBQK2R b KQkq - 2 6": {
+      "best_move": null,
+      "fen": "r2qkbnr/ppp1p1pp/n7/1B1p4/8/1P2PP2/P1PP2PP/RNBQK2R b KQkq - 2 6",
+      "fetched_at": 1794393357.7619522,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "b1813d79307ddc84"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r2qkbnr/ppp3pp/n3p3/3p4/1P1P4/3BPP2/P1P3PP/RNBQK2R b KQkq - 0 7": {
+      "best_move": null,
+      "fen": "r2qkbnr/ppp3pp/n3p3/3p4/1P1P4/3BPP2/P1P3PP/RNBQK2R b KQkq - 0 7",
+      "fetched_at": 1794393505.351338,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "dff34ab8f40e410d"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "r3k1nr/pp1p2pp/2p1pp2/8/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 6": {
+      "best_move": null,
+      "fen": "r3k1nr/pp1p2pp/2p1pp2/8/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392965.3441544,
+      "point": 1865,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1865,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f3a587634876f97c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r3k1nr/pp3p1p/4p1p1/3p4/1b6/4P3/PPPP1PPP/RNB1KBNR w KQkq - 1 5": {
+      "best_move": null,
+      "fen": "r3k1nr/pp3p1p/4p1p1/3p4/1b6/4P3/PPPP1PPP/RNB1KBNR w KQkq - 1 5",
+      "fetched_at": 1794392874.7035205,
+      "point": 1341,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1341,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f665088041eeb92b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r3k1nr/pp5p/4p1p1/3p4/1b6/4P3/PPPP1PPP/RNB1KB1R w KQkq - 1 7": {
+      "best_move": "b1c3",
+      "fen": "r3k1nr/pp5p/4p1p1/3p4/1b6/4P3/PPPP1PPP/RNB1KB1R w KQkq - 1 7",
+      "fetched_at": 1794392927.3323424,
+      "point": 1110,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1110,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7104dc84339644dd"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r3kb1r/pp1p2pp/4pp1n/8/8/7N/PPPPPPPP/R1BQKB1R b KQkq - 0 4": {
+      "best_move": "h6g4",
+      "fen": "r3kb1r/pp1p2pp/4pp1n/8/8/7N/PPPPPPPP/R1BQKB1R b KQkq - 0 4",
+      "fetched_at": 1794393601.306901,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "b4aeb5c40d5dcea9"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "r3kb1r/pp1p2pp/4pp1n/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 4": {
+      "best_move": null,
+      "fen": "r3kb1r/pp1p2pp/4pp1n/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 4",
+      "fetched_at": 1794392966.9559395,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ab4ee3ee4d481541"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r3kb1r/pp1p2pp/4pp2/4N3/6n1/8/PPPPPPPP/R1BQKB1R b KQkq - 2 5": {
+      "best_move": null,
+      "fen": "r3kb1r/pp1p2pp/4pp2/4N3/6n1/8/PPPPPPPP/R1BQKB1R b KQkq - 2 5",
+      "fetched_at": 1794392909.0537539,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a5c77f14f10ed762"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "r4rk1/1p1p3p/p3p1p1/5p2/8/4P3/PP1P2PP/RNB1KB1R b KQ - 0 11": {
+      "best_move": null,
+      "fen": "r4rk1/1p1p3p/p3p1p1/5p2/8/4P3/PP1P2PP/RNB1KB1R b KQ - 0 11",
+      "fetched_at": 1794393194.2660356,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "6b3def1ec314d0b4"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1k1b1r/ppp1pppp/3q1nB1/3p4/8/4PQ2/PPPP1PPP/RNB1K2R w KQ - 4 6": {
+      "best_move": "f3d5",
+      "fen": "rn1k1b1r/ppp1pppp/3q1nB1/3p4/8/4PQ2/PPPP1PPP/RNB1K2R w KQ - 4 6",
+      "fetched_at": 1794392817.17809,
+      "point": 206,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 264,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d4416707cb0fc01f"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qk2r/pp4pp/2p4n/1B1ppbN1/1b1P2P1/2N5/PPP1QP1P/R1B1K2R w KQkq - 2 10": {
+      "best_move": null,
+      "fen": "rn1qk2r/pp4pp/2p4n/1B1ppbN1/1b1P2P1/2N5/PPP1QP1P/R1B1K2R w KQkq - 2 10",
+      "fetched_at": 1794393488.2500947,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "417accc97c1eceb9"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1qk2r/pp4pp/2p4n/3pp3/1b1P3P/2N5/PPP1QP2/R1B1KB1R w KQkq - 0 10": {
+      "best_move": "d4e5",
+      "fen": "rn1qk2r/pp4pp/2p4n/3pp3/1b1P3P/2N5/PPP1QP2/R1B1KB1R w KQkq - 0 10",
+      "fetched_at": 1794393449.4418652,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "22fd30ae1eba1428"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rn1qkb1r/p1p1p1pp/5p1B/1p1p4/3PP1b1/8/PPP2PPP/RN1QKB1R w KQkq - 2 7": {
+      "best_move": "f2f3",
+      "fen": "rn1qkb1r/p1p1p1pp/5p1B/1p1p4/3PP1b1/8/PPP2PPP/RN1QKB1R w KQkq - 2 7",
+      "fetched_at": 1794393265.125912,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [
+        "57294f3e045dc88d"
+      ],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkb1r/ppp1p1pp/5n2/3p2B1/3PP1b1/8/PPP2PPP/RN1QKB1R w KQkq - 1 6": {
+      "best_move": "f2f3",
+      "fen": "rn1qkb1r/ppp1p1pp/5n2/3p2B1/3PP1b1/8/PPP2PPP/RN1QKB1R w KQkq - 1 6",
+      "fetched_at": 1794392946.2440417,
+      "point": -64,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a1c5d424ed8088b5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkb1r/ppp1p1pp/5p2/3p4/3PP1b1/8/PPP2PPP/RNBQKB1R w KQkq - 1 6": {
+      "best_move": "f2f3",
+      "fen": "rn1qkb1r/ppp1p1pp/5p2/3p4/3PP1b1/8/PPP2PPP/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392916.4574463,
+      "point": 354,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 359,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0eaa641832a157f4"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkb1r/ppp1pppp/3p1n2/5b2/8/3BPQ1N/PPPP1PPP/RNB1K2R b KQkq - 3 4": {
+      "best_move": "f6e4",
+      "fen": "rn1qkb1r/ppp1pppp/3p1n2/5b2/8/3BPQ1N/PPPP1PPP/RNB1K2R b KQkq - 3 4",
+      "fetched_at": 1794393321.180314,
+      "point": -41,
+      "proven": false,
+      "puzzle_ids": [
+        "4e4988def217b258"
+      ],
+      "score": -41,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/p1p3pp/4p3/1p1p4/3P4/2NBPP2/PPP3PP/R1BQK2R b KQkq - 1 7": {
+      "best_move": null,
+      "fen": "rn1qkbnr/p1p3pp/4p3/1p1p4/3P4/2NBPP2/PPP3PP/R1BQK2R b KQkq - 1 7",
+      "fetched_at": 1794393091.9642315,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "a3cf6de26118ad08"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/pp2p1pp/2p2p2/3p2N1/4P1b1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 2 5": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/pp2p1pp/2p2p2/3p2N1/4P1b1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 2 5",
+      "fetched_at": 1794392924.3422616,
+      "point": 922,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1285,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a0ff434fe6e76c86"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1p1pp/3p1p2/8/6b1/3BPQ2/PPPP1PPP/RNB1K1NR w KQkq - 2 4": {
+      "best_move": "d3g6",
+      "fen": "rn1qkbnr/ppp1p1pp/3p1p2/8/6b1/3BPQ2/PPPP1PPP/RNB1K1NR w KQkq - 2 4",
+      "fetched_at": 1794393229.2084987,
+      "point": 9995,
+      "proven": true,
+      "puzzle_ids": [
+        "94a4c666fcefc3b7"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rn1qkbnr/ppp1p1pp/4Np2/3p1b2/8/4PP2/PPPP2PP/RNBQKB1R b KQkq - 2 5": {
+      "best_move": "f5e6",
+      "fen": "rn1qkbnr/ppp1p1pp/4Np2/3p1b2/8/4PP2/PPPP2PP/RNBQKB1R b KQkq - 2 5",
+      "fetched_at": 1794392993.9609506,
+      "point": -262,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -271,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c47395bb644162e5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1p1pp/5p2/1N1p4/6b1/8/PPPPPPPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/ppp1p1pp/5p2/1N1p4/6b1/8/PPPPPPPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392879.082554,
+      "point": 955,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1018,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "14f351e664aee080"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1p1pp/5p2/3p2N1/6b1/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/ppp1p1pp/5p2/3p2N1/6b1/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392884.7473006,
+      "point": 609,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 803,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "233399cb37dca92a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1p1pp/5p2/3p4/3PP1b1/7N/PPP2PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/ppp1p1pp/5p2/3p4/3PP1b1/7N/PPP2PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392944.8518198,
+      "point": 554,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 525,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "cff77a0363057773"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1p1pp/5p2/3p4/8/4PQ2/PPPP1PPP/RNB1KB1R w KQkq - 0 4": {
+      "best_move": null,
+      "fen": "rn1qkbnr/ppp1p1pp/5p2/3p4/8/4PQ2/PPPP1PPP/RNB1KB1R w KQkq - 0 4",
+      "fetched_at": 1794393158.1180232,
+      "point": 969,
+      "proven": false,
+      "puzzle_ids": [
+        "f4b38ca99749c16e"
+      ],
+      "score": 969,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1pppp/8/1N1p4/6b1/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/ppp1pppp/8/1N1p4/6b1/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392829.9025471,
+      "point": 972,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1067,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "9fbd575477fc416a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp1pppp/8/3p4/3P2b1/2N5/PPP1PPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "f2f3",
+      "fen": "rn1qkbnr/ppp1pppp/8/3p4/3P2b1/2N5/PPP1PPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392911.661399,
+      "point": 372,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 479,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a62637c03c2c7ff3"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn1qkbnr/ppp3pp/4p3/3p3Q/8/4P3/PPPP2PP/RNB1KB1R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rn1qkbnr/ppp3pp/4p3/3p3Q/8/4P3/PPPP2PP/RNB1KB1R b KQkq - 1 6",
+      "fetched_at": 1794392995.7332273,
+      "point": -33,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -33,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d3c1567163726605"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rn2kbnr/ppp1qNpp/4pp2/1B1p4/6b1/4PQ2/PPPP1PPP/RNB1K2R b KQkq - 3 6": {
+      "best_move": "c7c6",
+      "fen": "rn2kbnr/ppp1qNpp/4pp2/1B1p4/6b1/4PQ2/PPPP1PPP/RNB1K2R b KQkq - 3 6",
+      "fetched_at": 1794393360.1529908,
+      "point": -136,
+      "proven": false,
+      "puzzle_ids": [
+        "752f8262e7370655"
+      ],
+      "score": -165,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/p1pp1ppp/4p3/1p6/8/4PN2/PP1P1PPP/RNB1K2R w KQkq - 0 7": {
+      "best_move": "f3e5",
+      "fen": "rnb1k1nr/p1pp1ppp/4p3/1p6/8/4PN2/PP1P1PPP/RNB1K2R w KQkq - 0 7",
+      "fetched_at": 1794393333.289243,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "1773bf76495f0a25"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnb1k1nr/pp1p1p1p/2p1p1p1/1B2Q3/1b5q/2N1P3/PPPP1PPP/R1B1K1NR w KQkq - 2 6": {
+      "best_move": "g2g3",
+      "fen": "rnb1k1nr/pp1p1p1p/2p1p1p1/1B2Q3/1b5q/2N1P3/PPPP1PPP/R1B1K1NR w KQkq - 2 6",
+      "fetched_at": 1794392950.418185,
+      "point": 177,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 160,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1bd423035ec29bff"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pp1p2pp/5p2/2b1p3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1k1nr/pp1p2pp/5p2/2b1p3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392859.3877487,
+      "point": 1550,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1550,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5d2be9517157a854"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/4p3/1N6/1b2q3/2P3P1/PP1PPP1P/R1BQKBNR w KQkq - 1 5": {
+      "best_move": "e2e3",
+      "fen": "rnb1k1nr/pppp1ppp/4p3/1N6/1b2q3/2P3P1/PP1PPP1P/R1BQKBNR w KQkq - 1 5",
+      "fetched_at": 1794393482.3022861,
+      "point": 243,
+      "proven": false,
+      "puzzle_ids": [
+        "b9055a94e4743778"
+      ],
+      "score": 228,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/4p3/1N6/1b5q/2P5/PP1PPPPP/R1BQKBNR w KQkq - 1 4": {
+      "best_move": "g2g3",
+      "fen": "rnb1k1nr/pppp1ppp/4p3/1N6/1b5q/2P5/PP1PPPPP/R1BQKBNR w KQkq - 1 4",
+      "fetched_at": 1794393476.3729253,
+      "point": 220,
+      "proven": false,
+      "puzzle_ids": [
+        "10bbca2b43807f47"
+      ],
+      "score": 228,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/4p3/8/8/4PN2/P2P1PPP/4K2R w Kkq - 0 6": {
+      "best_move": null,
+      "fen": "rnb1k1nr/pppp1ppp/4p3/8/8/4PN2/P2P1PPP/4K2R w Kkq - 0 6",
+      "fetched_at": 1794393597.9196963,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "038547e52d2edce4"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/4pq2/8/1b6/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 4 4": {
+      "best_move": "c2c3",
+      "fen": "rnb1k1nr/pppp1ppp/4pq2/8/1b6/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "fetched_at": 1794392892.1915882,
+      "point": 40,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 19,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a7b74903f098e675"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/2b1p3/4P3/2P5/PP1P1PPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "d2d4",
+      "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/4P3/2P5/PP1P1PPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392841.1427724,
+      "point": 1854,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1886,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "023dcc1859b0467f"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/2b1p3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392831.6507382,
+      "point": 1416,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1521,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "14a1baccc166e859"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/2b1p3/8/2N5/PPPPPPPP/R1BQKB1R w KQkq - 2 4": {
+      "best_move": "d2d4",
+      "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/8/2N5/PPPPPPPP/R1BQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392828.9667616,
+      "point": 1007,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1080,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "dd72c5e6b4e6f046"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "c2c3",
+      "fen": "rnb1k1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392957.7422357,
+      "point": 1596,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1648,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5a7d96fc48c43317"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/4p3/1b2P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnb1k1nr/pppp1ppp/8/4p3/1b2P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392904.3722956,
+      "point": 1187,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1288,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "059fff6dfb7606b3"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp1ppp/8/4p3/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnb1k1nr/pppp1ppp/8/4p3/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392902.791275,
+      "point": 771,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 801,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8a04fbdf65de7d5b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp2pp/4p3/1N3p2/1b5q/2P1P3/PP1P1PPP/RNBQKB1R w KQkq - 2 6": {
+      "best_move": "g2g3",
+      "fen": "rnb1k1nr/pppp2pp/4p3/1N3p2/1b5q/2P1P3/PP1P1PPP/RNBQKB1R w KQkq - 2 6",
+      "fetched_at": 1794392937.2909462,
+      "point": 681,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 822,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "fcd7342465c7ed44"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp2pp/8/2b2p2/8/6P1/PPPPPP1P/RNBQKB1R w KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1k1nr/pppp2pp/8/2b2p2/8/6P1/PPPPPP1P/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392919.3949118,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8a1c6f9a01eb2f18"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k1nr/pppp3p/4p1p1/5p2/1b6/4PN2/PPPP1PPP/RNB1KB1R w KQkq - 2 6": {
+      "best_move": "c2c3",
+      "fen": "rnb1k1nr/pppp3p/4p1p1/5p2/1b6/4PN2/PPPP1PPP/RNB1KB1R w KQkq - 2 6",
+      "fetched_at": 1794392966.222774,
+      "point": 28,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 20,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3575d3f01114c65d"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k2r/2pp1ppp/p3p3/8/1bN5/2P1P3/PP1P1PPP/R1BK1B1R w kq - 2 9": {
+      "best_move": "c4e5",
+      "fen": "rnb1k2r/2pp1ppp/p3p3/8/1bN5/2P1P3/PP1P1PPP/R1BK1B1R w kq - 2 9",
+      "fetched_at": 1794393328.7988021,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "83c4ff826bda66a1"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnb1k2r/p1pp1ppp/3bpq2/1p6/3Q2n1/2P1PN2/PP1P1PPP/RNBK1B1R w kq - 4 7": {
+      "best_move": "f3g5",
+      "fen": "rnb1k2r/p1pp1ppp/3bpq2/1p6/3Q2n1/2P1PN2/PP1P1PPP/RNBK1B1R w kq - 4 7",
+      "fetched_at": 1794393356.8736634,
+      "point": 1071,
+      "proven": false,
+      "puzzle_ids": [
+        "500db4c060361e53"
+      ],
+      "score": 1025,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k2r/p1pp1ppp/4p2n/1pb1Nq2/Q2P4/2P1P3/PP3PPP/RNBK1B1R b kq - 3 7": {
+      "best_move": null,
+      "fen": "rnb1k2r/p1pp1ppp/4p2n/1pb1Nq2/Q2P4/2P1P3/PP3PPP/RNBK1B1R b kq - 3 7",
+      "fetched_at": 1794393443.4024627,
+      "point": 680,
+      "proven": false,
+      "puzzle_ids": [
+        "5fd8a76d287bf3b3"
+      ],
+      "score": 680,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k2r/p1pp1ppp/4pq2/1p5Q/8/2N5/PP1P1PPP/R1BK3R b kq - 1 9": {
+      "best_move": null,
+      "fen": "rnb1k2r/p1pp1ppp/4pq2/1p5Q/8/2N5/PP1P1PPP/R1BK3R b kq - 1 9",
+      "fetched_at": 1794393309.3616245,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "a55a365dceeedd7d"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k2r/pppp1ppp/4pq1n/2b5/Q2P4/2P1PN2/PP3PPP/RNB1KB1R b KQkq - 2 5": {
+      "best_move": "b7b5",
+      "fen": "rnb1k2r/pppp1ppp/4pq1n/2b5/Q2P4/2P1PN2/PP3PPP/RNB1KB1R b KQkq - 2 5",
+      "fetched_at": 1794393145.132186,
+      "point": -91,
+      "proven": false,
+      "puzzle_ids": [
+        "92a63ee2b1635f50"
+      ],
+      "score": -50,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k2r/pppp1ppp/4pq1n/8/8/2N1PN2/PP1P1PPP/R1BQK2R w KQkq - 2 6": {
+      "best_move": "d1a4",
+      "fen": "rnb1k2r/pppp1ppp/4pq1n/8/8/2N1PN2/PP1P1PPP/R1BQK2R w KQkq - 2 6",
+      "fetched_at": 1794393167.8884153,
+      "point": 19,
+      "proven": false,
+      "puzzle_ids": [
+        "07e26270686bbf52"
+      ],
+      "score": 35,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/1qp1pp2/8/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5": {
+      "best_move": null,
+      "fen": "rnb1k3/pp1p3p/1qp1pp2/8/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5",
+      "fetched_at": 1794392877.1377397,
+      "point": 1784,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1784,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "19191bf84d08bad9"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/1qp2p2/4p3/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5": {
+      "best_move": null,
+      "fen": "rnb1k3/pp1p3p/1qp2p2/4p3/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5",
+      "fetched_at": 1794392954.023721,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f9ef38b65b520136"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/3q4/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1k3/pp1p3p/2p1pp2/3q4/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6",
+      "fetched_at": 1794392978.1009972,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "71ec1025d1b5a049"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/4q3/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1k3/pp1p3p/2p1pp2/4q3/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6",
+      "fetched_at": 1794392844.9647858,
+      "point": 1334,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1334,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "587876bd836754ab"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/5q2/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6": {
+      "best_move": "f2f3",
+      "fen": "rnb1k3/pp1p3p/2p1pp2/5q2/8/2P5/PP1PPPPP/RNBQKB1R w KQq - 1 6",
+      "fetched_at": 1794392866.478421,
+      "point": 1327,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1250,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "34546afa3b6f0008"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/8/8/2P2P2/PPqPP1PP/RNBQKB1R w KQq - 1 7": {
+      "best_move": "d1c2",
+      "fen": "rnb1k3/pp1p3p/2p1pp2/8/8/2P2P2/PPqPP1PP/RNBQKB1R w KQq - 1 7",
+      "fetched_at": 1794392991.8241336,
+      "point": 1246,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1250,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "eebf9513c8a0399b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/q7/1P6/8/P1PPPPPP/RNBQKB1R b KQq - 0 5": {
+      "best_move": "a5h5",
+      "fen": "rnb1k3/pp1p3p/2p1pp2/q7/1P6/8/P1PPPPPP/RNBQKB1R b KQq - 0 5",
+      "fetched_at": 1794392781.084911,
+      "point": 9995,
+      "proven": true,
+      "puzzle_ids": [],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [
+        "4ed543fa6ac5ab1c"
+      ],
+      "trust": "ENGINE"
+    },
+    "rnb1k3/pp1p3p/2p1pp2/q7/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5": {
+      "best_move": "c2c3",
+      "fen": "rnb1k3/pp1p3p/2p1pp2/q7/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 5",
+      "fetched_at": 1794392825.6467159,
+      "point": 1285,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1250,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bd2c767e8537b68b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1k3/pp2q1p1/2p5/3p4/1b4PP/2P5/PP3P2/R1BQKB1R w KQq - 1 11": {
+      "best_move": "c1e3",
+      "fen": "rnb1k3/pp2q1p1/2p5/3p4/1b4PP/2P5/PP3P2/R1BQKB1R w KQq - 1 11",
+      "fetched_at": 1794393446.9854293,
+      "point": 26,
+      "proven": false,
+      "puzzle_ids": [
+        "4b8adffdef5cb98d"
+      ],
+      "score": 9,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/p1pp1ppp/4pq2/1p6/Q5n1/2P1PN2/PP1P1PPP/RNBK1B1R w kq - 2 6": {
+      "best_move": "f3g5",
+      "fen": "rnb1kb1r/p1pp1ppp/4pq2/1p6/Q5n1/2P1PN2/PP1P1PPP/RNBK1B1R w kq - 2 6",
+      "fetched_at": 1794393213.1076477,
+      "point": 1453,
+      "proven": false,
+      "puzzle_ids": [
+        "1acc7ebc10a3f36f"
+      ],
+      "score": 1462,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pp1p2pp/4pp1n/qN6/6P1/8/PPPPPP1P/R1BQKB1R w KQkq - 2 7": {
+      "best_move": null,
+      "fen": "rnb1kb1r/pp1p2pp/4pp1n/qN6/6P1/8/PPPPPP1P/R1BQKB1R w KQkq - 2 7",
+      "fetched_at": 1794393334.6535256,
+      "point": 576,
+      "proven": false,
+      "puzzle_ids": [
+        "3b65d11e9d1a2842"
+      ],
+      "score": 576,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pppp1p1p/4pq2/8/8/3BPQ2/PPPP1PPP/RNB1K2R b KQkq - 2 5": {
+      "best_move": "f8b4",
+      "fen": "rnb1kb1r/pppp1p1p/4pq2/8/8/3BPQ2/PPPP1PPP/RNB1K2R b KQkq - 2 5",
+      "fetched_at": 1794393165.740061,
+      "point": 39,
+      "proven": false,
+      "puzzle_ids": [
+        "8e71b8edd9aad6b5"
+      ],
+      "score": 39,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pppp1ppp/4pq1n/8/8/2N1PN2/PPPP1PPP/R1BQKB1R w KQkq - 4 4": {
+      "best_move": "g2g4",
+      "fen": "rnb1kb1r/pppp1ppp/4pq1n/8/8/2N1PN2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+      "fetched_at": 1794392816.3487773,
+      "point": -217,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -239,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4e5f9e2d44edc8ec"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pppp1ppp/4pq1n/8/8/2PBPN2/PP1P1PPP/RNBQK2R b KQkq - 2 4": {
+      "best_move": "h6g4",
+      "fen": "rnb1kb1r/pppp1ppp/4pq1n/8/8/2PBPN2/PP1P1PPP/RNBQK2R b KQkq - 2 4",
+      "fetched_at": 1794393568.5417678,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "dfb535a4f4edece3"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnb1kb1r/pppp1ppp/4pq1n/8/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 4 4": {
+      "best_move": "d3h7",
+      "fen": "rnb1kb1r/pppp1ppp/4pq1n/8/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "fetched_at": 1794392860.2505865,
+      "point": 691,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 836,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0a87ecd5d6404b80"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pppp1ppp/5q2/8/4P3/8/PPPP1PPP/RNBQK1NR w KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnb1kb1r/pppp1ppp/5q2/8/4P3/8/PPPP1PPP/RNBQK1NR w KQkq - 1 4",
+      "fetched_at": 1794392782.5978334,
+      "point": 46,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 46,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "733c3f10ce5b958e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb1r/pppp3p/4pnp1/4Np2/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 3 6": {
+      "best_move": "d7d5",
+      "fen": "rnb1kb1r/pppp3p/4pnp1/4Np2/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 3 6",
+      "fetched_at": 1794392905.910926,
+      "point": 49,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 41,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "921b8b1ee3ca0dae"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb2/pppp4/4p1p1/5p2/1q6/4P1P1/PPPP1P1P/RNB1KBNR w KQq - 1 6": {
+      "best_move": "b1c3",
+      "fen": "rnb1kb2/pppp4/4p1p1/5p2/1q6/4P1P1/PPPP1P1P/RNB1KBNR w KQq - 1 6",
+      "fetched_at": 1794392925.507008,
+      "point": 16,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 8,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "2063fdda1f861efb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb2/pppp4/4p1p1/5p2/7q/4P3/PPPP1PPP/RNB1KBNR w KQq - 1 5": {
+      "best_move": "g2g3",
+      "fen": "rnb1kb2/pppp4/4p1p1/5p2/7q/4P3/PPPP1PPP/RNB1KBNR w KQq - 1 5",
+      "fetched_at": 1794392900.4608464,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [
+        "7624c0efab7d51c2"
+      ],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7624c0efab7d51c2"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kb2/pppp4/4ppp1/8/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQq - 1 6": {
+      "best_move": "c2c3",
+      "fen": "rnb1kb2/pppp4/4ppp1/8/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQq - 1 6",
+      "fetched_at": 1794392898.0944142,
+      "point": -109,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -122,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0af346a0c7e52321"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/p1p2ppp/4pq2/3p2N1/8/2P1P3/PP1P1PPP/RNBK1B1R b kq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1kbnr/p1p2ppp/4pq2/3p2N1/8/2P1P3/PP1P1PPP/RNBK1B1R b kq - 1 6",
+      "fetched_at": 1794393313.0466027,
+      "point": 200,
+      "proven": false,
+      "puzzle_ids": [
+        "7dae5063ec475006"
+      ],
+      "score": 200,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1p2pp/4p3/1N3p2/7q/4P3/PPPP1PPP/R1BQKB1R w KQkq - 2 7": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pp1p2pp/4p3/1N3p2/7q/4P3/PPPP1PPP/R1BQKB1R w KQkq - 2 7",
+      "fetched_at": 1794393072.4097075,
+      "point": 706,
+      "proven": false,
+      "puzzle_ids": [
+        "45918e15aa3fb488"
+      ],
+      "score": 639,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1p2pp/4pp2/qN6/8/8/PPPPPPPP/R1BQKB1R w KQkq - 2 6": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pp1p2pp/4pp2/qN6/8/8/PPPPPPPP/R1BQKB1R w KQkq - 2 6",
+      "fetched_at": 1794392818.1574636,
+      "point": 635,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 635,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "de5e4b71322f2666"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1pp1pp/1q3p2/8/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "d2d4",
+      "fen": "rnb1kbnr/pp1pp1pp/1q3p2/8/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392901.2391942,
+      "point": 1350,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1289,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "974c0208431673a7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1pp1pp/1qp2p2/8/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnb1kbnr/pp1pp1pp/1qp2p2/8/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392858.2896082,
+      "point": 1403,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1418,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "2325ac6fce414ea3"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1pp1pp/5p2/q7/8/4PN2/PPPP1PPP/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "b2b4",
+      "fen": "rnb1kbnr/pp1pp1pp/5p2/q7/8/4PN2/PPPP1PPP/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392952.10542,
+      "point": 767,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 817,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ce4f3bbeefb1f9a6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1ppp1p/2p3p1/q1Q5/8/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pp1ppp1p/2p3p1/q1Q5/8/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 1 4",
+      "fetched_at": 1794393233.4185834,
+      "point": 14,
+      "proven": false,
+      "puzzle_ids": [
+        "6c1e9f2ca35e5dce"
+      ],
+      "score": 14,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1ppppp/2p5/8/q7/1PP1P2N/P2P1PPP/RNBQKB1R b KQkq - 0 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pp1ppppp/2p5/8/q7/1PP1P2N/P2P1PPP/RNBQKB1R b KQkq - 0 4",
+      "fetched_at": 1794393329.6454499,
+      "point": 193,
+      "proven": false,
+      "puzzle_ids": [
+        "ef5ca723fd9c4724"
+      ],
+      "score": 193,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pp1ppppp/2p5/8/q7/2P1P2N/PP1P1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d1h5",
+      "fen": "rnb1kbnr/pp1ppppp/2p5/8/q7/2P1P2N/PP1P1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794393424.9836915,
+      "point": 9996,
+      "proven": true,
+      "puzzle_ids": [
+        "3c1ba85b831f5526"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnb1kbnr/pp1ppppp/2p5/q7/4N3/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "b2b4",
+      "fen": "rnb1kbnr/pp1ppppp/2p5/q7/4N3/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392857.3531103,
+      "point": 705,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 705,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "fdf384a9275e9862"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/ppp2Npp/4p3/3p1p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5": {
+      "best_move": null,
+      "fen": "rnb1kbnr/ppp2Npp/4p3/3p1p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794393478.0194046,
+      "point": 370,
+      "proven": false,
+      "puzzle_ids": [
+        "b972e28221187529"
+      ],
+      "score": 370,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Np1/4p2p/5p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1Np1/4p2p/5p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794393515.8034685,
+      "point": 477,
+      "proven": false,
+      "puzzle_ids": [
+        "f887d9bae4480e41"
+      ],
+      "score": 455,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Np1/7p/4pp2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1Np1/7p/4pp2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794392989.8048117,
+      "point": 767,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 615,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5060aa0033a91719"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/5p2/4p3/1q1P4/8/PPP1PPPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "b1c3",
+      "fen": "rnb1kbnr/pppp1Npp/5p2/4p3/1q1P4/8/PPP1PPPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392780.3667028,
+      "point": -55,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -75,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3e8b15e5f402906c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/8/4pp1q/8/6P1/PPPPPP1P/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "f2f3",
+      "fen": "rnb1kbnr/pppp1Npp/8/4pp1q/8/6P1/PPPPPP1P/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392830.718409,
+      "point": 502,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 532,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5d02b5bb23953ae4"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/8/4pp2/1q6/4P1P1/PPPP1P1P/RNBQKB1R w KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1Npp/8/4pp2/1q6/4P1P1/PPPP1P1P/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392987.270047,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "519c0c32b2598227"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/8/4pp2/3q4/4P1P1/PPPP1P1P/RNBQKB1R b KQkq - 0 5": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1Npp/8/4pp2/3q4/4P1P1/PPPP1P1P/RNBQKB1R b KQkq - 0 5",
+      "fetched_at": 1794392931.3296478,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "32459c00addb77d0"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/8/4pp2/6q1/5PP1/PPPPP2P/RNBQKB1R b KQkq - 0 5": {
+      "best_move": "g4c4",
+      "fen": "rnb1kbnr/pppp1Npp/8/4pp2/6q1/5PP1/PPPPP2P/RNBQKB1R b KQkq - 0 5",
+      "fetched_at": 1794392794.6033375,
+      "point": 772,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 772,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5a4820aa134305a6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1Npp/8/4ppq1/8/8/PPPPPPPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "f7g5",
+      "fen": "rnb1kbnr/pppp1Npp/8/4ppq1/8/8/PPPPPPPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392833.2476175,
+      "point": 518,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 469,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e95f5f39d95237e6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1p1p/4p1p1/1N6/7q/4P3/PPPP1PPP/R1BQKBNR w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1p1p/4p1p1/1N6/7q/4P3/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+      "fetched_at": 1794393431.5702047,
+      "point": 58,
+      "proven": false,
+      "puzzle_ids": [
+        "cae247abafadfe64"
+      ],
+      "score": 58,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1p1p/4p1p1/4Q3/7q/4P3/PPPP1PPP/RNB1KBNR w KQkq - 2 4": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1p1p/4p1p1/4Q3/7q/4P3/PPPP1PPP/RNB1KBNR w KQkq - 2 4",
+      "fetched_at": 1794392861.1888955,
+      "point": -96,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -96,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "97d3dc9f87325a55"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1p1p/4p1p1/7Q/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQkq - 1 5": {
+      "best_move": "c2c3",
+      "fen": "rnb1kbnr/pppp1p1p/4p1p1/7Q/1q6/4PNP1/PPPP1P1P/RNB1KB1R w KQkq - 1 5",
+      "fetched_at": 1794392910.8889067,
+      "point": 135,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 123,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c51079dedda88f0e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1p2/4p1pp/7N/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1p2/4p1pp/7N/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794392982.5017288,
+      "point": 401,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 561,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4c6207cfca69eaf8"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1pp1/4p2p/1N6/7q/7N/PPPPPPPP/R1BQKB1R w KQkq - 2 4": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1pp1/4p2p/1N6/7q/7N/PPPPPPPP/R1BQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392936.2631006,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -12,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b9e88004bc0813c1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1pp1/4p2p/8/7q/2P1P2N/PP1P1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1pp1/4p2p/8/7q/2P1P2N/PP1P1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794393374.0764036,
+      "point": -45,
+      "proven": false,
+      "puzzle_ids": [
+        "36ed68fa6d145b58"
+      ],
+      "score": -59,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/1N6/2q5/6P1/PPPPPP1P/R1BQKBNR w KQkq - 1 4": {
+      "best_move": "d2d3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/1N6/2q5/6P1/PPPPPP1P/R1BQKBNR w KQkq - 1 4",
+      "fetched_at": 1794392870.4804626,
+      "point": 14,
+      "proven": false,
+      "puzzle_ids": [
+        "67cae94fbbd84e48"
+      ],
+      "score": 33,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "67cae94fbbd84e48"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/1N6/4q3/6P1/PPPPPP1P/R1BQKBNR w KQkq - 1 4": {
+      "best_move": "e2e3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/1N6/4q3/6P1/PPPPPP1P/R1BQKBNR w KQkq - 1 4",
+      "fetched_at": 1794392879.9960732,
+      "point": -72,
+      "proven": false,
+      "puzzle_ids": [
+        "941b2f48873f2927"
+      ],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "941b2f48873f2927"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/1N6/7q/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/1N6/7q/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392841.8764088,
+      "point": -64,
+      "proven": false,
+      "puzzle_ids": [
+        "33973e7fd8940984"
+      ],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7a858d3cd0dd2965"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/8/3PP2q/8/PPP2PPP/RNBQKBNR w KQkq - 1 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/8/3PP2q/8/PPP2PPP/RNBQKBNR w KQkq - 1 3",
+      "fetched_at": 1794392848.8089154,
+      "point": 550,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 665,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "15c9e62b0ac4cc63"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/8/7q/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 1 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/8/7q/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 1 3",
+      "fetched_at": 1794393503.1050825,
+      "point": 215,
+      "proven": false,
+      "puzzle_ids": [
+        "d7eaf95f600c55ad"
+      ],
+      "score": 286,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/8/7q/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/8/7q/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392899.6475775,
+      "point": 215,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 286,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "fa17b5ebc508edf7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4p3/8/7q/4P2N/PPPP1PPP/RNBQKB1R w KQkq - 2 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/4p3/8/7q/4P2N/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "fetched_at": 1794392913.1557431,
+      "point": 330,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 379,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "893a6a4ac28657ac"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4pq2/1B6/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3": {
+      "best_move": "c7c6",
+      "fen": "rnb1kbnr/pppp1ppp/4pq2/1B6/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "fetched_at": 1794392979.0262523,
+      "point": 252,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 256,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "622dd46a9ca85ee9"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4pq2/1B6/8/4PN2/PPPP1PPP/RNBQK2R b KQkq - 3 3": {
+      "best_move": "b8c6",
+      "fen": "rnb1kbnr/pppp1ppp/4pq2/1B6/8/4PN2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "fetched_at": 1794392964.2072558,
+      "point": 12,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f2ec465e7f2b2154"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/4pq2/8/4P3/7N/PPPP1PPP/RNBQKB1R w KQkq - 1 3": {
+      "best_move": "d1f3",
+      "fen": "rnb1kbnr/pppp1ppp/4pq2/8/4P3/7N/PPPP1PPP/RNBQKB1R w KQkq - 1 3",
+      "fetched_at": 1794392823.0865974,
+      "point": 99,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 77,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "addc19648b86e188"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/5q2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1ppp/5q2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "fetched_at": 1794392796.4994626,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "427e8f936158f657"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/5q2/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 3": {
+      "best_move": "d7d5",
+      "fen": "rnb1kbnr/pppp1ppp/5q2/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "fetched_at": 1794392819.954101,
+      "point": 153,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 105,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "012e7ba21d00d853"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/5q2/4pQ2/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 3 3": {
+      "best_move": "f6f5",
+      "fen": "rnb1kbnr/pppp1ppp/5q2/4pQ2/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 3 3",
+      "fetched_at": 1794392854.2021496,
+      "point": -23,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -20,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "255214ac3c4545a7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/8/3Np1q1/8/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1ppp/8/3Np1q1/8/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794392781.8088982,
+      "point": 308,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 308,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ecb2a0d1f8ca5be2"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/8/4p3/2N4q/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp1ppp/8/4p3/2N4q/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794393483.8717337,
+      "point": 278,
+      "proven": false,
+      "puzzle_ids": [
+        "b4c2cd5ed15d7b85"
+      ],
+      "score": 201,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp1ppp/8/4p3/3PP2q/8/PPP2PPP/RNBQKBNR w KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp1ppp/8/4p3/3PP2q/8/PPP2PPP/RNBQKBNR w KQkq - 1 3",
+      "fetched_at": 1794392847.9934876,
+      "point": 677,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 677,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d6d49e2ae63a134c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp2pp/4p3/1N3p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp2pp/4p3/1N3p2/7q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794392896.529778,
+      "point": -13,
+      "proven": false,
+      "puzzle_ids": [
+        "559ede108c40aa88"
+      ],
+      "score": -52,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "559ede108c40aa88"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp2pp/4p3/5p2/3N3q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp2pp/4p3/5p2/3N3q/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794393435.4493816,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "5e76ba47cd974b83"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp2pp/8/4pp2/7q/2N1PQ2/PPPP1PPP/R1B1KBNR w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/pppp2pp/8/4pp2/7q/2N1PQ2/PPPP1PPP/R1B1KBNR w KQkq - 2 4",
+      "fetched_at": 1794393276.8669615,
+      "point": 46,
+      "proven": false,
+      "puzzle_ids": [
+        "d234756f3fd3d36e"
+      ],
+      "score": 46,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp3p/4p1p1/4Q3/7q/4P3/PPPP1PPP/RNB1KB1R w KQkq - 2 6": {
+      "best_move": "g2g3",
+      "fen": "rnb1kbnr/pppp3p/4p1p1/4Q3/7q/4P3/PPPP1PPP/RNB1KB1R w KQkq - 2 6",
+      "fetched_at": 1794392980.0479298,
+      "point": -150,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -138,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ad2caf65e0f067c0"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/pppp3p/4ppp1/1Q6/7q/4PNP1/PPPP1P1P/RNB1KB1R b KQkq - 1 5": {
+      "best_move": "c7c6",
+      "fen": "rnb1kbnr/pppp3p/4ppp1/1Q6/7q/4PNP1/PPPP1P1P/RNB1KB1R b KQkq - 1 5",
+      "fetched_at": 1794393151.7862751,
+      "point": -118,
+      "proven": false,
+      "puzzle_ids": [
+        "9a0257e5380e0dbd"
+      ],
+      "score": -94,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/ppppq1pp/4p3/5p2/5Q2/4P3/PPPP1PPP/RNB1KBNR w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnb1kbnr/ppppq1pp/4p3/5p2/5Q2/4P3/PPPP1PPP/RNB1KBNR w KQkq - 2 4",
+      "fetched_at": 1794393452.7405343,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "26a2c7ab2f116e6c"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/ppppqNpp/5p2/4p3/3P4/8/PPP1PPPP/RNBQKB1R b KQkq - 0 4": {
+      "best_move": "e7b4",
+      "fen": "rnb1kbnr/ppppqNpp/5p2/4p3/3P4/8/PPP1PPPP/RNBQKB1R b KQkq - 0 4",
+      "fetched_at": 1794392792.5864851,
+      "point": 66,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 75,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c7872357a16468b8"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb1kbnr/ppppqNpp/5p2/4p3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 4": {
+      "best_move": "e7c5",
+      "fen": "rnb1kbnr/ppppqNpp/5p2/4p3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 4",
+      "fetched_at": 1794392787.425816,
+      "point": 469,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 413,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c0e7984c711a41ea"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnb2k1r/pppp1ppp/4pq2/1Bb5/Q2P2n1/2P1PN2/PP3PPP/RNB1K2R w KQ - 3 7": {
+      "best_move": "e1d1",
+      "fen": "rnb2k1r/pppp1ppp/4pq2/1Bb5/Q2P2n1/2P1PN2/PP3PPP/RNB1K2R w KQ - 3 7",
+      "fetched_at": 1794393537.4017203,
+      "point": 723,
+      "proven": false,
+      "puzzle_ids": [
+        "46c4901e344563a1"
+      ],
+      "score": 577,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb2k1r/pppp1ppp/5n2/1B6/8/2P5/PP1P1PPP/RNB2RK1 b - - 2 7": {
+      "best_move": null,
+      "fen": "rnb2k1r/pppp1ppp/5n2/1B6/8/2P5/PP1P1PPP/RNB2RK1 b - - 2 7",
+      "fetched_at": 1794393553.4822464,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "5b1967d5367fd08f"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnb2knr/pppp1ppp/4pq2/1B6/8/2P5/PPQP1PPP/RNB1K2R w KQ - 0 6": {
+      "best_move": "c2f5",
+      "fen": "rnb2knr/pppp1ppp/4pq2/1B6/8/2P5/PPQP1PPP/RNB1K2R w KQ - 0 6",
+      "fetched_at": 1794393368.8142653,
+      "point": -71,
+      "proven": false,
+      "puzzle_ids": [
+        "6ab19097502369e8"
+      ],
+      "score": -93,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbk3r/p1pp1ppp/4pq1n/1pb5/Q2P4/2P1PN2/PP3PPP/RNBK1B1R w - - 2 7": {
+      "best_move": null,
+      "fen": "rnbk3r/p1pp1ppp/4pq1n/1pb5/Q2P4/2P1PN2/PP3PPP/RNBK1B1R w - - 2 7",
+      "fetched_at": 1794393173.3509262,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "596445e9b1d5f3cb"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbk4/p1pp1pp1/4pq2/1p6/8/2P1P3/PP1P1P1P/RNBQK2R w KQ - 0 8": {
+      "best_move": null,
+      "fen": "rnbk4/p1pp1pp1/4pq2/1p6/8/2P1P3/PP1P1P1P/RNBQK2R w KQ - 0 8",
+      "fetched_at": 1794393532.6904633,
+      "point": 355,
+      "proven": false,
+      "puzzle_ids": [
+        "729d7936a5055d48"
+      ],
+      "score": 355,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbq1k1r/ppNp2pp/2p1p2n/8/3P2P1/3B4/PPP2P1P/R2QK2R b KQ - 1 10": {
+      "best_move": "d8h4",
+      "fen": "rnbq1k1r/ppNp2pp/2p1p2n/8/3P2P1/3B4/PPP2P1P/R2QK2R b KQ - 1 10",
+      "fetched_at": 1794393585.4267094,
+      "point": 9993,
+      "proven": true,
+      "puzzle_ids": [
+        "bb5886baf8823209"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqk1nr/1pp2pp1/p3p2p/3p4/1b1PP3/N5PN/PPP2P1P/R1BQKB1R w KQkq - 1 6": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/1pp2pp1/p3p2p/3p4/1b1PP3/N5PN/PPP2P1P/R1BQKB1R w KQkq - 1 6",
+      "fetched_at": 1794393463.2331216,
+      "point": 597,
+      "proven": false,
+      "puzzle_ids": [
+        "bdca348cf175490d"
+      ],
+      "score": 732,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p1pp1/2p1p2p/1B5Q/1b6/2N1P2N/PPPP1PPP/R1B1K2R b KQkq - 1 5": {
+      "best_move": "g7g6",
+      "fen": "rnbqk1nr/pp1p1pp1/2p1p2p/1B5Q/1b6/2N1P2N/PPPP1PPP/R1B1K2R b KQkq - 1 5",
+      "fetched_at": 1794392888.7769022,
+      "point": -280,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -315,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "acbd7f091e7f337c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p1pp1/2p1p3/1B5p/1b3N2/2N1P3/PPPP1PPP/R1BQ1RK1 b kq - 1 6": {
+      "best_move": null,
+      "fen": "rnbqk1nr/pp1p1pp1/2p1p3/1B5p/1b3N2/2N1P3/PPPP1PPP/R1BQ1RK1 b kq - 1 6",
+      "fetched_at": 1794393051.4912963,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "ee38bbd36f2969ff"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p1ppp/2p1p3/1B5Q/1b6/2N1P3/PPPP1PPP/R1B1K1NR b KQkq - 1 4": {
+      "best_move": "g7g6",
+      "fen": "rnbqk1nr/pp1p1ppp/2p1p3/1B5Q/1b6/2N1P3/PPPP1PPP/R1B1K1NR b KQkq - 1 4",
+      "fetched_at": 1794392939.3970666,
+      "point": -184,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -160,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d7e37dc281cbf167"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p2pp/2p1pp2/8/1b1N4/N3P3/PPPP1PPP/R1BQKB1R w KQkq - 2 5": {
+      "best_move": null,
+      "fen": "rnbqk1nr/pp1p2pp/2p1pp2/8/1b1N4/N3P3/PPPP1PPP/R1BQKB1R w KQkq - 2 5",
+      "fetched_at": 1794393540.2006106,
+      "point": 441,
+      "proven": false,
+      "puzzle_ids": [
+        "095873ab2d1e75f9"
+      ],
+      "score": 441,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p2pp/2p2p2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 2 5": {
+      "best_move": null,
+      "fen": "rnbqk1nr/pp1p2pp/2p2p2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 2 5",
+      "fetched_at": 1794392802.6619275,
+      "point": 300,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 300,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8e9cf62b773df8b5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pp1p2pp/4pp2/8/1b1N4/4P3/PPPP1PPP/R1BQKB1R w KQkq - 2 6": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pp1p2pp/4pp2/8/1b1N4/4P3/PPPP1PPP/R1BQKB1R w KQkq - 2 6",
+      "fetched_at": 1794392960.181621,
+      "point": 660,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 627,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d1762393154caa4b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/ppp2pp1/4p2p/3pP3/1b1P4/2N4N/PPP2PPP/R1BQKB1R b KQkq - 0 5": {
+      "best_move": "d8h4",
+      "fen": "rnbqk1nr/ppp2pp1/4p2p/3pP3/1b1P4/2N4N/PPP2PPP/R1BQKB1R b KQkq - 0 5",
+      "fetched_at": 1794393433.849141,
+      "point": 9996,
+      "proven": true,
+      "puzzle_ids": [
+        "5bf6c1afad0fe7e6"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqk1nr/pppp1pp1/4p2p/1B6/1b6/2N1P2N/PPPP1PPP/R1BQK2R b KQkq - 3 4": {
+      "best_move": "c7c6",
+      "fen": "rnbqk1nr/pppp1pp1/4p2p/1B6/1b6/2N1P2N/PPPP1PPP/R1BQK2R b KQkq - 3 4",
+      "fetched_at": 1794392887.0980716,
+      "point": -303,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -315,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d246353d4fc8635e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1pp1/4p2p/7Q/1b6/2N1P2N/PPPP1PPP/R1B1KB1R b KQkq - 3 4": {
+      "best_move": "g7g6",
+      "fen": "rnbqk1nr/pppp1pp1/4p2p/7Q/1b6/2N1P2N/PPPP1PPP/R1B1KB1R b KQkq - 3 4",
+      "fetched_at": 1794392897.312031,
+      "point": -274,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -315,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a66faeda5ba3e4fd"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1pp1/4p2p/8/1b3N2/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp1pp1/4p2p/8/1b3N2/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392903.5506477,
+      "point": 183,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 168,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c99b8aa038277cc0"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/4p3/1B6/1b6/2N1P3/PPPP1PPP/R1BQK1NR b KQkq - 3 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqk1nr/pppp1ppp/4p3/1B6/1b6/2N1P3/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+      "fetched_at": 1794392912.4062216,
+      "point": -200,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -160,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ee0143ac191d9536"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/4p3/1N6/1b6/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp1ppp/4p3/1N6/1b6/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3",
+      "fetched_at": 1794393473.0681777,
+      "point": 227,
+      "proven": false,
+      "puzzle_ids": [
+        "c8ca1893fd24e32a"
+      ],
+      "score": 225,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/4p3/7Q/1b6/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 3 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqk1nr/pppp1ppp/4p3/7Q/1b6/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 3 3",
+      "fetched_at": 1794392889.5692806,
+      "point": -210,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -276,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "714e72e13afe9f9a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/4p3/8/1b1PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp1ppp/4p3/8/1b1PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392973.3123546,
+      "point": 795,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 815,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ce2c3d87cdcc7001"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/4p3/8/1b2P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp1ppp/4p3/8/1b2P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "fetched_at": 1794392863.4993508,
+      "point": 75,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 72,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8607678d31ac2c4e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/2P2N2/PP1P1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/2P2N2/PP1P1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392835.6176589,
+      "point": 1821,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1976,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4b94d752dc60fb70"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 3": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 3",
+      "fetched_at": 1794392808.8398015,
+      "point": 1560,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1500,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b4dbb066cdd47b26"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp1ppp/8/2b1p3/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3",
+      "fetched_at": 1794392846.413215,
+      "point": 814,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 802,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "096efd29ba825bf4"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4p3/5pN1/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/4p3/5pN1/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392975.544829,
+      "point": 622,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 623,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "28fab4f22ed8dda6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4pp2/1B6/1b6/2N1PN2/PPPP1PPP/R1BQK2R b KQkq - 3 4": {
+      "best_move": "c7c6",
+      "fen": "rnbqk1nr/pppp2pp/4pp2/1B6/1b6/2N1PN2/PPPP1PPP/R1BQK2R b KQkq - 3 4",
+      "fetched_at": 1794392388.4470127,
+      "point": -118,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -108,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bdf9ce08d3d3038f"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4pp2/1N6/1b6/5N2/PPPPPPPP/R1BQKB1R w KQkq - 2 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/4pp2/1N6/1b6/5N2/PPPPPPPP/R1BQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392875.4769175,
+      "point": 1099,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1288,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bb20b516726a1bf1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4pp2/2b1P3/8/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp2pp/4pp2/2b1P3/8/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392839.6136518,
+      "point": 514,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 585,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6007fc78f5626e7d"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4pp2/4P3/1b6/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/4pp2/4P3/1b6/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392867.239393,
+      "point": 296,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 313,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "74429c458e6a2b8b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/4pp2/8/1b6/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnbqk1nr/pppp2pp/4pp2/8/1b6/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4",
+      "fetched_at": 1794392977.2819717,
+      "point": -9,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -9,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "eaac68afdfcfe8f4"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/5p2/8/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqk1nr/pppp2pp/5p2/8/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392847.259145,
+      "point": -161,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -161,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f72b7816aca1dfa5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/2b1ppN1/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp2pp/8/2b1ppN1/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392996.6036072,
+      "point": 1074,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1328,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c4c5b5520f2cbe37"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/2b1ppN1/7P/8/PPPPPPP1/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnbqk1nr/pppp2pp/8/2b1ppN1/7P/8/PPPPPPP1/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392316.5960624,
+      "point": 1388,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1192,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "188ef85297175428"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/4ppN1/1b2P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/8/4ppN1/1b2P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392953.2208645,
+      "point": 747,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 790,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6c68938ace0dc096"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/4ppN1/1b5P/8/PPPPPPP1/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/8/4ppN1/1b5P/8/PPPPPPP1/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392894.96484,
+      "point": 622,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 702,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "194627fdc0c17f83"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/4ppN1/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/8/4ppN1/1b6/4P3/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392887.945972,
+      "point": 554,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 598,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4d4f2e7e52908f15"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk1nr/pppp2pp/8/5pN1/1b1Pp3/4P3/PPP2PPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "c2c3",
+      "fen": "rnbqk1nr/pppp2pp/8/5pN1/1b1Pp3/4P3/PPP2PPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392922.0903194,
+      "point": 1211,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1035,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ec04e6204bff8e19"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/1p4pp/p1p1pn2/1N1p2B1/1b1PP3/2P5/PP3PPP/R2QKB1R w KQkq - 0 9": {
+      "best_move": null,
+      "fen": "rnbqk2r/1p4pp/p1p1pn2/1N1p2B1/1b1PP3/2P5/PP3PPP/R2QKB1R w KQkq - 0 9",
+      "fetched_at": 1794393106.627294,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "7ef81c457a6f1523"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pp1p2pp/4pp2/1N6/1b2PPn1/8/PPPP2PP/R1BQKB1R w KQkq - 2 8": {
+      "best_move": null,
+      "fen": "rnbqk2r/pp1p2pp/4pp2/1N6/1b2PPn1/8/PPPP2PP/R1BQKB1R w KQkq - 2 8",
+      "fetched_at": 1794393093.198688,
+      "point": 516,
+      "proven": false,
+      "puzzle_ids": [
+        "8d86385c8f473bbc"
+      ],
+      "score": 516,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pp1p2pp/5p1n/3Np3/1b4P1/8/PPPPPP1P/R1BQKB1R w KQkq - 2 7": {
+      "best_move": null,
+      "fen": "rnbqk2r/pp1p2pp/5p1n/3Np3/1b4P1/8/PPPPPP1P/R1BQKB1R w KQkq - 2 7",
+      "fetched_at": 1794393347.8625524,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "ee2f67c20ada2c5b"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pp3Npp/2p4n/3pp3/1b1P2PP/2N5/PPP2P2/R1BQKB1R b KQkq - 1 9": {
+      "best_move": "e8g8",
+      "fen": "rnbqk2r/pp3Npp/2p4n/3pp3/1b1P2PP/2N5/PPP2P2/R1BQKB1R b KQkq - 1 9",
+      "fetched_at": 1794393136.1467671,
+      "point": 47,
+      "proven": false,
+      "puzzle_ids": [
+        "a9410509a1ac9211"
+      ],
+      "score": 61,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pp4pp/2p5/3p4/1b5P/2N5/PPP1QP2/R1B1KB1R b KQkq - 0 10": {
+      "best_move": "c8e6",
+      "fen": "rnbqk2r/pp4pp/2p5/3p4/1b5P/2N5/PPP1QP2/R1B1KB1R b KQkq - 0 10",
+      "fetched_at": 1794393377.6603456,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [
+        "11cbbd7aa875a2bd"
+      ],
+      "score": -3,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp1p1p/4p3/8/8/4PQ2/PP1P1PPP/RNB1K2R b KQkq - 0 6": {
+      "best_move": null,
+      "fen": "rnbqk2r/pppp1p1p/4p3/8/8/4PQ2/PP1P1PPP/RNB1K2R b KQkq - 0 6",
+      "fetched_at": 1794393441.1473155,
+      "point": 65,
+      "proven": false,
+      "puzzle_ids": [
+        "a456f7ec3b46a5a2"
+      ],
+      "score": 65,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp1ppp/4pn2/2b1P3/8/5Q2/PPPP1PPP/RNB1KBNR w KQkq - 1 4": {
+      "best_move": "d2d4",
+      "fen": "rnbqk2r/pppp1ppp/4pn2/2b1P3/8/5Q2/PPPP1PPP/RNB1KBNR w KQkq - 1 4",
+      "fetched_at": 1794392822.3685002,
+      "point": 1017,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1193,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "29a2eac6664f21af"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp1ppp/4pn2/8/8/4PQ1N/PP1P1PPP/RNB1K2R b KQkq - 1 5": {
+      "best_move": "g7g5",
+      "fen": "rnbqk2r/pppp1ppp/4pn2/8/8/4PQ1N/PP1P1PPP/RNB1K2R b KQkq - 1 5",
+      "fetched_at": 1794392855.904989,
+      "point": -133,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -150,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e09f589c308747f3"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp1ppp/5n2/4p3/1b6/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnbqk2r/pppp1ppp/5n2/4p3/1b6/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 2 4",
+      "fetched_at": 1794392992.7440326,
+      "point": 930,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 930,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0a28843e0266fb6b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp2pp/4pp1n/1N6/1b4P1/5N2/PPPPPP1P/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "c2c3",
+      "fen": "rnbqk2r/pppp2pp/4pp1n/1N6/1b4P1/5N2/PPPPPP1P/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392926.3479416,
+      "point": 1149,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1291,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "35ac839accd6eec2"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk2r/pppp2pp/4pp1n/1N6/1b4P1/8/PPPPPP1P/RNBQKB1R w KQkq - 2 5": {
+      "best_move": "c2c3",
+      "fen": "rnbqk2r/pppp2pp/4pp1n/1N6/1b4P1/8/PPPPPP1P/RNBQKB1R w KQkq - 2 5",
+      "fetched_at": 1794392998.2301831,
+      "point": 961,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1003,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e9d993b570cb80fe"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk3/pp4p1/2p5/3p4/1b4PP/8/PPP2P2/R1BQKB1R w KQq - 0 10": {
+      "best_move": "c2c3",
+      "fen": "rnbqk3/pp4p1/2p5/3p4/1b4PP/8/PPP2P2/R1BQKB1R w KQq - 0 10",
+      "fetched_at": 1794393442.376469,
+      "point": 50,
+      "proven": false,
+      "puzzle_ids": [
+        "418f5a9610323a4a"
+      ],
+      "score": 9,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqk3/pppp2p1/5p2/2b1p3/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 4": {
+      "best_move": "e2e3",
+      "fen": "rnbqk3/pppp2p1/5p2/2b1p3/8/8/PPPPPPPP/RNBQKB1R w KQq - 1 4",
+      "fetched_at": 1794392827.4138103,
+      "point": 1497,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1455,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "26f9509c12cb2055"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1p1p1pp/5p1B/1p1p4/3PP3/8/PPP2PPP/RN1QKB1R b KQkq - 1 6": {
+      "best_move": "c8g4",
+      "fen": "rnbqkb1r/p1p1p1pp/5p1B/1p1p4/3PP3/8/PPP2PPP/RN1QKB1R b KQkq - 1 6",
+      "fetched_at": 1794393249.595548,
+      "point": -30,
+      "proven": false,
+      "puzzle_ids": [
+        "65c0eef7cb34b39d"
+      ],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1p1p1pp/5p1n/1p1p3Q/3N4/4P2P/PPPP1PP1/RNB1KB1R b KQkq - 1 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/p1p1p1pp/5p1n/1p1p3Q/3N4/4P2P/PPPP1PP1/RNB1KB1R b KQkq - 1 5",
+      "fetched_at": 1794393461.5245678,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "f4ddc856b167e8d7"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1pp3p/5pp1/1p2pN2/5Pn1/3BP3/PPPP2PP/RNBQK2R w KQkq - 0 7": {
+      "best_move": "f5g7",
+      "fen": "rnbqkb1r/p1pp3p/5pp1/1p2pN2/5Pn1/3BP3/PPPP2PP/RNBQK2R w KQkq - 0 7",
+      "fetched_at": 1794393053.778207,
+      "point": 1469,
+      "proven": false,
+      "puzzle_ids": [
+        "388cb141e903cf77"
+      ],
+      "score": 1585,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p1n/1p3N2/8/5P2/PPPPP1PP/RNBQKB1R b KQkq - 1 4": {
+      "best_move": "h6f5",
+      "fen": "rnbqkb1r/p1ppp1pp/5p1n/1p3N2/8/5P2/PPPPP1PP/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392969.9894881,
+      "point": -59,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -28,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1c670cd87eb2692b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p1n/1p3N2/8/7P/PPPPPPP1/RNBQKB1R b KQkq - 1 4": {
+      "best_move": "h6f5",
+      "fen": "rnbqkb1r/p1ppp1pp/5p1n/1p3N2/8/7P/PPPPPPP1/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392963.2539418,
+      "point": -162,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -106,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "91d38aa9291c2fff"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p1n/1p6/3N4/2N5/PPPPPPPP/R1BQKB1R w KQkq - 0 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/p1ppp1pp/5p1n/1p6/3N4/2N5/PPPPPPPP/R1BQKB1R w KQkq - 0 4",
+      "fetched_at": 1794393296.5621605,
+      "point": 1212,
+      "proven": false,
+      "puzzle_ids": [
+        "58238b0346985d01"
+      ],
+      "score": 1212,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p2/1p3N2/5Pn1/4P3/PPPP2PP/RNBQKB1R b KQkq - 1 5": {
+      "best_move": "e7e5",
+      "fen": "rnbqkb1r/p1ppp1pp/5p2/1p3N2/5Pn1/4P3/PPPP2PP/RNBQKB1R b KQkq - 1 5",
+      "fetched_at": 1794392915.548125,
+      "point": -87,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -95,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f20ac54ce2b31ea1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p2/1p3n2/3N4/2N2P2/PPPPP1PP/R1BQKB1R w KQkq - 2 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/p1ppp1pp/5p2/1p3n2/3N4/2N2P2/PPPPP1PP/R1BQKB1R w KQkq - 2 5",
+      "fetched_at": 1794393344.9380326,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "86c36d7169877650"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p2/1p6/3N1P2/4P2P/PPPP1nP1/RNBQKB1R w KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnbqkb1r/p1ppp1pp/5p2/1p6/3N1P2/4P2P/PPPP1nP1/RNBQKB1R w KQkq - 1 6",
+      "fetched_at": 1794393580.1033988,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "b1156ebdc7c6894a"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp1pp/5p2/1p6/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/p1ppp1pp/5p2/1p6/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 5",
+      "fetched_at": 1794393311.2516272,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "fb0a23c4c5e577ac"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p1ppp2p/5pp1/1p3N2/5Pn1/3BP3/PPPP2PP/RNBQK2R b KQkq - 1 6": {
+      "best_move": "e7e6",
+      "fen": "rnbqkb1r/p1ppp2p/5pp1/1p3N2/5Pn1/3BP3/PPPP2PP/RNBQK2R b KQkq - 1 6",
+      "fetched_at": 1794393054.7934592,
+      "point": 26,
+      "proven": false,
+      "puzzle_ids": [
+        "1f7ae7293b6a3c3e"
+      ],
+      "score": 46,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/p3p1pp/7n/1p1p4/3PP1P1/8/PPP2P1P/R1BQKB1R w KQkq - 0 8": {
+      "best_move": "c1g5",
+      "fen": "rnbqkb1r/p3p1pp/7n/1p1p4/3PP1P1/8/PPP2P1P/R1BQKB1R w KQkq - 0 8",
+      "fetched_at": 1794393095.664302,
+      "point": 9996,
+      "proven": true,
+      "puzzle_ids": [
+        "3888f728a25457f1"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pp1p2pp/2p1pp2/1N6/4P1n1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 4 6": {
+      "best_move": "f2f4",
+      "fen": "rnbqkb1r/pp1p2pp/2p1pp2/1N6/4P1n1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 4 6",
+      "fetched_at": 1794393094.4279654,
+      "point": 238,
+      "proven": false,
+      "puzzle_ids": [
+        "ee9a49dec4f966bd"
+      ],
+      "score": 260,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1p2pp/2p1pp2/2N5/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1p2pp/2p1pp2/2N5/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6",
+      "fetched_at": 1794392980.973668,
+      "point": -75,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -75,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "32bd7533f9798d79"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1p2pp/2p2p2/4p3/3P4/2N5/PPP1PP1P/R1BQKB1R w KQkq - 0 6": {
+      "best_move": "f1h3",
+      "fen": "rnbqkb1r/pp1p2pp/2p2p2/4p3/3P4/2N5/PPP1PP1P/R1BQKB1R w KQkq - 0 6",
+      "fetched_at": 1794393083.577906,
+      "point": 9988,
+      "proven": true,
+      "puzzle_ids": [
+        "a7bd9d2a80bbf458"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pp1p2pp/2pN1p2/4p3/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6": {
+      "best_move": "f8d6",
+      "fen": "rnbqkb1r/pp1p2pp/2pN1p2/4p3/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6",
+      "fetched_at": 1794392990.696907,
+      "point": 50,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 93,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1dd805bfcabfe102"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1p2pp/2pNpp2/8/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1p2pp/2pNpp2/8/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 6",
+      "fetched_at": 1794392976.360465,
+      "point": -79,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -79,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5e719f9d7744324e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1p2pp/4pp1n/1B6/4P1P1/5N2/PPPP1P1P/R1BQK2R b KQkq - 1 6": {
+      "best_move": "b8c6",
+      "fen": "rnbqkb1r/pp1p2pp/4pp1n/1B6/4P1P1/5N2/PPPP1P1P/R1BQK2R b KQkq - 1 6",
+      "fetched_at": 1794393371.823683,
+      "point": -87,
+      "proven": false,
+      "puzzle_ids": [
+        "40c700ad71c14b60"
+      ],
+      "score": -70,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p1n/3N4/6P1/5N2/PPPPPP1P/R1BQKB1R b KQkq - 1 4": {
+      "best_move": "c6d5",
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p1n/3N4/6P1/5N2/PPPPPP1P/R1BQKB1R b KQkq - 1 4",
+      "fetched_at": 1794393313.8653288,
+      "point": -71,
+      "proven": false,
+      "puzzle_ids": [
+        "32010bc1a407c385"
+      ],
+      "score": -71,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 4": {
+      "best_move": "h6f5",
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 4",
+      "fetched_at": 1794392843.3597057,
+      "point": -87,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b3a1a65a09e30917"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/5P2/PPPPP1PP/RNBQKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/5P2/PPPPP1PP/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392920.2394564,
+      "point": 37,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 37,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "dd2345f9ca91caf7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/7P/PPPPPPP1/RNBQKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p1n/5N2/8/7P/PPPPPPP1/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392928.1750238,
+      "point": -26,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -26,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7ff5ee6abb8881cb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p1n/8/4N3/7N/PPPPPPPP/R1BQKB1R w KQkq - 2 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p1n/8/4N3/7N/PPPPPPPP/R1BQKB1R w KQkq - 2 4",
+      "fetched_at": 1794393471.149785,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "4345ee7f985dbd41"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p2/5N2/5Pn1/4P3/PPPP2PP/RNBQKB1R b KQkq - 1 5": {
+      "best_move": "e7e5",
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p2/5N2/5Pn1/4P3/PPPP2PP/RNBQKB1R b KQkq - 1 5",
+      "fetched_at": 1794392960.9948542,
+      "point": -360,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -361,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d844eedee7cc7aa6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p2/8/3P2n1/2N2N1P/PPP1PPP1/R1BQKB1R w KQkq - 1 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p2/8/3P2n1/2N2N1P/PPP1PPP1/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392958.4975424,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "dcd68c2cf855d8d6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p2p2/8/4P1n1/2N2N1P/PPPP1PP1/R1BQKB1R w KQkq - 1 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1pp1pp/2p2p2/8/4P1n1/2N2N1P/PPPP1PP1/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392942.1337523,
+      "point": 129,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 129,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "771fc949a0a7568a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/2p5/3N4/4PPn1/8/PPPP2PP/R1BQKB1R b KQkq - 1 6": {
+      "best_move": "c6d5",
+      "fen": "rnbqkb1r/pp1pp1pp/2p5/3N4/4PPn1/8/PPPP2PP/R1BQKB1R b KQkq - 1 6",
+      "fetched_at": 1794392918.3427367,
+      "point": -75,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -66,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "32fb6ece433ba610"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pp1pp/8/1B6/4PPn1/8/PPPP2PP/R1BQK2R b KQkq - 1 7": {
+      "best_move": "b8c6",
+      "fen": "rnbqkb1r/pp1pp1pp/8/1B6/4PPn1/8/PPPP2PP/R1BQK2R b KQkq - 1 7",
+      "fetched_at": 1794393100.774406,
+      "point": -43,
+      "proven": false,
+      "puzzle_ids": [
+        "b1c4ec6a6d751220"
+      ],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1pppp1/2p2n1p/8/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4": {
+      "best_move": "h3g5",
+      "fen": "rnbqkb1r/pp1pppp1/2p2n1p/8/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4",
+      "fetched_at": 1794393192.5271342,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "9f442ebcb6d2e332"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pp1ppppp/2p2n2/8/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pp1ppppp/2p2n2/8/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392861.9660025,
+      "point": -137,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -161,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1d297636461bead7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp1ppppp/5n2/1B6/8/4P3/PPPP1PPP/R1BQK1NR b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pp1ppppp/5n2/1B6/8/4P3/PPPP1PPP/R1BQK1NR b KQkq - 1 4",
+      "fetched_at": 1794393032.9880743,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "87c3e42fdfbb54ec"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp2p1pp/7n/3p4/3P2P1/8/PPP1PP1P/R1BQKB1R w KQkq - 0 7": {
+      "best_move": "e2e4",
+      "fen": "rnbqkb1r/pp2p1pp/7n/3p4/3P2P1/8/PPP1PP1P/R1BQKB1R w KQkq - 0 7",
+      "fetched_at": 1794392914.0670452,
+      "point": 902,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1330,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a1ed79ec5633738a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pp2pppp/2p2n2/3p4/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4": {
+      "best_move": "h3g5",
+      "fen": "rnbqkb1r/pp2pppp/2p2n2/3p4/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4",
+      "fetched_at": 1794393260.4139724,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "6e17247794412809"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pp4pp/2p2p1n/1N1pp3/3PP1P1/5N2/PPP2P1P/R1BQKB1R b KQkq - 1 6": {
+      "best_move": "f8b4",
+      "fen": "rnbqkb1r/pp4pp/2p2p1n/1N1pp3/3PP1P1/5N2/PPP2P1P/R1BQKB1R b KQkq - 1 6",
+      "fetched_at": 1794392821.5378733,
+      "point": -181,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -700,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e03ae02df917d062"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp1p1pp/5p2/3pP3/6n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "h3g4",
+      "fen": "rnbqkb1r/ppp1p1pp/5p2/3pP3/6n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392959.3620453,
+      "point": -213,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -216,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "cf912ba208e775c7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp1pppp/8/1B1p4/8/8/PPPP1PPP/RNB1K1NR b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppp1pppp/8/1B1p4/8/8/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+      "fetched_at": 1794392955.194855,
+      "point": 957,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 957,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bc1f8556841002b0"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp2ppp/4p2n/3p2B1/3PP3/7P/PPP2PP1/RN1QKBNR b KQkq - 1 4": {
+      "best_move": "f7f6",
+      "fen": "rnbqkb1r/ppp2ppp/4p2n/3p2B1/3PP3/7P/PPP2PP1/RN1QKBNR b KQkq - 1 4",
+      "fetched_at": 1794393182.448145,
+      "point": 32,
+      "proven": false,
+      "puzzle_ids": [
+        "891076ad0a3b80b2"
+      ],
+      "score": 43,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp2ppp/5n2/1B1pp3/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppp2ppp/5n2/1B1pp3/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+      "fetched_at": 1794392985.6765153,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3956f766eb3ccacb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp3pp/5p2/1B1pp3/3PP3/8/PPP2PPP/RNBQK2R b KQkq - 1 6": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppp3pp/5p2/1B1pp3/3PP3/8/PPP2PPP/RNBQK2R b KQkq - 1 6",
+      "fetched_at": 1794393201.8401728,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "85656b8afbc6acff"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppp3pp/5p2/3pp3/4P3/2N5/PPPP1PPP/R1BQKB1R w KQkq - 0 6": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppp3pp/5p2/3pp3/4P3/2N5/PPPP1PPP/R1BQKB1R w KQkq - 0 6",
+      "fetched_at": 1794393282.2246716,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "07698240466e3a5f"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1p1p/5np1/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 4": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pppp1p1p/5np1/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 4",
+      "fetched_at": 1794393555.2428756,
+      "point": 687,
+      "proven": false,
+      "puzzle_ids": [
+        "d6aa79c005cc68fc"
+      ],
+      "score": 687,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1pp1/4pn1p/8/5N2/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4": {
+      "best_move": "f4e6",
+      "fen": "rnbqkb1r/pppp1pp1/4pn1p/8/5N2/4P3/PPPP1PPP/RNBQKB1R w KQkq - 2 4",
+      "fetched_at": 1794392832.496767,
+      "point": 170,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 168,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "23b19ef6e0e18a98"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/4p2n/6B1/3PP3/8/PPP2PPP/RN1QKBNR b KQkq - 2 3": {
+      "best_move": "f7f6",
+      "fen": "rnbqkb1r/pppp1ppp/4p2n/6B1/3PP3/8/PPP2PPP/RN1QKBNR b KQkq - 2 3",
+      "fetched_at": 1794392942.8604472,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -2,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ca3d0f6a282c0084"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/4p2n/6N1/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pppp1ppp/4p2n/6N1/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3",
+      "fetched_at": 1794393345.9181988,
+      "point": 101,
+      "proven": false,
+      "puzzle_ids": [
+        "77afbd3b00cd0121"
+      ],
+      "score": 101,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/4p2n/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3": {
+      "best_move": "f3e5",
+      "fen": "rnbqkb1r/pppp1ppp/4p2n/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3",
+      "fetched_at": 1794393521.531729,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "0551ccbf2327bbe6"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pppp1ppp/4pn2/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkb1r/pppp1ppp/4pn2/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3",
+      "fetched_at": 1794392929.072737,
+      "point": 409,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 442,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "acd5da5d24d2071a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/4pn2/8/8/3BPQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "f8b4",
+      "fen": "rnbqkb1r/pppp1ppp/4pn2/8/8/3BPQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794393314.6879025,
+      "point": -132,
+      "proven": false,
+      "puzzle_ids": [
+        "8ccdc570cf21669d"
+      ],
+      "score": -150,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/4pn2/8/8/3BPQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 3": {
+      "best_move": "f8b4",
+      "fen": "rnbqkb1r/pppp1ppp/4pn2/8/8/3BPQ2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "fetched_at": 1794392788.3405437,
+      "point": -132,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -150,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5f707d24b935dcf2"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392826.5062726,
+      "point": 999,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1065,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7aacfce87f0e7936"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/5n2/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/2B5/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392865.037476,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bf6a9ba4e93b3299"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/1Q6/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/1Q6/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392834.052614,
+      "point": 1223,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1223,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bf5f1394f7303233"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp1ppp/7n/4p1N1/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3": {
+      "best_move": "f7f5",
+      "fen": "rnbqkb1r/pppp1ppp/7n/4p1N1/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3",
+      "fetched_at": 1794392956.7411015,
+      "point": 292,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 430,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b2845b30c82df08c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp2pp/4pp1n/3N2N1/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 4": {
+      "best_move": "h6g4",
+      "fen": "rnbqkb1r/pppp2pp/4pp1n/3N2N1/8/8/PPPPPPPP/R1BQKB1R b KQkq - 1 4",
+      "fetched_at": 1794393506.5819292,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "92916243591ed42a"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pppp2pp/4pp1n/6N1/8/4PQ2/PPPP1PPP/RNB1KB1R b KQkq - 3 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pppp2pp/4pp1n/6N1/8/4PQ2/PPPP1PPP/RNB1KB1R b KQkq - 3 4",
+      "fetched_at": 1794392983.2799845,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4f344d869734cb9b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp2pp/4pp2/3N4/6n1/5N1P/PPPPPPP1/R1BQKB1R w KQkq - 1 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pppp2pp/4pp2/3N4/6n1/5N1P/PPPPPPP1/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392917.2785378,
+      "point": -114,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -114,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e83f0f9bfad1c532"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp2pp/4pp2/3N4/8/8/PPPPPPP1/R1BQKB1R b KQkq - 0 5": {
+      "best_move": null,
+      "fen": "rnbqkb1r/pppp2pp/4pp2/3N4/8/8/PPPPPPP1/R1BQKB1R b KQkq - 0 5",
+      "fetched_at": 1794392871.379865,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "17e75b2c943d6a6f"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp2pp/4pp2/4P3/6n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "h3g4",
+      "fen": "rnbqkb1r/pppp2pp/4pp2/4P3/6n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392986.4511523,
+      "point": 186,
+      "proven": false,
+      "puzzle_ids": [
+        "417e683324e0df57"
+      ],
+      "score": 182,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "417e683324e0df57"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppp3p/4ppp1/1Q6/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 1 6": {
+      "best_move": "c7c6",
+      "fen": "rnbqkb1r/pppp3p/4ppp1/1Q6/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 1 6",
+      "fetched_at": 1794392972.4977195,
+      "point": -152,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -109,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f32fa64c1619a803"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppN1pp/4pp1n/8/8/5N2/PPPPPPPP/R1BQKB1R b KQkq - 1 4": {
+      "best_move": "h6g4",
+      "fen": "rnbqkb1r/ppppN1pp/4pp1n/8/8/5N2/PPPPPPPP/R1BQKB1R b KQkq - 1 4",
+      "fetched_at": 1794393538.631361,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "86cbb923db82556a"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/3N4/8/5N2/PPPPPPPP/R1BQKB1R b KQkq - 3 3": {
+      "best_move": "e7e6",
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/3N4/8/5N2/PPPPPPPP/R1BQKB1R b KQkq - 3 3",
+      "fetched_at": 1794392836.3520534,
+      "point": 142,
+      "proven": false,
+      "puzzle_ids": [
+        "6c8669068f9bddfb"
+      ],
+      "score": 307,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6c8669068f9bddfb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/5N2/8/8/PPPPPPPP/RNBQKB1R b KQkq - 3 3": {
+      "best_move": "h6f5",
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/5N2/8/8/PPPPPPPP/RNBQKB1R b KQkq - 3 3",
+      "fetched_at": 1794392395.6308827,
+      "point": -107,
+      "proven": false,
+      "puzzle_ids": [
+        "ccc2b197f7fd44fd"
+      ],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ccc2b197f7fd44fd"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/6N1/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 2 3": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/6N1/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 2 3",
+      "fetched_at": 1794392801.829947,
+      "point": -140,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -140,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "760dc4281eca0249"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/8/3N4/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3": {
+      "best_move": "h6g4",
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/8/3N4/2N5/PPPPPPPP/R1BQKB1R b KQkq - 3 3",
+      "fetched_at": 1794393308.5105875,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "5cf3a570d3122133"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 1 3": {
+      "best_move": "f3e5",
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 1 3",
+      "fetched_at": 1794393451.9622962,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "3197bfb92e792fe9"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/8/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 0 3": {
+      "best_move": "h6g4",
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/8/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 0 3",
+      "fetched_at": 1794393533.6187613,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [
+        "9a92e2aec21c7de3"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/ppppp1pp/5p1n/8/8/2PP1N2/PP2PPPP/RNBQKB1R b KQkq - 0 3": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppppp1pp/5p1n/8/8/2PP1N2/PP2PPPP/RNBQKB1R b KQkq - 0 3",
+      "fetched_at": 1794393340.387247,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "2ef6d9212a1160e2"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p2/8/3N1P2/4P3/PPPP1nPP/RNBQKB1R w KQkq - 1 5": {
+      "best_move": "d1h5",
+      "fen": "rnbqkb1r/ppppp1pp/5p2/8/3N1P2/4P3/PPPP1nPP/RNBQKB1R w KQkq - 1 5",
+      "fetched_at": 1794393286.8329964,
+      "point": 9996,
+      "proven": true,
+      "puzzle_ids": [
+        "b1f3b8550900d92d"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/ppppp1pp/5p2/8/4P1n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 4": {
+      "best_move": "h3g4",
+      "fen": "rnbqkb1r/ppppp1pp/5p2/8/4P1n1/5N1P/PPPP1PP1/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392947.0739799,
+      "point": 181,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 172,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8502a0541c398273"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p2/8/6n1/2N2N1P/PPPPPPP1/R1BQKB1R w KQkq - 1 4": {
+      "best_move": "h3g4",
+      "fen": "rnbqkb1r/ppppp1pp/5p2/8/6n1/2N2N1P/PPPPPPP1/R1BQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392885.7104597,
+      "point": 269,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 519,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8e7cffed9df196e1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p2/8/6n1/4PN1P/PPPP1PP1/RNBQKB1R w KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkb1r/ppppp1pp/5p2/8/6n1/4PN1P/PPPP1PP1/RNBQKB1R w KQkq - 1 4",
+      "fetched_at": 1794392968.5430176,
+      "point": -80,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5ab4c58cd763d4bd"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/5p2/8/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 1 4": {
+      "best_move": "c7c6",
+      "fen": "rnbqkb1r/ppppp1pp/5p2/8/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 1 4",
+      "fetched_at": 1794393195.8088946,
+      "point": -56,
+      "proven": false,
+      "puzzle_ids": [
+        "d236b300fec794a8"
+      ],
+      "score": -80,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/7n/8/3P4/2N5/PPP1PPPP/R1BQKB1R b KQkq - 0 4": {
+      "best_move": "h6g4",
+      "fen": "rnbqkb1r/ppppp1pp/7n/8/3P4/2N5/PPP1PPPP/R1BQKB1R b KQkq - 0 4",
+      "fetched_at": 1794392853.3571434,
+      "point": 28,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 25,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "cb791943c72f34d1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/3P2n1/2N5/PPP1PPPP/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "f2f3",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/3P2n1/2N5/PPP1PPPP/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392895.7477536,
+      "point": -50,
+      "proven": false,
+      "puzzle_ids": [
+        "172e69355f9527cd"
+      ],
+      "score": -25,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "172e69355f9527cd"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/3P4/2N1nP2/PPP1P1PP/R1BQKB1R w KQkq - 1 6": {
+      "best_move": "c1e3",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/3P4/2N1nP2/PPP1P1PP/R1BQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392955.9698396,
+      "point": 283,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 304,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4657a099c082b145"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/3P4/2N2P2/PPP1PnPP/R1BQKB1R w KQkq - 1 6": {
+      "best_move": "d1d3",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/3P4/2N2P2/PPP1PnPP/R1BQKB1R w KQkq - 1 6",
+      "fetched_at": 1794392940.318814,
+      "point": 466,
+      "proven": false,
+      "puzzle_ids": [
+        "5dd85306892775b7"
+      ],
+      "score": 487,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5dd85306892775b7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/4P1n1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "f2f4",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/4P1n1/2N5/PPPP1PPP/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392891.3179314,
+      "point": 67,
+      "proven": false,
+      "puzzle_ids": [
+        "da75ed8a7142476f"
+      ],
+      "score": 66,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "da75ed8a7142476f"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/6n1/2N1P3/PPPP1PPP/R1BQKB1R w KQkq - 1 5": {
+      "best_move": "f2f4",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/6n1/2N1P3/PPPP1PPP/R1BQKB1R w KQkq - 1 5",
+      "fetched_at": 1794392923.2786715,
+      "point": -89,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -129,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a161145d6183ed32"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppp1pp/8/8/6n1/2N1PP2/PPPP2PP/R1BQKB1R b KQkq - 0 5": {
+      "best_move": "g4f2",
+      "fen": "rnbqkb1r/ppppp1pp/8/8/6n1/2N1PP2/PPPP2PP/R1BQKB1R b KQkq - 0 5",
+      "fetched_at": 1794393551.0649955,
+      "point": 1483,
+      "proven": false,
+      "puzzle_ids": [
+        "3f8d551015545152"
+      ],
+      "score": 1483,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/ppppppp1/5n1p/8/5N2/8/PPPPPPPP/RNBQKB1R w KQkq - 2 3": {
+      "best_move": "f4g6",
+      "fen": "rnbqkb1r/ppppppp1/5n1p/8/5N2/8/PPPPPPPP/RNBQKB1R w KQkq - 2 3",
+      "fetched_at": 1794392801.0198088,
+      "point": 384,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 411,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ec3c5f82ca6f539a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/5n2/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2": {
+      "best_move": "c7c6",
+      "fen": "rnbqkb1r/pppppppp/5n2/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2",
+      "fetched_at": 1794392855.018966,
+      "point": 129,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 102,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6721b071a5e4e08c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/5n2/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pppppppp/5n2/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2",
+      "fetched_at": 1794392845.6829393,
+      "point": 178,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 276,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f1c69b59753dd6ec"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/5n2/8/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 2 2": {
+      "best_move": "f6e4",
+      "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 2 2",
+      "fetched_at": 1794392872.9534886,
+      "point": 9998,
+      "proven": true,
+      "puzzle_ids": [],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "BLACK_WIN",
+      "trap_ids": [
+        "957d2d353632ce87"
+      ],
+      "trust": "ENGINE"
+    },
+    "rnbqkb1r/pppppppp/5n2/8/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 2 2": {
+      "best_move": "f6e4",
+      "fen": "rnbqkb1r/pppppppp/5n2/8/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 2 2",
+      "fetched_at": 1794392800.2329469,
+      "point": 472,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 638,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ac5e04930052267b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/7n/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2": {
+      "best_move": "f7f6",
+      "fen": "rnbqkb1r/pppppppp/7n/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2",
+      "fetched_at": 1794393109.2749038,
+      "point": 113,
+      "proven": false,
+      "puzzle_ids": [
+        "3065f0889dc6afcb"
+      ],
+      "score": 94,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/8/1B6/8/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkb1r/pppppppp/8/1B6/8/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392984.8322718,
+      "point": 778,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 732,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "559250c8d4873411"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/8/8/2B5/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkb1r/pppppppp/8/8/2B5/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392862.7594101,
+      "point": 982,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 982,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ce84caa4b00fae2c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/8/8/4n3/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 1 3": {
+      "best_move": "c3e4",
+      "fen": "rnbqkb1r/pppppppp/8/8/4n3/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 1 3",
+      "fetched_at": 1794392901.99704,
+      "point": 580,
+      "proven": false,
+      "puzzle_ids": [
+        "e0a7af544b6e0354"
+      ],
+      "score": 567,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e0a7af544b6e0354"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkb1r/pppppppp/8/8/6n1/6PB/PPPPPP1P/RNBQK1NR w KQkq - 3 3": {
+      "best_move": "h3g4",
+      "fen": "rnbqkb1r/pppppppp/8/8/6n1/6PB/PPPPPP1P/RNBQK1NR w KQkq - 3 3",
+      "fetched_at": 1794393133.7133079,
+      "point": -4,
+      "proven": false,
+      "puzzle_ids": [
+        "7263bfb18f8b112a"
+      ],
+      "score": 3,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/p2pp1pp/5p2/1p6/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5": {
+      "best_move": "f3e5",
+      "fen": "rnbqkbnr/p2pp1pp/5p2/1p6/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 0 5",
+      "fetched_at": 1794393081.5218613,
+      "point": 9995,
+      "proven": true,
+      "puzzle_ids": [
+        "d62106e018a6ecc3"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkbnr/pp1p1p1p/2p1p1p1/8/4P3/3Q4/PPPP1PPP/RNB1KBNR b KQkq - 1 4": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pp1p1p1p/2p1p1p1/8/4P3/3Q4/PPPP1PPP/RNB1KBNR b KQkq - 1 4",
+      "fetched_at": 1794393154.1837046,
+      "point": 953,
+      "proven": false,
+      "puzzle_ids": [
+        "1be5e37cb2b9a02a"
+      ],
+      "score": 1050,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1p2/4p1pp/1Q6/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 1 6": {
+      "best_move": "b8c6",
+      "fen": "rnbqkbnr/pp1p1p2/4p1pp/1Q6/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 1 6",
+      "fetched_at": 1794392894.187094,
+      "point": -143,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -138,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5960f36845f4b3b5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1pp1/2p1p2p/1B5Q/8/4P2N/PPPP1PPP/RNB1K2R b KQkq - 1 4": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp1p1pp1/2p1p2p/1B5Q/8/4P2N/PPPP1PPP/RNB1K2R b KQkq - 1 4",
+      "fetched_at": 1794393364.6706316,
+      "point": -82,
+      "proven": false,
+      "puzzle_ids": [
+        "b90c9a7bd2998e33"
+      ],
+      "score": -70,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1pp1/4p2p/7Q/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 1 5": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp1p1pp1/4p2p/7Q/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 1 5",
+      "fetched_at": 1794392882.975188,
+      "point": -238,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -232,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "72345e3ff59349fa"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1ppp/2p1p3/1B5Q/4P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp1p1ppp/2p1p3/1B5Q/4P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392905.0741835,
+      "point": 455,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 345,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c089457ba94ad266"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1ppp/2p1p3/1B5Q/8/4P3/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp1p1ppp/2p1p3/1B5Q/8/4P3/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392893.182379,
+      "point": -40,
+      "proven": false,
+      "puzzle_ids": [
+        "a1197b4c545813bb"
+      ],
+      "score": -59,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a1197b4c545813bb"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1ppp/2p1p3/7Q/8/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 1 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp1p1ppp/2p1p3/7Q/8/2N1P3/PPPP1PPP/R1B1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392971.6612787,
+      "point": -209,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -216,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d68e616f66ae74ef"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p1ppp/2p5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp1p1ppp/2p5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3",
+      "fetched_at": 1794392804.43479,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3d9d956a7e2202e2"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/2p2p2/4p3/2B5/2N1PN2/PPPP1PPP/R1BQK2R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp1p2pp/2p2p2/4p3/2B5/2N1PN2/PPPP1PPP/R1BQK2R b KQkq - 1 4",
+      "fetched_at": 1794392838.1164594,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3dbe608be6a8248a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/2p2p2/8/8/2N2N2/PPP1PPPP/R1BQKB1R b KQkq - 0 4": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pp1p2pp/2p2p2/8/8/2N2N2/PPP1PPPP/R1BQKB1R b KQkq - 0 4",
+      "fetched_at": 1794392813.667099,
+      "point": 218,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 218,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c80ef5baf7bfb583"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/2pN1p2/4p3/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp1p2pp/2pN1p2/4p3/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392807.7898285,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "66282f9fe46e935d"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/2pNpp2/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp1p2pp/2pNpp2/8/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392806.0281038,
+      "point": 12,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 12,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7c2a85cc68e2b4c6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/4pp2/1B6/8/4P3/PPPP1PPP/RNBQK2R b KQkq - 1 5": {
+      "best_move": "b8c6",
+      "fen": "rnbqkbnr/pp1p2pp/4pp2/1B6/8/4P3/PPPP1PPP/RNBQK2R b KQkq - 1 5",
+      "fetched_at": 1794393437.1747847,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [
+        "53fb063199402c90"
+      ],
+      "score": -7,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1p2pp/4pp2/1B6/8/4PN2/PPPP1PPP/R1BQK2R b KQkq - 1 5": {
+      "best_move": "b8c6",
+      "fen": "rnbqkbnr/pp1p2pp/4pp2/1B6/8/4PN2/PPPP1PPP/R1BQK2R b KQkq - 1 5",
+      "fetched_at": 1794392970.9246967,
+      "point": -139,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -115,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4c0de82894f60b23"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1pp1p1/2p4p/5p2/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp1pp1p1/2p4p/5p2/8/4PQ1N/PPPP1PPP/RNB1KB1R w KQkq - 0 4",
+      "fetched_at": 1794393176.0036335,
+      "point": 1014,
+      "proven": false,
+      "puzzle_ids": [
+        "626a83fee19c387b"
+      ],
+      "score": 1014,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1pp1pp/2p2p2/8/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pp1pp1pp/2p2p2/8/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3",
+      "fetched_at": 1794392812.5230055,
+      "point": 138,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 162,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "066e8f4fbcd163ea"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1pp1pp/2p2p2/8/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 1 3": {
+      "best_move": "e7e6",
+      "fen": "rnbqkbnr/pp1pp1pp/2p2p2/8/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 1 3",
+      "fetched_at": 1794392828.178698,
+      "point": -2,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -2,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "b668cc99513545f9"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp1pppp1/2p4p/8/4P3/7N/PPPP1PPP/RNBQKB1R w KQkq - 0 3": {
+      "best_move": "d1f3",
+      "fen": "rnbqkbnr/pp1pppp1/2p4p/8/4P3/7N/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      "fetched_at": 1794393147.480272,
+      "point": 9995,
+      "proven": true,
+      "puzzle_ids": [
+        "d45af434c3875d97"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkbnr/pp2p1pp/2p1Np2/3p4/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pp2p1pp/2p1Np2/3p4/8/2N5/PPPPPPPP/R1BQKB1R b KQkq - 1 4",
+      "fetched_at": 1794392962.4787629,
+      "point": -183,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -183,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6e6257e8209f7cd7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp2p1pp/2p2p2/3p4/3P1B2/2N2N2/PPP1PPPP/R2QKB1R b KQkq - 1 4": {
+      "best_move": "e7e5",
+      "fen": "rnbqkbnr/pp2p1pp/2p2p2/3p4/3P1B2/2N2N2/PPP1PPPP/R2QKB1R b KQkq - 1 4",
+      "fetched_at": 1794392819.031846,
+      "point": 500,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 588,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "57c9c56ab8aeac83"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp2p1pp/2p5/3p2B1/3P4/2N5/PPP1PPPP/R2QKB1R b KQkq - 1 5": {
+      "best_move": "g8f6",
+      "fen": "rnbqkbnr/pp2p1pp/2p5/3p2B1/3P4/2N5/PPP1PPPP/R2QKB1R b KQkq - 1 5",
+      "fetched_at": 1794392933.3317802,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 37,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "9f87395d6c7ac133"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pp2pppp/2p5/1B1p3Q/4P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pp2pppp/2p5/1B1p3Q/4P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392864.2892764,
+      "point": 652,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 614,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4d9bec2693431c06"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/4Np2/3p4/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 3": {
+      "best_move": "c8e6",
+      "fen": "rnbqkbnr/ppp1p1pp/4Np2/3p4/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 3",
+      "fetched_at": 1794392849.7998617,
+      "point": -24,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -36,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bc8203379515f951"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/5p2/1B1p4/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/ppp1p1pp/5p2/1B1p4/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3",
+      "fetched_at": 1794392881.5917664,
+      "point": 136,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 196,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "15a236023cc887ef"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/5p2/1B1p4/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/ppp1p1pp/5p2/1B1p4/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392997.4186363,
+      "point": 110,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 97,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "fc0d652f604a81fc"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/5p2/3pN3/3P4/8/PPP1PPPP/RNBQKB1R b KQkq - 1 3": {
+      "best_move": "f6e5",
+      "fen": "rnbqkbnr/ppp1p1pp/5p2/3pN3/3P4/8/PPP1PPPP/RNBQKB1R b KQkq - 1 3",
+      "fetched_at": 1794392869.4755669,
+      "point": -34,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -24,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ad3a538b306f0514"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/8/3p2B1/3P4/8/PPP1PPPP/RN1QKB1R b KQkq - 1 4": {
+      "best_move": "g8f6",
+      "fen": "rnbqkbnr/ppp1p1pp/8/3p2B1/3P4/8/PPP1PPPP/RN1QKB1R b KQkq - 1 4",
+      "fetched_at": 1794392898.8728385,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 0,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5e868a78367193e3"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p1pp/8/3p4/8/4PQ2/PPPP1PPP/RNB1KB1R b KQkq - 1 4": {
+      "best_move": "c8f5",
+      "fen": "rnbqkbnr/ppp1p1pp/8/3p4/8/4PQ2/PPPP1PPP/RNB1KB1R b KQkq - 1 4",
+      "fetched_at": 1794392784.4286585,
+      "point": 175,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 450,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3fcf755bc88a7be7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p2p/5pp1/3p4/4P3/6Q1/PPPP1PPP/RNB1KBNR b KQkq - 1 4": {
+      "best_move": "e7e5",
+      "fen": "rnbqkbnr/ppp1p2p/5pp1/3p4/4P3/6Q1/PPPP1PPP/RNB1KBNR b KQkq - 1 4",
+      "fetched_at": 1794392809.9651659,
+      "point": 967,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 1038,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d56fb1f874cc6cab"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1p2p/6p1/3p1pQ1/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4": {
+      "best_move": "g8f6",
+      "fen": "rnbqkbnr/ppp1p2p/6p1/3p1pQ1/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4",
+      "fetched_at": 1794392967.795,
+      "point": -115,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -115,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e58b6a2c76c0d11e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1pp1p/6p1/3p4/4P2Q/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": "f7f6",
+      "fen": "rnbqkbnr/ppp1pp1p/6p1/3p4/4P2Q/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392837.3232782,
+      "point": 446,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 378,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "128323ad925f2250"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1pppp/8/3p2B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2": {
+      "best_move": "f7f6",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p2B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "fetched_at": 1794392838.8368745,
+      "point": 90,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 69,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "caa56625dee076e7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp1pppp/8/3p3Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p3Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+      "fetched_at": 1794392531.2004101,
+      "point": 242,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 241,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1f06e15034a2715a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp2ppp/4p3/3pP3/8/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/8/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392852.4662185,
+      "point": 72,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 72,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6bd3346a7ce4f0df"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp2ppp/8/1B1pp3/3PP3/8/PPP2PPP/RNBQK1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/ppp2ppp/8/1B1pp3/3PP3/8/PPP2PPP/RNBQK1NR b KQkq - 1 3",
+      "fetched_at": 1794392941.3670418,
+      "point": -95,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -113,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "f24a2653319603c9"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp2ppp/8/3pp1B1/3PP3/8/PPP2PPP/RN1QKBNR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp1B1/3PP3/8/PPP2PPP/RN1QKBNR b KQkq - 1 3",
+      "fetched_at": 1794392932.3339415,
+      "point": 31,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 31,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0ae3e0228b0f44da"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp2ppp/8/3pp2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392876.3629491,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8ba2ea7462a7e330"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp2ppp/8/4p1B1/3P4/8/PPP2PPP/RN1QKB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp2ppp/8/4p1B1/3P4/8/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+      "fetched_at": 1794393445.8597453,
+      "point": -66,
+      "proven": false,
+      "puzzle_ids": [
+        "0b61d0ef9c874644"
+      ],
+      "score": -66,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp4p/3p2p1/4p3/8/7Q/PPPP1PPP/RNB1KBNR w KQkq - 0 5": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp4p/3p2p1/4p3/8/7Q/PPPP1PPP/RNB1KBNR w KQkq - 0 5",
+      "fetched_at": 1794392984.014411,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "987833ab8506d997"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/ppp4p/6p1/3pp3/8/7Q/PPPP1PPP/RNB1KBNR w KQkq - 0 5": {
+      "best_move": null,
+      "fen": "rnbqkbnr/ppp4p/6p1/3pp3/8/7Q/PPPP1PPP/RNB1KBNR w KQkq - 0 5",
+      "fetched_at": 1794392935.3654091,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "1810a13c758e681a"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1Npp/8/4pp2/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 3": {
+      "best_move": "d8h4",
+      "fen": "rnbqkbnr/pppp1Npp/8/4pp2/8/8/PPPPPPPP/RNBQKB1R b KQkq - 1 3",
+      "fetched_at": 1794392850.8225858,
+      "point": 788,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 839,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "bb3445c41b457723"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/4p1p1/1B5Q/8/4P3/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1p1p/4p1p1/1B5Q/8/4P3/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392906.6183798,
+      "point": -24,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -59,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "85180222a8e2ac21"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/4p1p1/1Q6/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1p1p/4p1p1/1Q6/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392890.264853,
+      "point": 152,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 129,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6f82e7e107289c1b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/4p1p1/1Q6/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1p1p/4p1p1/1Q6/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392883.8922975,
+      "point": -100,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -86,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e07d2f79e0d8b6ae"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/6p1/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp1p1p/6p1/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392815.493722,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "e2b836e7a74e8d19"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/6p1/4p3/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp1p1p/6p1/4p3/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392803.5039308,
+      "point": 72,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 72,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "6b817a8b3aa857a1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/6p1/4p3/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp1p1p/6p1/4p3/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392791.0718143,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "fc1a295eaf20d50c"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p1p/6p1/4p3/6Q1/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 3": {
+      "best_move": "f7f5",
+      "fen": "rnbqkbnr/pppp1p1p/6p1/4p3/6Q1/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 3",
+      "fetched_at": 1794392824.7567863,
+      "point": 264,
+      "proven": false,
+      "puzzle_ids": [
+        "187911bdea85b863"
+      ],
+      "score": 195,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "187911bdea85b863"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1p2/4p1pp/1Q6/8/4P2N/PPPP1PPP/RNB1KB1R b KQkq - 1 4": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1p2/4p1pp/1Q6/8/4P2N/PPPP1PPP/RNB1KB1R b KQkq - 1 4",
+      "fetched_at": 1794392999.8091872,
+      "point": -84,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -89,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "cfa107904b8690c1"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1pp1/4p2p/7Q/8/4P2N/PPPP1PPP/RNB1KB1R b KQkq - 1 3": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pppp1pp1/4p2p/7Q/8/4P2N/PPPP1PPP/RNB1KB1R b KQkq - 1 3",
+      "fetched_at": 1794392908.198819,
+      "point": -69,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -89,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "7040b7098e2849f6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1pp1/4p2p/8/4P3/5Q1N/PPPP1PPP/RNB1KB1R b KQkq - 1 3": {
+      "best_move": "f7f5",
+      "fen": "rnbqkbnr/pppp1pp1/4p2p/8/4P3/5Q1N/PPPP1PPP/RNB1KB1R b KQkq - 1 3",
+      "fetched_at": 1794392799.4544103,
+      "point": 214,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 242,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "762bba1b1490559d"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1pp1/4p2p/8/8/4PQ1N/PPPP1PPP/RNB1KB1R b KQkq - 1 3": {
+      "best_move": "f7f5",
+      "fen": "rnbqkbnr/pppp1pp1/4p2p/8/8/4PQ1N/PPPP1PPP/RNB1KB1R b KQkq - 1 3",
+      "fetched_at": 1794392797.4725215,
+      "point": 168,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 119,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "c48a860aeef6b572"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1pp1/4p2p/8/8/6PN/PPPPPPBP/RNBQK2R b KQkq - 1 3": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp1pp1/4p2p/8/8/6PN/PPPPPPBP/RNBQK2R b KQkq - 1 3",
+      "fetched_at": 1794393119.3024294,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "4059340ac8a74570"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1pp1/7p/8/8/5N2/PPP1PPPP/RNBQKB1R b KQkq - 0 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pppp1pp1/7p/8/8/5N2/PPP1PPPP/RNBQKB1R b KQkq - 0 3",
+      "fetched_at": 1794392988.919,
+      "point": -247,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -294,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "a9b129e17fd758d7"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/4p3/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "fetched_at": 1794392873.6532898,
+      "point": 30,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 19,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "d27e5d852a0460a5"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/4p3/1B6/8/4P3/PPPP1PPP/RNBQK1NR b KQkq - 1 2": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/1B6/8/4P3/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "fetched_at": 1794392878.0561316,
+      "point": -39,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -59,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "4ba31c3fb7f12bcf"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/4p3/7Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/7Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+      "fetched_at": 1794392872.1970391,
+      "point": 84,
+      "proven": false,
+      "puzzle_ids": [
+        "973e77c6b1829505"
+      ],
+      "score": 93,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "973e77c6b1829505"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/4p3/7Q/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 2": {
+      "best_move": "g7g6",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/7Q/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+      "fetched_at": 1794392538.966014,
+      "point": -103,
+      "proven": false,
+      "puzzle_ids": [
+        "5545d3cf31bb6610"
+      ],
+      "score": -94,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "5545d3cf31bb6610"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2": {
+      "best_move": "f3e5",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "fetched_at": 1794393325.5940087,
+      "point": 10000,
+      "proven": true,
+      "puzzle_ids": [
+        "22d0f6d88d1a41be"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ANDOR"
+    },
+    "rnbqkbnr/pppp1ppp/8/4p1B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2": {
+      "best_move": "f7f6",
+      "fen": "rnbqkbnr/pppp1ppp/8/4p1B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "fetched_at": 1794392820.700562,
+      "point": 0,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -28,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "8d3d8dcaf377290b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "fetched_at": 1794392795.5960035,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "3bb85f426f451606"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp1ppp/8/4p3/2B5/4P3/PPPP1PPP/RNBQK1NR b KQkq - 1 2": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/2B5/4P3/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "fetched_at": 1794392806.861798,
+      "point": 253,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 295,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "0ef0490e840cc79b"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp2pp/4p3/1B2Pp2/8/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp2pp/4p3/1B2Pp2/8/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 1 4",
+      "fetched_at": 1794393343.152957,
+      "point": 55,
+      "proven": false,
+      "puzzle_ids": [
+        "5ea4eca6a2f42585"
+      ],
+      "score": 55,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp2pp/4p3/1B3p2/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp2pp/4p3/1B3p2/8/4PQ2/PPPP1PPP/RNB1K1NR b KQkq - 1 3",
+      "fetched_at": 1794392907.3454638,
+      "point": 129,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 170,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "817bdadc60e6a558"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp2pp/4p3/1N3p2/8/4P3/PPPP1PPP/RNBQKB1R b KQkq - 1 4": {
+      "best_move": "d8h4",
+      "fen": "rnbqkbnr/pppp2pp/4p3/1N3p2/8/4P3/PPPP1PPP/RNBQKB1R b KQkq - 1 4",
+      "fetched_at": 1794393153.466237,
+      "point": 56,
+      "proven": false,
+      "puzzle_ids": [
+        "16414d4f35c9ade0"
+      ],
+      "score": 52,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp2pp/4pp2/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 0 3": {
+      "best_move": "c3b5",
+      "fen": "rnbqkbnr/pppp2pp/4pp2/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 0 3",
+      "fetched_at": 1794393190.477103,
+      "point": 1163,
+      "proven": false,
+      "puzzle_ids": [
+        "c71940e088f092ac"
+      ],
+      "score": 1286,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp2pp/5p2/4p3/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 1 3": {
+      "best_move": "d7d5",
+      "fen": "rnbqkbnr/pppp2pp/5p2/4p3/2B5/4PN2/PPPP1PPP/RNBQK2R b KQkq - 1 3",
+      "fetched_at": 1794392851.6990612,
+      "point": 287,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 295,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "96367545188e3d21"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp3p/4p1p1/1Q6/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 1 5": {
+      "best_move": "b8c6",
+      "fen": "rnbqkbnr/pppp3p/4p1p1/1Q6/8/4P3/PPPP1PPP/RNB1KB1R b KQkq - 1 5",
+      "fetched_at": 1794392930.1034796,
+      "point": 739,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": 713,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "ec1bbb4d3010197e"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp3p/4ppp1/1Q6/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4": {
+      "best_move": "c7c6",
+      "fen": "rnbqkbnr/pppp3p/4ppp1/1Q6/8/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4",
+      "fetched_at": 1794392910.0712535,
+      "point": 16,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -3,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "02d50848fc1e71a6"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp3p/4ppp1/1Q6/8/4PN2/PPPP1PPP/RNB1KB1R b KQkq - 1 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp3p/4ppp1/1Q6/8/4PN2/PPPP1PPP/RNB1KB1R b KQkq - 1 4",
+      "fetched_at": 1794392988.122832,
+      "point": -75,
+      "proven": false,
+      "puzzle_ids": [],
+      "score": -75,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [
+        "df75f9f38a5899e4"
+      ],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp3p/4ppp1/7N/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 4": {
+      "best_move": null,
+      "fen": "rnbqkbnr/pppp3p/4ppp1/7N/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 4",
+      "fetched_at": 1794393138.2929895,
+      "point": null,
+      "proven": false,
+      "puzzle_ids": [
+        "7d939bf54f0839bc"
+      ],
+      "score": null,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppp3p/6p1/4pp2/2Q5/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4": {
+      "best_move": "f8b4",
+      "fen": "rnbqkbnr/pppp3p/6p1/4pp2/2Q5/4P3/PPPP1PPP/RNB1KBNR b KQkq - 1 4",
+      "fetched_at": 1794393168.7745044,
+      "point": 1218,
+      "proven": false,
+      "puzzle_ids": [
+        "6cd6b9d3ce0d0b44"
+      ],
+      "score": 1218,
+      "source": "atomicdb",
+      "status": "UNKNOWN",
+      "trap_ids": [],
+      "trust": "UNPROVEN"
+    },
+    "rnbqkbnr/pppppp1p/6p1/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2": {
+      "best_move": "d1f3",
+      "fen": "rnbqkbnr/pppppp1p/6p1/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "fetched_at": 1794393270.0415604,
+      "point": null,
+      "proven": true,
+      "puzzle_ids": [
+        "d321246f3563c7a6"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkbnr/pppppp1p/6p1/8/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 0 2": {
+      "best_move": "h3g5",
+      "fen": "rnbqkbnr/pppppp1p/6p1/8/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "fetched_at": 1794393200.905523,
+      "point": 9997,
+      "proven": true,
+      "puzzle_ids": [
+        "7f22a2e6f643465b"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    },
+    "rnbqkbnr/pppppp1p/8/6p1/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 0 2": {
+      "best_move": "e2e3",
+      "fen": "rnbqkbnr/pppppp1p/8/6p1/8/7N/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "fetched_at": 1794392487.5229514,
+      "point": 10000,
+      "proven": true,
+      "puzzle_ids": [
+        "760700a454a337d4"
+      ],
+      "score": 10000,
+      "source": "atomicdb",
+      "status": "WHITE_WIN",
+      "trap_ids": [],
+      "trust": "ENGINE"
+    }
+  }
+}

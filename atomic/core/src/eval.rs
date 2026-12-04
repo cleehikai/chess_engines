@@ -8,10 +8,11 @@
 //! thing that actually kills you is *your own non-pawn pieces standing next to
 //! your own king*, because each one is a fuse the opponent can light.
 //!
-//! Pawns are immune to the blast, which inverts the other standard-chess
-//! intuition: a pawn next to your king is a genuine shield (it cannot detonate,
-//! and it occupies a square that a detonatable piece would otherwise sit on),
-//! while a knight next to your king is a liability.
+//! Pawns are immune to *blast damage*, which inverts the standard-chess
+//! intuition in a subtle way: a pawn on the king's ring survives explosions
+//! centred elsewhere and blocks a line, but it is still a capture target, and
+//! capturing it explodes the king. So a ring pawn is a cheaper fuse and a line
+//! blocker, not a safe square; a knight on the ring is a more expensive fuse.
 //!
 //! Every term is behind a flag so the method catalog's ablations are a matter
 //! of constructing the evaluator differently, not of editing this file.
@@ -55,7 +56,9 @@ pub struct EvalFlags {
     /// Own non-pawn pieces adjacent to own king, and whether the opponent can
     /// already capture one. The flagship atomic term.
     pub king_blast: bool,
-    /// Pawns adjacent to own king: blast-immune, so a real shield.
+    /// Pawns adjacent to own king: they block lines and occupy ring squares,
+    /// but they are still capture targets. Priced separately from `king_blast`
+    /// so the two jobs can be ablated independently.
     pub pawn_shield: bool,
     pub mobility: bool,
     pub pst: bool,

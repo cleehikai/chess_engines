@@ -101,7 +101,7 @@ def stream_games(
     raise LichessError("gave up after repeated rate limiting")
 
 
-def _row(game: dict[str, Any], account: str) -> tuple | None:
+def _row(game: dict[str, Any], account: str, pool: str = "me") -> tuple | None:
     """Flatten one API game into a `games` row, or None if it is not a game."""
     if game.get("status") in EMPTY_STATUSES:
         return None
@@ -137,6 +137,7 @@ def _row(game: dict[str, Any], account: str) -> tuple | None:
         1 if game.get("rated") else 0,
         game.get("speed"),
         game.get("source"),
+        pool,
         game.get("createdAt"),
         name("white"),
         name("black"),
@@ -156,9 +157,20 @@ def import_account(
     *,
     full: bool = False,
     max_games: int | None = None,
+    pool: str = "me",
     on_progress: Callable[[int], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> dict[str, int]:
-    """Fetch and store `user`'s atomic games. Incremental unless `full`."""
+    """Fetch and store `user`'s atomic games. Incremental unless `full`.
+
+    `pool` is what separates your own history from a strong player's games
+    imported as reference material. `my_color` is still the account's own side
+    in either case, so the same review and pattern queries can read a reference
+    pool and describe *that player's* mistakes without knowing the difference.
+
+    `cancelled` is checked between games so the browser's Stop button works
+    during a long first import; everything fetched up to that point is kept.
+    """
     account = user.lower()
     since = None
     if not full:
@@ -170,15 +182,18 @@ def import_account(
 
     seen = added = skipped = 0
     for game in stream_games(user, since=since, max_games=max_games):
+        if cancelled and cancelled():
+            break
         seen += 1
-        row = _row(game, account)
+        row = _row(game, account, pool)
         if row is None:
             skipped += 1
             continue
         cursor = db.execute(
             "INSERT INTO games (id, site, account, my_color, rated, speed, source, "
-            "created_at, white, black, white_rating, black_rating, winner, status, "
-            "moves, ply, raw) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+            "pool, created_at, white, black, white_rating, black_rating, winner, "
+            "status, moves, ply, raw) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
             "ON CONFLICT(id) DO NOTHING",
             row,
         )

@@ -1,6 +1,7 @@
 """Command line for the atomic trainer.
 
     python -m trainer.cli import clee96326        # fetch atomic games from Lichess
+    python -m trainer.cli top                     # mine the top Lichess players
     python -m trainer.cli analyse                 # deep pass over everything unanalysed
     python -m trainer.cli games                   # what has been imported
     python -m trainer.cli review <game-id>        # where the game was thrown
@@ -49,6 +50,7 @@ from . import (
     review,
     store,
     themes,
+    top,
     traps,
     winrate,
 )
@@ -87,10 +89,12 @@ def cmd_import(args: argparse.Namespace) -> int:
             args.user,
             full=args.full,
             max_games=args.max,
+            pool=args.pool,
             on_progress=lambda n: print(f"  {n} games...", end="\r"),
         )
         total = db.execute(
-            "SELECT COUNT(*) AS n FROM games WHERE account = ?", (args.user.lower(),)
+            "SELECT COUNT(*) AS n FROM games WHERE account = ? AND pool = ?",
+            (args.user.lower(), args.pool),
         ).fetchone()["n"]
     print(
         f"  fetched {result['seen']}, added {result['added']} new, "
@@ -98,6 +102,34 @@ def cmd_import(args: argparse.Namespace) -> int:
     )
     if result["added"]:
         print("Next: python -m trainer.cli analyse")
+    return 0
+
+
+def cmd_top(args: argparse.Namespace) -> int:
+    """Import, analyse and optionally mine the Lichess atomic leaderboard."""
+    with store.open_db() as db:
+        state = {"stage": ""}
+
+        def progress(stage: str, done: int, total: int) -> None:
+            if stage != state["stage"]:
+                state["stage"] = stage
+                print()
+            print(f"  {stage} {done}/{total}...", end="\r")
+
+        print(
+            f"mining the top {args.players} atomic players from Lichess "
+            f"({args.games_per_player} recent games each, {args.nodes:,} nodes)..."
+        )
+        result = top.run(
+            db,
+            nb_players=args.players,
+            games_per_player=args.games_per_player,
+            nodes=args.nodes,
+            confirm_nodes=args.confirm_nodes,
+            mine_puzzles=not args.no_puzzles,
+            on_progress=progress,
+        )
+    print(f"\n{result['summary']}")
     return 0
 
 
@@ -118,7 +150,19 @@ def cmd_analyse(args: argparse.Namespace) -> int:
         if args.limit:
             games = games[: args.limit]
         if not games:
-            print("nothing to do")
+            counts = analysis.pool_counts(db, args.nodes, args.account)
+            if counts["games"] == 0:
+                print("nothing to do — no games are imported yet")
+            elif counts["playable"] == 0:
+                print("nothing to do — the imported games have no moves recorded")
+            elif counts["done"] == counts["playable"]:
+                print(
+                    f"nothing to do — all {counts['done']} imported games are "
+                    f"already analysed at {args.nodes:,} nodes; import newer "
+                    "games or raise --nodes to re-analyse them deeper"
+                )
+            else:
+                print(f"nothing to do — {counts['pending']} games are pending")
             return 0
 
         workers = args.workers or analysis.default_workers()
@@ -285,6 +329,7 @@ def _book_note(context: review.BookContext, san: str, best_san: str | None) -> N
 
 
 def cmd_patterns(args: argparse.Namespace) -> int:
+    pool = None if args.pool == "both" else args.pool
     with store.open_db() as db:
         if not db.execute("SELECT 1 FROM plies LIMIT 1").fetchone():
             print("nothing analysed yet — run `python -m trainer.cli analyse`")
@@ -292,7 +337,7 @@ def cmd_patterns(args: argparse.Namespace) -> int:
 
         print("where your games go wrong, by phase:\n")
         print(f"  {'plies':<12} {'moves':>6} {'blunders':>9} {'rate':>7} {'win% lost/move':>15}")
-        for bucket in review.phase_table(db, include_ai=args.include_ai):
+        for bucket in review.phase_table(db, include_ai=args.include_ai, pool=pool):
             span = f"{bucket.low}-{bucket.high}" if bucket.high < 10**6 else f"{bucket.low}+"
             print(
                 f"  {span:<12} {bucket.moves:>6} {bucket.blunders:>9} "
@@ -300,7 +345,8 @@ def cmd_patterns(args: argparse.Namespace) -> int:
             )
 
         clusters = review.recurring_positions(
-            db, max_ply=args.max_ply, min_count=args.min_count, include_ai=args.include_ai
+            db, max_ply=args.max_ply, min_count=args.min_count,
+            include_ai=args.include_ai, pool=pool,
         )
         print(
             f"\nsame position, mishandled {args.min_count}+ times "
@@ -323,7 +369,8 @@ def cmd_patterns(args: argparse.Namespace) -> int:
             print(f"      games: {', '.join(cluster.games)}")
 
         moves = review.repeated_moves(
-            db, max_ply=args.max_ply, min_count=args.min_count, include_ai=args.include_ai
+            db, max_ply=args.max_ply, min_count=args.min_count,
+            include_ai=args.include_ai, pool=pool,
         )
         multi = [m for m in moves if m.positions > 1]
         if multi:
@@ -348,6 +395,26 @@ def cmd_patterns(args: argparse.Namespace) -> int:
                     )
                     if context.moves:
                         _book_note(context, cluster.san, row["best_san"])
+
+        punished = review.punished_by(
+            db, max_ply=args.max_ply, min_count=args.min_count,
+            include_ai=args.include_ai, pool=pool,
+        )
+        if punished:
+            print(
+                "\nopponent moves that keep beating you, across different "
+                "positions:\n"
+            )
+            for cluster in punished:
+                answers = ", ".join(
+                    f"{san} x{n}" for san, n in cluster.answers.items()
+                )
+                print(
+                    f"  ...{cluster.san:<6} x{cluster.count} across "
+                    f"{cluster.positions} positions - cost "
+                    f"{cluster.avg_loss:.0f} each; the answer was {answers}"
+                )
+                print(f"      games: {', '.join(cluster.games)}")
     return 0
 
 
@@ -771,6 +838,7 @@ def cmd_puz_generate(args: argparse.Namespace) -> int:
             model=model,
             account=args.account,
             game_id=args.game,
+            pool=None if args.pool == "both" else args.pool,
             include_ai=args.include_ai,
             saves=not args.no_saves,
             nodes=args.nodes,
@@ -1120,12 +1188,13 @@ def cmd_status(args: argparse.Namespace) -> int:
     with store.open_db() as db:
         games = db.execute(
             "SELECT COUNT(*) AS n, SUM(analysed_nodes IS NOT NULL) AS done, "
-            "SUM(ply) AS plies FROM games"
+            "SUM(ply) AS plies FROM games WHERE pool = 'me'"
         ).fetchone()
         judged = db.execute(
             "SELECT judgement, COUNT(*) AS n FROM plies p JOIN games g ON g.id = p.game_id "
-            "WHERE p.mover = g.my_color GROUP BY judgement"
+            "WHERE p.mover = g.my_color AND g.pool = 'me' GROUP BY judgement"
         ).fetchall()
+        reference = top.stats(db)
         cache = store.cache_stats(db)
         print(f"store:    {store.DB_PATH}")
         print(
@@ -1157,10 +1226,18 @@ def cmd_status(args: argparse.Namespace) -> int:
             if rep
             else "repertoire: none — `python -m trainer.cli repertoire build`"
         )
+        if reference["games"]:
+            print(
+                f"reference: {reference['players']} players, "
+                f"{reference['games']} games ({reference['analysed']} analysed), "
+                f"{reference['puzzles']} puzzles"
+            )
         puz = puzzles.stats(db)
         print(
             f"puzzles:  {puz['total']} — {puz['from_games']} mined, "
-            f"{puz['from_tablebase']} exact; {puz['puzzles_solved']} solved unaided"
+            f"{puz['from_tablebase']} exact"
+            + (f", {puz['from_reference']} top-player" if puz["from_reference"] else "")
+            + f"; {puz['puzzles_solved']} solved unaided"
             if puz["total"]
             else "puzzles:  none — `python -m trainer.cli puzzles generate`"
         )
@@ -1205,7 +1282,21 @@ def main(argv: list[str] | None = None) -> int:
     p_import.add_argument("user")
     p_import.add_argument("--full", action="store_true", help="re-fetch everything")
     p_import.add_argument("--max", type=int, help="stop after this many games")
+    p_import.add_argument(
+        "--pool", default="me", choices=("me", "reference"),
+        help="'me' for your own history, 'reference' for imported strong players",
+    )
     p_import.set_defaults(func=cmd_import)
+
+    p_top = sub.add_parser(
+        "top", help="mine the top Lichess atomic players into the reference pool"
+    )
+    p_top.add_argument("--players", type=int, default=top.PLAYERS)
+    p_top.add_argument("--games-per-player", type=int, default=top.GAMES_PER_PLAYER)
+    p_top.add_argument("--nodes", type=int, default=top.NODES)
+    p_top.add_argument("--confirm-nodes", type=int, default=generate.CONFIRM_NODES)
+    p_top.add_argument("--no-puzzles", action="store_true")
+    p_top.set_defaults(func=cmd_top)
 
     p_an = sub.add_parser("analyse", help="deep Fairy-Stockfish pass over every ply")
     p_an.add_argument("--nodes", type=int, default=analysis.DEFAULT_NODES)
@@ -1247,6 +1338,10 @@ def main(argv: list[str] | None = None) -> int:
     p_pat.add_argument("--max-ply", type=int, default=review.OPENING_PLY)
     p_pat.add_argument("--min-count", type=int, default=2)
     p_pat.add_argument("--include-ai", action="store_true")
+    p_pat.add_argument(
+        "--pool", default="me", choices=("me", "reference", "both"),
+        help="whose mistakes to group: yours, the reference imports, or both",
+    )
     p_pat.set_defaults(func=cmd_patterns)
 
     p_book = sub.add_parser("book", help="the opening book counted from the dumps")
@@ -1359,6 +1454,10 @@ def main(argv: list[str] | None = None) -> int:
     p_pgen.add_argument("--workers", type=int, default=None)
     p_pgen.add_argument("--account")
     p_pgen.add_argument("--game", help="only this game id")
+    p_pgen.add_argument(
+        "--pool", choices=("me", "reference", "both"), default="me",
+        help="whose analysed games to mine (default: your own)",
+    )
     p_pgen.add_argument("--include-ai", action="store_true")
     p_pgen.add_argument("--no-saves", action="store_true",
                         help="only punish-the-blunder puzzles")

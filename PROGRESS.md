@@ -1,453 +1,246 @@
 # Project Progress
 
-A style-configurable chess engine (strong as possible, distinct selectable
-playing styles) — CPU now, RTX 5070 later. Python + python-chess + PyTorch.
+A variant-first chess lab: **Atomic** and **3-Check** engines, trainers, and one
+shared local UI. Standard chess was removed from this repository in this pass.
 
-Last updated: 2026-07-05
+Last updated: 2026-11-12
 
 ---
 
-## Status by phase
+## Status
 
-| Phase | What | State |
+| Track | What | State |
 |---|---|---|
-| 0 | Environment, deps, Stockfish 18 labeler | ✅ Done |
-| 1 | Alpha-beta engine + hand-crafted eval + pygame GUI | ✅ Done |
-| 2 | UCI adapter + 7 style profiles + bounded shaping | ✅ Done |
-| 3 | NNUE strength track (data-gen, train, infer, wiring) | ✅ Built & assessed |
-| 4 | AlphaZero learning pipeline | ⏸️ Deferred (later) |
-| 5 | Style fine-tuning + GUI polish | ✅ Done |
-| — | Faster search (raise nodes/sec) | ✅ Done (6.9× hand, 2.3× NNUE) |
-| — | Faster NNUE eval (Numba JIT) | ✅ Done (~8× eval; NNUE search now ≈ hand depth) |
-| — | GUI features: premoves, setup, pass-and-play, analyzer, match viewer | ✅ Done |
+| Atomic engine | Rust core, blast-aware eval/search, perft-verified | ✅ existing, kept |
+| Atomic trainer | 744 puzzles, analysis cache, openings/traps/repertoire | ✅ existing, kept |
+| 3-Check engine | Rust core on shakmaty `ThreeCheck`, check-native eval/search | ✅ built |
+| 3-Check rules gate | perft vs Fairy-Stockfish, 8 positions | ✅ all match |
+| 3-Check lab | FSF adapter, ladder, arena, rating, ablations, CLI | ✅ built |
+| 3-Check trainer | Lichess game miner + 104-puzzle corpus | ✅ built; expanding |
+| Shared UI | Play / Puzzles / Learn / Progress, variant toggle | ✅ built |
+| Learning material | 6 atomic + 7 three-check skills, diagrams, quizzes | ✅ written |
+| Ladder calibration | 3-check FSF rung Elos | ⏳ not run yet |
+| NNUE (3-check) | from-scratch variant net | ⏳ deliberately later |
 
 ---
 
-## Phase 0–2 (done)
+## 3-Check — what was built
 
-- **Engine core** (`engine/`): alpha-beta + iterative deepening + transposition
-  table + quiescence + MVV-LVA/killer ordering (`search.py`); hand-crafted eval
-  = material + piece-square tables + king safety + mobility + openness, which
-  also emits positional *features* for the style layer (`evaluate.py`).
-- **Style system** (`style/`): 7 distinct, selectable profiles — `balanced`,
-  `sacrificer`, `attacker`, `defender`, `open`, `closed`, `grinder`
-  (`profiles.py`). Applied as a **bounded** eval overlay that shrinks as the
-  position becomes decided, so winning always dominates and no style ever plays
-  a losing move (`shaping.py`). Verified: every style finds mate-in-1 and grabs
-  a free queen.
-- **Interfaces** (`ui/`): pygame GUI with click-to-move, eval bar, live style
-  switch, depth control (`gui.py`, `run.py`); UCI adapter with `Style` option
-  for Cutechess/Arena/Nibbler (`uci.py`).
+### Rules and correctness
 
-## Phase 3 — NNUE (built, trained, honestly assessed)
+`threecheck/core` is a Rust/PyO3 extension built on
+`shakmaty::variant::ThreeCheck`, the same implementation Lichess runs. It
+exposes the board, legal moves, remaining checks, checking moves, perft, and the
+search.
 
-Pipeline in `engine/nnue/`: `features.py` (HalfKP), `model.py` (10.5M-param
-EmbeddingBag net), `gen_data.py` (parallel Stockfish-labeled data),
-`dataset.py`, `train.py` (device-agnostic — auto-CUDA on the 5070),
-`infer.py` (NumPy). Labeler: `tools/stockfish.exe` (SF18). Strength harness:
-`tools/match.py`.
+The correctness gate is `threecheck/tests/perft_positions.json`, generated from
+Fairy-Stockfish under `UCI_Variant=3check`. All **33 depth checks across 8
+positions** match, including:
 
-**Debugging arc (real):**
-1. First net (97k positions) lost **0-6** — root cause: the data generator never
-   labeled opening positions, so the net played nonsense openings and collapsed.
-2. Fixed the generator to label every position (incl. openings), regenerated
-   **257k** positions, retrained (lambda 0.8). Opening play became sound (real
-   theory: Scandinavian `e4 d5 exd5 Qxd5 Nc3`); material eval correct
-   (+580cp up a queen).
-3. New result vs hand eval: **0-5-1** timed, **0W-2D-2L at equal depth-3**.
+- the start position to depth 5 (4,865,609 nodes),
+- a king already in check on the board,
+- a position where White needs one check and a checking move ends the game
+  immediately (the branching factor *falls* at depth 2 because the game ends),
+- castling, en passant, and promotion.
 
-**Honest bottom line:** the NNUE eval is now *sound* but **not yet stronger**
-than the tuned hand-crafted eval. Two understood bottlenecks:
-- **Search speed** — pure-Python search ~1300 nps; NNUE's ~60µs/eval makes it
-  search shallower than the fast hand eval at equal time (only depth 1-2/move).
-- **Data scale** — 257k CPU positions isn't enough for a decisive eval edge.
+### Engine
 
-**Levers to surpass it:** faster search (incremental accumulators / Cython) and
-GPU-scale data on the 5070. Optimized `both_perspectives` 79µs→15µs and
-`eval_cp` 104µs→63µs (parity-verified) as a first step.
+`M1-alphabeta` is alpha-beta over a handcrafted three-check eval:
 
----
+- `check_progress` (3/2/1 checks → 0/+190/+520 cp),
+- `king_pressure` (our sliders aligned with the enemy king through ≤2
+  blockers),
+- `open_lines` (the same geometry against our king),
+- `pawn_shield`, `material`, `mobility`, `pst`.
 
-## How to run
+Search specialisations: immediate final-check detection, one-ply check
+extensions (capped), check-inclusive quiescence, check-first ordering, no
+null-move pruning.
 
-All commands are run from the project root (`C:\Users\caleb\chess`) in your
-Anaconda Python. On Windows use PowerShell; the commands are the same.
+Throughput on this machine: **~1.4 Mnps** on a middlegame position (depth 7 in
+0.35 s at a 500k-node budget), so a method that loses is losing on ideas
+rather than on move generation. The Rust perft core itself runs at 150–250
+Mnps.
 
-### 0. One-time setup
+First smoke match: **M1 4-0 M0-greedy** at 3,000 nodes. Against the gold
+standard, **M1@5k scored 2.5/20 vs FSF@4k** (−338 ± 240 on the internal scale):
+the handcrafted engine is not close to the NNUE yardstick, which is expected
+and is why the project measures deltas rather than pretending to beat FSF.
+Absolute Elo is not yet measured; the ladder has not been calibrated.
 
-```powershell
-pip install -r requirements.txt
-```
+### Lab
 
-Everything else already exists in the repo: the Stockfish labeler
-(`tools/stockfish.exe`) and a trained net (`data/nnue.pt`).
+`threecheck/lab` mirrors the atomic measurement harness:
 
-### 1. Play against it (GUI)
+- `fsf.py` — Fairy-Stockfish 14 + `3check-cb5f517c228b.nnue` (+200 Elo over its
+  own HCE), throttled to a node ladder.
+- `arena.py` — colour-balanced pairs over shared random openings.
+- `rating.py` — anchored Elo with likelihood-profile intervals.
+- `methods.py` — M0-random, M0-greedy, M1-alpha-beta, and a term-by-term
+  ablation registry.
+- `perft.py` — the gate above.
+- `cli.py` — bench / calibrate / rate / match / ablate / perft / play.
 
-```powershell
-python run.py                                    # you = White, balanced, hand eval
-python run.py --style sacrificer                 # pick a style
-python run.py --style defender --depth 5         # stronger + slower (higher depth)
-python run.py --black --style attacker           # play Black (engine moves first)
-python run.py --style open --nnue data/nnue.pt   # use the NNUE net instead of hand eval
-```
+### Trainer
 
-In the window:
-- **Click** a piece, then click its destination to move. Pawns auto-promote to
-  a queen.
-- **Style button** (right panel) cycles through the 7 styles live.
-- **Depth −/+** changes strength (higher = stronger, slower). Depth 3–5 is a
-  good range on your CPU.
-- **New Game** restarts.
-- The panel shows the **eval bar**, the engine's **plan** (its predicted line),
-  its search **depth/speed**, and the **move list**.
+`threecheck/trainer/mine.py` streams rated Lichess 3-check games, analyses every
+position with FSF at a fixed node budget (MultiPV 5), and keeps positions where:
 
-### 2. Play it in a "real" chess GUI (UCI) — optional
+- the best move gives check,
+- for ordinary checks, the best **non-checking** move is at least ~7 win%
+  worse and the position is not already decided,
+- for a final check or mate, the move ends the game.
 
-The engine speaks UCI, so it loads in Arena, Cutechess, Nibbler, or Banksia.
-Point the GUI at this command as the engine:
+Puzzles are deduplicated on position and solution, spread across themes, and
+stored in `threecheck/data/puzzles.json`. Every stored line is replayed and
+legality-checked by the tests.
 
-```
-python -m ui.uci
-```
+First corpus: **104 puzzles** mined from 100 rated games at 60k nodes
+(MultiPV 5). It is checks-first and terminal-heavy — 81 are one-move mates or
+third checks, 23 are three-move build-up lines — with 28 `check`, 23
+`forcing-checks`, 8 `opening-lines`, 28 `queen-check`, and 4
+`counter-management` tags. That is a real drill corpus, not a full curriculum;
+re-run `mine.py` with more users or a lower `--min-gap` to grow it. The
+`forcing-checks` and `check` themes are the build-up practice; the Learn tab
+says so explicitly.
 
-Then set the `Style` option in that GUI. To use the NNUE net, set the `EvalFile`
-option to `data/nnue.pt`, or set an environment variable before launching:
+### Shared UI
 
-```powershell
-$env:STYLE_ENGINE_NNUE = "data/nnue.pt"
-```
+`python run_ui.py` serves one page from `web/` and both engines from
+`variants/server.py`. The header toggle switches Atomic and 3-Check without a
+restart. The server is the referee for every move, puzzle answer, and engine
+move.
 
-### 3. Check how strong it is (engine vs engine)
+Views:
 
-```powershell
-# NNUE net vs the hand-crafted eval, 6 games, 0.2s per move
-python -m tools.match --nnue data/nnue.pt --games 6 --movetime 0.2
+- **Play** — board, level selector, move list, check pips / explosion marks,
+  radar.
+- **Puzzles** — server-validated solving, hints, answer reveal, theme filters,
+  attempt recording.
+- **Learn** — skill cards with cues, mistakes, diagrams, quizzes, radar, and
+  glossary; drills link to the matching theme.
+- **Progress** — first-attempt rate by theme/phase/goal/source with Wilson
+  intervals.
 
-# Compare two nets against each other
-python -m tools.match --a-nnue data/nnue.pt --b-nnue data/nnue_v2.pt --a-name v1 --b-name v2
-```
+### Learning material
 
-### 3b. Get a realistic Elo rating (anchored to Stockfish)
+`variants/curriculum.py` contains the hand-written material:
 
-`tools/match.py` only says "A beats B" — for an **absolute** number, rate a net
-against Stockfish 18 capped to known Elo levels (`tools/rate.py`). It solves for
-the net's Elo from the scores, prints a confidence interval, and appends a row
-(version, #positions, label depth, lambda, epochs, time control, Elo ± CI) to
-`data/ratings.csv` so you can track "more/better data → higher Elo" over v1..vN.
+- Atomic: fuse-box king safety, blast forks, defensive diffusion, quiet moves,
+  opening mines, conversion.
+- 3-Check: counters are score, close the diagonals, consecutive checks, the
+  queen gets two, answer check with check, mate still wins, converting a check
+  lead.
 
-```powershell
-# Rate a net: 24 games at each of 4 Stockfish levels, 0.2s/move
-python -m tools.rate --nnue data/nnue_v2.pt --version v2 --games 24 --movetime 0.3
-
-# Wider ladder / longer thinking time for a tighter number
-python -m tools.rate --nnue data/nnue_v2.pt --version v2 `
-    --games 32 --movetime 0.3 --levels 1320,1500,1700,1900,2100
-```
-
-Realism caveats: the Elo is only meaningful **at the recorded time control**
-(change `--movetime` and it moves); Stockfish's `UCI_Elo` is itself ±100ish but
-**consistent**, which is what you need for progress tracking; and you need
-**≥24 games/level** or the CI is too wide to trust a small gain (a 1–2 game run
-is pure noise — the tool's CI will say so).
-
-**Net metadata** — `train.py` now writes a `<net>.meta.json` sidecar (positions,
-label depth, lambda, epochs) next to every net it saves; `rate.py` reads it so
-the ratings log fills in automatically. Existing nets were backfilled from this
-file. Keep versioning nets as `data/nnue.pt` (v1), `data/nnue_v2.pt` (v2), … and
-pass `--version vN` when rating so each row ties to a concrete net.
+Each skill has a "why", checkable cues, common mistakes, diagram FENs (validated
+by the server), and a drill theme. `LEARNING.md` is the reader's guide.
 
 ---
 
-## How to make it stronger (training more)
+## Trainer parity (2026-11-12)
 
-The engine's strength comes from the **NNUE net** (`data/nnue.pt`). You improve
-it by training on **more, higher-quality data** — that is the single biggest
-lever. The full loop is three steps: generate data → train → verify it's better.
+The first hub pass only exposed Play / Puzzles / Learn / Progress. The original
+atomic trainer's tabs were missing, and 3-check had no games/openings/traps
+tooling. Both are now in the hub's **Trainer** tab:
 
-### Step 1 — Generate more training data
+- **Atomic** — the full original trainer is embedded from its own loopback
+  server: Overview, Puzzles, Improvement, Games, Review, Play, Patterns,
+  Openings, Traps, Repertoire. No atomic feature was reimplemented or dropped.
+- **3-Check** — a compact trainer with its own SQLite database:
+  - **Overview** — import a Lichess account, analyse pending games, build the
+    book, scan traps, and see mistake buckets.
+  - **Improvement** — puzzle first-attempt rates by theme (from the shared
+    progress DB) plus game mistakes by phase and by the move that was missed.
+  - **Games / Review** — game list, eval graph, move-by-move best move and loss,
+    board seek; the review board is server-fed.
+  - **Openings** — a counted book from the imported games, navigable by clicking
+    moves, with field frequency and White-perspective score.
+  - **Traps** — book positions where the best move holds and the second-best is
+    at least 15 win% worse, with the share of the imported field that walks in.
+  - **Repertoire** — a draft derived from the book for White or Black, then
+    validated move-by-move by Fairy-Stockfish.
+  - **Patterns** — mistakes grouped by phase, mover, judgement, and the type of
+    move that was missed (check / capture / quiet).
 
-Positions are labeled by Stockfish. More games = more data = a smarter net.
+The trainer stores games, plies, book counts, traps and repertoire nodes in
+`threecheck/data/trainer.sqlite` (git-ignored). A sample run with 3 imported
+games and 1 analysed game completed the full pipeline; the numbers are a smoke
+test, not a study. The suite is now **29 three-check tests** (including every
+accepted puzzle line) plus the **283 atomic tests**.
 
-```powershell
-# ~250k positions (what the current net used) — ~10 min on your CPU
-python -m engine.nnue.gen_data --games 2400 --workers 8 --depth 9 --out data/train
+### Seeing a stale UI (fixed)
 
-# Bigger + higher quality: more games, deeper Stockfish labels (slower but better)
-python -m engine.nnue.gen_data --games 8000 --workers 8 --depth 12 --out data/train
-```
+The first report after the trainer work was "I don't see the new tabs". Two
+things caused that, and both are now fixed:
 
-- `--games`   more = more data (the main knob). 2400 → ~250k positions.
-- `--workers` parallel Stockfish processes. Keep at 8 (you have 12 threads).
-- `--depth`   Stockfish label quality. 9 is fast; 12–14 gives sharper targets
-  (each label takes longer). Higher depth ≈ smarter teacher ≈ stronger net.
-- Data lands in `data/train.shard*.tsv`. To **add** to existing data instead of
-  replacing, use a different `--out` prefix (e.g. `data/train2`) and pass a glob
-  covering both to training (see below).
+- On Windows, `http.server`'s default `SO_REUSEADDR` lets a **second**
+  `run_ui.py` bind a port another process already owns. The old process keeps
+  the connections, so a restart appears to succeed while still serving the old
+  UI. The hub now disables address reuse on Windows and exits with the port and
+  the version the running server reports.
+- The header now shows the build (`2026-11-12+trainer`), the script and style
+  URLs carry a build query, and the page compares its own build with
+  `/api/version` and offers a Reload button if they differ. Static files were
+  already `no-store`, but this makes a stale page obvious instead of silent.
 
-### Step 2 — Train the net
+The `ConnectionAbortedError` traceback from the embedded atomic trainer was a
+double fault: the browser closed a request (switching tabs or reloading), the
+handler tried to answer with a 500, and that write failed too. Both trainer
+servers now ignore writes to a dead socket.
 
-```powershell
-# Train from scratch on all shards
-python -m engine.nnue.train --shards "data/train*.shard*.tsv" `
-    --epochs 60 --batch 8192 --lambda 0.8 --out data/nnue_v2.pt
-```
+### Puzzle answers
 
-- `--epochs`  more passes = better fit, up to a point (~50–80 is plenty). It
-  saves the **best** net by validation loss automatically.
-- `--lambda`  0.8 mixes mostly Stockfish eval with a little game outcome (a good
-  default). 1.0 = pure eval, 0.0 = pure win/loss.
-- `--batch`   8192 is fine; lower it only if you run out of memory.
-- `--resume data/nnue.pt`  continue training an existing net instead of starting
-  fresh (useful when you add new data).
-- On CPU this is ~5s/epoch (~5 min total). **On your RTX 5070 it will be
-  dramatically faster** — see the GPU note below. No code changes needed.
+The single-line puzzle model was wrong for positions with several equally good
+solutions. It is now multi-line:
 
-### Step 3 — Verify it actually got better
+- `alternatives.py` analyses every puzzle with FSF (MultiPV 6) and stores every
+  move within tolerance, with a legal continuation.
+  - 3-Check: 66 of 104 puzzles have more than one accepted line.
+  - Atomic: 23 of 744 (atomic puzzles are mostly unique by construction; the
+    atomic win% scale is compressed, so the tolerance is 150 cp there).
+- The solver accepts any stored line. If a move is not stored, `variants/judge.py`
+  asks FSF at solve time: within **5 win%** of the best is accepted, and a fresh
+  legal continuation is played. The "Why?" panel lists the other accepted lines.
+- Tests replay every stored line for both variants, not just the primary.
 
-Always confirm the new net beats the old one before keeping it:
+The main lesson from the fix: a puzzle is a *set of good moves*, not one move.
+The trainer now models that explicitly instead of treating engine taste as
+truth.
 
-```powershell
-python -m tools.match --a-nnue data/nnue.pt --b-nnue data/nnue_v2.pt `
-    --a-name old --b-name new --games 10 --movetime 0.3
-```
+## What was removed
 
-If `new` wins clearly, replace the net: copy `data/nnue_v2.pt` over
-`data/nnue.pt` (or just point `--nnue` at the new file).
+Standard chess was removed rather than left dormant: `engine/`, `style/`, the
+pygame `ui/`, `run.py`, the standard-chess tools (`match`, `rate`, `watch`,
+`dedup`, `estimate`), the Stockfish labeler, the NNUE nets/data, and the
+standard-chess sections of `requirements.txt` and `.gitignore`.
 
-### Style-specific nets (optional)
+The atomic trainer, its 744-puzzle database, its analysis cache, its openings,
+traps, repertoire, and its own UI are kept: they are variant tools. One
+optional research path in `atomic/trainer/probe.py` used the standard NNUE
+feature extractor; it is now dormant, while the pure-NumPy probe tests remain
+green (283 atomic tests pass).
 
-Once you have a strong base net, bias a copy toward a style without losing
-strength (trains on the same data, just weighting on-style positions more):
+## What the research says (short version)
 
-```powershell
-python -m engine.nnue.finetune --base data/nnue.pt --style sacrificer `
-    --shards "data/train*.shard*.tsv" --epochs 8 --out data/nnue_sacrificer.pt
-python run.py --style sacrificer --nnue data/nnue_sacrificer.pt
-```
+See `threecheck/docs/research-notes.md` for the long version and sources.
 
-### The realistic ceiling right now
+- A double check counts as **one** check.
+- One check is worth roughly two pawns early; two checks can approach a queen.
+- The first defensive rule is to keep the diagonals to your king closed; open
+  files are second.
+- Consecutive checks are the practical forced win; material is often worth
+  sacrificing to stop a sequence.
+- A queen almost always gets a second check unless captured, absolutely pinned,
+  or answered by a cross-check that also blocks.
+- Checkmate still wins, and a mating move also counts as a check.
 
-On **CPU only**, two things cap strength: the pure-Python search speed
-(~12k nps for the hand eval, ~3k with NNUE) and how much data you can afford to
-label. The current net is *sound* but not yet beating the hand-crafted eval.
+## Next
 
-**The RTX 5070 is the real unlock.** When it arrives:
-1. Reinstall the CUDA build of PyTorch (one command, in `requirements.txt`
-   comments) — no code changes; the trainer auto-detects the GPU.
-2. Generate **much** more data (e.g. `--games 20000 --depth 14`) and train for
-   more epochs. This is where NNUE nets become genuinely strong (2400+).
-3. Then run `finetune.py` per style.
+1. Calibrate the 3-check FSF ladder (`lab.cli calibrate`) so absolute numbers
+   mean something.
+2. Run the term ablations at a fixed budget; the key prediction is that
+   `check_progress` is the most valuable single term.
+3. Expand the puzzle corpus, especially `cross-check` and defensive positions.
+4. A/B the check extension against an extra ply of ordinary depth.
+5. Only then consider a from-scratch 3-check NNUE.
 
-For even more strength beyond that, the next engineering step is **incremental
-NNUE accumulators** (update the eval as pieces move instead of recomputing) to
-let the NNUE search deeper — noted below under "optional".
-
----
-
-## Strength push — 2026-07-06 (in progress)
-
-A fresh, measurement-driven pass. Re-benchmarking invalidated the old mental
-model ("NNUE eval too slow → searches shallower"): FastNNUE eval is now **8.4µs**
-(measured), 23× *faster* than the **191µs** hand eval — yet NNUE search ran 3×
-*slower*. The profiler explained why.
-
-**Step 1 — eval-tax wiring bug (done, verified).** `board.py` called the full
-hand `evaluate()` on *every* NNUE node just to get style `EvalFeatures` — 66% of
-the NNUE search's time by profile — even for `balanced`, which does **zero**
-shaping and discards them. Fix: on the no-shaping path hand the searcher the raw
-`nnue.eval_cp` (no features); when shaping is active, use the new
-`evaluate.cheap_features()` (bitboard-only, no PST loop, feature-parity verified
-vs full `evaluate`). Result: NNUE nps ~4,500 → ~8,000–10,000, +1 ply. Match
-**NNUE v3 vs hand @0.3s went 0-8 → 0-5-3** (losses became draws). Isolates the
-remaining gap to eval quality, not speed — exactly as predicted.
-
-**Step 2 — modern search (done, verified, with a caveat).** Implemented
-null-move pruning (zugzwang-guarded), LMR, PVS, aspiration windows, check
-extensions, delta pruning — all as individual `Searcher` flags. **Honest
-result:** at fixed depth 5 they cut nodes ~2.7× with identical moves, but a
-fixed-*time* ablation (12 games each vs a plain baseline, hand eval @0.25s)
-showed most don't pay off at the depth this pure-Python engine actually reaches
-(~2-4 ply in blitz):
-
-| feature | vs plain | shipped |
-|---|---|---|
-| aspiration | **6-0-6** | **ON** (verified identical result to full-window — pure speed) |
-| check ext | 3-4-5 | off |
-| null-move | 6-6-0 | off (toggle) |
-| LMR | 6-6-0 | off (toggle) |
-| PVS | 6-6-0 | off (toggle) |
-
-So the default is **aspiration + the bugfix**; the depth-hungry techniques are
-correct and one flag away for when nps rises. Also fixed a **pre-existing latent
-bug**: a `_TimeUp` mid-node left pushes (incl. null moves) on the caller's board,
-which could surface an *illegal* move — `search()` now unwinds to base stack
-depth on timeout. Lesson recorded: verify search with fixed-TIME matches, never
-fixed-depth node counts.
-
-**Step 3 — training recipe (done).** `StepLR(gamma=0.5, step=10)` decayed the LR
-so fast that v2/v3 saved their "best" net at epoch ~21–24 of 60 and never improved
-— the schedule starved the optimizer, not convergence. Replaced with cosine
-annealing over the full budget + linear warmup. Added **quantization-aware
-training** (`--qat`): fake-quantizes activations to the inference int grid
-(straight-through estimator) so the deployed int net matches what was trained.
-**QAT verified working:** v4's float-vs-int eval gap dropped to mean 1.0cp/max 2cp
-(v3 was 1.6/4) — quantization error ~halved. Also added `--weight-decay` and
-`--patience`.
-
-**What retraining v4 revealed:** with the LR fixed, v4 trained productively to its
-best at epoch 42 (v2/v3 had stalled at ~22) — but then **overfit** (train
-0.0066 ≪ val 0.0293). The recipe fixes worked, and they exposed the *next* wall:
-**the 1.86M-position dataset is now the limit, not the training recipe.** The
-highest-leverage lever is now more/better DATA (Step 4 + the 5070), not more
-training tricks.
-
-**Strength result: v4 LOST to v3, 3-6-1** (@0.3s). The QAT quantization win
-(−0.6cp) couldn't offset the generalization lost to overfitting — a clean,
-honest negative. **v3 stays the strongest net.** A regularized **v5** (same
-recipe + `--weight-decay 5e-4 --patience 8`) is the corrective; but the verdict
-is already clear at the data level: a 10.5M-param net overfits 1.86M positions,
-so the ceiling is **data quantity/quality**, full stop. The recipe fixes are
-correct and will *compound* once there's GPU-scale data on the 5070 — they're
-prerequisites, not the bottleneck.
-
-**Step 4 — data quality (done, code).** `gen_data.py`: label depth default 9→12
-(stronger teacher), **dedup by zobrist** (low-randomness self-play produced many
-near-duplicates that padded the count without signal), and a **quiet-position
-filter** (skip positions whose SF best move is a capture/promotion — tactical
-targets teach exchange arithmetic, not eval). Reuses SF's analysis for both label
-and game move (one search/ply, not two). Fixed a Windows-path bug in the results
-summary (`shard:count` split broke on the drive-letter colon).
-
-### Bottom line of this push
-
-- **Shipped net stays v3.** Neither v4 (overfit) nor the retrains beat it; the
-  eval is data-limited, not recipe-limited.
-- **Shipped search = aspiration windows + the illegal-move timeout bugfix.** The
-  rest (null-move/LMR/PVS/check-ext) are implemented, correct, and toggle-off —
-  they'll turn positive once nps rises.
-- **The one lever that matters next: DATA.** Regenerate at `--depth 12+` with the
-  new dedup/quiet-filter, scale hard on the 5070 (`--games 20000`), then the
-  cosine+QAT recipe (now fixed) will actually convert it to strength. Consider a
-  smaller net (HL 128) or more weight-decay until the data catches up.
-- **Method lesson:** verify search with fixed-TIME matches (fixed-depth node
-  counts lie about wall-clock engines), and never trust float val-loss across a
-  QAT boundary — only the quantized head-to-head match.
-
----
-
-## Faster search (done)
-
-Profiling found two hidden costs in the per-node hot path:
-`can_claim_threefold_repetition()` (replays the whole game — called at *every*
-node) and generating legal moves **three times** per node (checkmate check,
-stalemate check, move ordering). Fixes in `engine/search.py` /
-`engine/evaluate.py`:
-- Replaced the expensive repetition check with `is_repetition(2)` +
-  `halfmove_clock`.
-- Generate legal moves **once** per node; derive mate/stalemate from the empty
-  list; reuse the list for ordering.
-- Replaced the mobility term's double legal-move-generation with a bitboard
-  attack-span proxy.
-
-Result: **hand eval 1,743 → 11,964 nps (6.9×)**, **NNUE 1,312 → 3,014 nps
-(2.3×)**. All tactics/draw regression tests still pass. (Did not change the
-strength verdict vs the hand eval — that's an eval-quality/data-scale issue, not
-speed.)
-
-## Faster NNUE eval — Numba JIT (done)
-
-The NNUE eval was ~400µs/call in pure NumPy, making NNUE search shallower than
-the hand eval at equal time. Rebuilt the inference hot path with **Numba-JIT
-kernels** (`engine/nnue/kernels.py`) driving a new `FastNNUE`
-(`engine/nnue/fast_infer.py`):
-- **Fused bitboard feature transformer** — one compiled pass extracts HalfKP
-  features straight from python-chess piece bitboards (no `piece_map`, no Python
-  `both_perspectives`) and sums the transformer rows. This was the biggest win;
-  pure-Python feature extraction had become the dominant cost.
-- **Int16 quantized dense head** — the 2·256→32→32→1 head runs in fixed-point
-  int matmuls. Quantization only pays off *under Numba* (NumPy has no fast int
-  matmul — there it was a 2× pessimization). Verified within ≤14 cp of the float
-  reference on non-draw positions.
-
-Result: **eval 400µs → ~48µs (~8×)**; NNUE search nps went from 1820 → 2707,
-now **≈ the hand eval's nps (2891)** and reaching equal or greater depth on
-middlegame positions. Verified: FastNNUE picks the **same move as the reference
-NNUE in 17/18 fixed-depth tests** (the one diff is two ~equal opening moves off
-quantization rounding) — i.e. the speedup is "free," same decisions, deeper reach.
-
-**Honest strength note:** with the depth handicap removed, NNUE *still* loses to
-the hand eval at equal time (measured ~0-7/8 at 0.4s/move). This isolates the
-remaining gap to **eval quality, not speed** — exactly the 257k-position data
-ceiling PROGRESS predicted. The speedup was necessary (NNUE now searches as deep
-as the hand eval) but not sufficient; the next lever is **GPU-scale training
-data** on the 5070, not more CPU eval optimization. Incremental accumulators were
-prototyped and verified exact, but proved *slower* than the fused from-scratch
-JIT for this search's push/eval/pop leaf pattern (no accumulator reuse across
-siblings), so the fused path is the shipped default. `numba>=0.62` added to
-requirements; the engine falls back to the NumPy NNUE path if numba is absent.
-
-## Phase 5 — style fine-tuning + GUI polish (done)
-
-- **Style fine-tuning** (`engine/nnue/finetune.py` + `style_weight.py`): resume
-  from the base net and continue training with a per-position *style weight*
-  (high for on-style positions, e.g. sacrifices for `sacrificer`) applied to the
-  loss. Eval targets are unchanged, so strength is preserved — the net just pays
-  more attention to on-style positions. Verified end-to-end. Run:
-  `python -m engine.nnue.finetune --base data/nnue.pt --style sacrificer --out data/nnue_sacrificer.pt`
-  Most effective after GPU-scale base training (the "train strength first, then
-  nudge" approach).
-- **GUI polish** (`ui/gui.py`): added a live **move list** (SAN), the engine's
-  **plan / principal variation** with eval + depth + nodes-per-second, and a
-  wider panel. Verified headlessly.
-
-## GUI features (done)
-
-- **Premoves fixed + multi-premove** (`ui/gui.py`): highlight now shows only the
-  piece's reachable squares (was every square); premoves are a queue played one
-  per turn, validated against a virtual board so chained premoves are correct.
-- **Position setup** (`Setup (FEN/PGN)` button): paste auto-detects FEN vs PGN;
-  PGN auto-replays then hands control back.
-- **Pass-and-play** (`--both` / live toggle): control both colors, engine idle.
-- **Game analyzer** (`ui/analyze.py`, or the in-GUI `Analyze game` button):
-  step through a game (← →, Home/End, F flip); background NNUE pass fills eval +
-  best move + blunder/mistake/inaccuracy tags (eval-swing thresholds); press **S**
-  for on-demand per-style move suggestions at the current position. Run:
-  `python -m ui.analyze game.pgn` (defaults to `data/nnue.pt`, depth 6).
-- **Match viewer** (`tools/watch.py`): the visual counterpart to `tools/match.py`
-  — watch engine-vs-engine games animate live with running score; supports
-  `--a-style`/`--b-style` so you can watch styles play each other. Space pauses,
-  → steps. Shared board rendering lives in `ui/render.py`.
-
-## Phase 4 — AlphaZero learning pipeline (LATER — not doing this yet)
-
-**Status: intentionally deferred. Do not start until explicitly chosen.**
-
-This phase is the "learn modern reinforcement learning" track from the original
-plan — build a small AlphaZero-style self-play loop end to end. It is
-*educational*, not the path to a strong engine on this hardware (self-play from
-scratch on one GPU realistically caps out well below the NNUE track). It's here
-so it's ready when you want to learn the RL pipeline — but it's parked for now.
-
-When picked up, it would add `engine/az/`:
-- `net.py` — a small residual network with **policy** (move probabilities) and
-  **value** (who's winning) heads.
-- `mcts.py` — Monte Carlo Tree Search that uses the net to guide the search.
-- `selfplay.py` — generate games by self-play, parallelized across CPU cores
-  with `multiprocessing`.
-- `rl_train.py` — train the net on the self-play games, then repeat (the net
-  plays itself, learns, and gets better in a loop).
-
-Reasonable scope when the time comes: get the loop running end to end, confirm
-the loss goes down and it beats a random/1-ply baseline. Strength is *not* the
-goal — understanding every component is. Style would enter as a small, bounded
-term in the self-play reward (same "winning dominates" rule as the NNUE track).
-The self-play stays on CPU cores; only the net training moves to the 5070.
-
-## Also next up
-
-- **When the 5070 arrives**: reinstall CUDA torch, scale NNUE data/epochs (no
-  code changes — trainer is device-agnostic), then run `finetune.py` per style.
-  See "How to make it stronger" above.
-- **Optional engineering**: incremental NNUE accumulators to push NNUE nps
-  further so it can search deeper.

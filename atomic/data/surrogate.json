@@ -1,0 +1,356 @@
+{
+  "bin_edges": {
+    "activity": [
+      0.5,
+      1.5,
+      2.5,
+      3.5
+    ],
+    "fuse_pressure": [
+      0.5
+    ],
+    "fuse_units": [
+      0.5
+    ],
+    "intruders": [
+      0.5
+    ],
+    "king_distance": [
+      1.0,
+      5.5,
+      6.5
+    ],
+    "latent_fuses": [
+      0.5,
+      1.5,
+      4.5,
+      23.5
+    ],
+    "material": [
+      -4.38,
+      -1.31,
+      -0.04,
+      0.98,
+      3.88
+    ],
+    "ring_empty": [
+      0.5,
+      1.5,
+      2.5,
+      3.5,
+      4.5
+    ],
+    "shared_fuses": []
+  },
+  "feature_names": [
+    "fuse_units",
+    "latent_fuses",
+    "intruders",
+    "shared_fuses",
+    "fuse_pressure",
+    "material",
+    "activity",
+    "king_distance",
+    "ring_empty"
+  ],
+  "intercept": 52.67432082609395,
+  "metrics": {
+    "abstain_r2": 0.25,
+    "bin_counts": {
+      "activity": [
+        4633,
+        3606,
+        2994,
+        2103,
+        2698
+      ],
+      "fuse_pressure": [
+        15586,
+        448
+      ],
+      "fuse_units": [
+        13824,
+        2210
+      ],
+      "intruders": [
+        13779,
+        2255
+      ],
+      "king_distance": [
+        443,
+        1069,
+        2203,
+        12319
+      ],
+      "latent_fuses": [
+        5354,
+        2884,
+        3701,
+        1972,
+        2123
+      ],
+      "material": [
+        2029,
+        1981,
+        1598,
+        6174,
+        2233,
+        2019
+      ],
+      "phase": [
+        6942,
+        8031,
+        1061
+      ],
+      "ring_empty": [
+        718,
+        2110,
+        3561,
+        3354,
+        3042,
+        3249
+      ],
+      "shared_fuses": [
+        16034
+      ]
+    },
+    "calibration": [
+      {
+        "actual": 14.924571691765824,
+        "decile": 1,
+        "gap": 1.0551573297800907,
+        "n": 397,
+        "predicted": 15.979729021545914
+      },
+      {
+        "actual": 30.756137551563494,
+        "decile": 2,
+        "gap": 0.611978017017897,
+        "n": 397,
+        "predicted": 31.36811556858139
+      },
+      {
+        "actual": 42.192143749305636,
+        "decile": 3,
+        "gap": -3.502198566572268,
+        "n": 397,
+        "predicted": 38.68994518273337
+      },
+      {
+        "actual": 47.11369839481428,
+        "decile": 4,
+        "gap": -2.2789658003536246,
+        "n": 397,
+        "predicted": 44.834732594460654
+      },
+      {
+        "actual": 49.20088371376997,
+        "decile": 5,
+        "gap": 0.7833431575595995,
+        "n": 397,
+        "predicted": 49.98422687132957
+      },
+      {
+        "actual": 53.484954552458035,
+        "decile": 6,
+        "gap": 0.9275118410794434,
+        "n": 397,
+        "predicted": 54.41246639353748
+      },
+      {
+        "actual": 56.09928304686053,
+        "decile": 7,
+        "gap": 2.7750390357296695,
+        "n": 396,
+        "predicted": 58.8743220825902
+      },
+      {
+        "actual": 64.87299954071216,
+        "decile": 8,
+        "gap": -0.40184088157614894,
+        "n": 396,
+        "predicted": 64.47115865913601
+      },
+      {
+        "actual": 72.09854455238903,
+        "decile": 9,
+        "gap": 1.1662543989808825,
+        "n": 396,
+        "predicted": 73.26479895136991
+      },
+      {
+        "actual": 90.57316841798989,
+        "decile": 10,
+        "gap": -0.08521921945680333,
+        "n": 396,
+        "predicted": 90.48794919853309
+      }
+    ],
+    "engines": [
+      "fsf14-nnue-atomic"
+    ],
+    "interactions": "none (v1 additive main effects only)",
+    "l2": 1.0,
+    "monotonicity": {
+      "fuse_units": {
+        "applied": true,
+        "bins": 2,
+        "max_violation_after": 0.0,
+        "max_violation_before": 0.0,
+        "violations_after": 0,
+        "violations_before": 0
+      },
+      "intruders": {
+        "applied": true,
+        "bins": 2,
+        "max_violation_after": 0.0,
+        "max_violation_before": 0.0,
+        "violations_after": 0,
+        "violations_before": 0
+      },
+      "latent_fuses": {
+        "applied": true,
+        "bins": 5,
+        "max_violation_after": 0.0,
+        "max_violation_before": 0.0,
+        "violations_after": 0,
+        "violations_before": 0
+      }
+    },
+    "move_agreement": {
+      "agreement": null,
+      "considered": 200,
+      "measured": 2,
+      "note": "not measured: too few positions had every MultiPV after-FEN cached at the same node budget (2 usable, need 10)"
+    },
+    "n": 20000,
+    "n_bins_requested": 8,
+    "n_train": 16034,
+    "n_val": 3966,
+    "node_budgets": [
+      150000,
+      200000,
+      400000,
+      600000,
+      1000000,
+      2000000,
+      4000000
+    ],
+    "phase_categories": [
+      "opening",
+      "middlegame",
+      "endgame"
+    ],
+    "ranges": {
+      "activity": [
+        0.0,
+        22.0
+      ],
+      "fuse_pressure": [
+        0.0,
+        2.0
+      ],
+      "fuse_units": [
+        0.0,
+        3.0
+      ],
+      "intruders": [
+        0.0,
+        3.0
+      ],
+      "king_distance": [
+        0.0,
+        7.0
+      ],
+      "latent_fuses": [
+        0.0,
+        44.0
+      ],
+      "material": [
+        -27.22,
+        27.22
+      ],
+      "ring_empty": [
+        0.0,
+        8.0
+      ],
+      "shared_fuses": [
+        0.0,
+        2.0
+      ]
+    },
+    "rows_requested": 20000,
+    "rows_used": 20000,
+    "skipped": {},
+    "target": "best cached MultiPV line (cp/mate), side-to-move POV",
+    "train": {
+      "mae": 18.590241083034268,
+      "r2": 0.43771935220579694
+    },
+    "val": {
+      "mae": 18.72650924620246,
+      "r2": 0.4158205755269224
+    },
+    "win_model": "win% model: a=-0.14876 k=0.00129653 (even at +115cp, fitted on 12000 positions)",
+    "win_model_fitted": true
+  },
+  "version": 1,
+  "weights": {
+    "activity": [
+      -6.139652877220518,
+      -1.8085561580598617,
+      1.4410156395320295,
+      4.216485341267701,
+      8.074498068451318
+    ],
+    "fuse_pressure": [
+      -1.195821618745871,
+      41.602847655743716
+    ],
+    "fuse_units": [
+      0.2673533972873452,
+      -1.6723499385069043
+    ],
+    "intruders": [
+      1.1028681073744702,
+      -6.738988758985728
+    ],
+    "king_distance": [
+      7.5062130654244,
+      7.537920497422595,
+      3.5217148624029786,
+      -1.5538296324053524
+    ],
+    "latent_fuses": [
+      8.486366489552154,
+      1.5358177598333698,
+      -1.0848301794501185,
+      -7.695370260805186,
+      -14.448929795557682
+    ],
+    "material": [
+      -26.381104761768455,
+      -13.261478347051678,
+      -4.777690802836552,
+      0.5142033426525784,
+      12.598831424259913,
+      27.798473532521523
+    ],
+    "phase": [
+      1.7569594801428878,
+      -1.4056859607344034,
+      -0.8555596234627081
+    ],
+    "ring_empty": [
+      6.962896084864397,
+      6.198187932294017,
+      2.625137468814773,
+      0.05340236357468142,
+      -1.3396619698630403,
+      -7.242077644699456
+    ],
+    "shared_fuses": [
+      0.0
+    ]
+  }
+}

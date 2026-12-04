@@ -28,6 +28,7 @@ the UI out and the UI never holds a write lock while a user reads a page.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import mimetypes
 import os
@@ -52,7 +53,9 @@ from lab.server import UI_DIR, EngineHolder, _board_from, _levels, _state
 from . import (
     analysis,
     book,
+    concepts,
     difficulty,
+    explain,
     generate,
     jobs,
     mine,
@@ -62,6 +65,7 @@ from . import (
     review,
     store,
     themes,
+    top,
     traps,
     winrate,
 )
@@ -213,13 +217,14 @@ class Api:
     def summary(self, db: sqlite3.Connection) -> dict[str, Any]:
         games = db.execute(
             "SELECT COUNT(*) AS n, SUM(analysed_nodes IS NOT NULL) AS analysed "
-            "FROM games"
+            "FROM games WHERE pool = 'me'"
         ).fetchone()
         judged = {
             row["judgement"]: row["n"]
             for row in db.execute(
                 "SELECT judgement, COUNT(*) AS n FROM plies p "
-                "JOIN games g ON g.id = p.game_id WHERE p.mover = g.my_color "
+                "JOIN games g ON g.id = p.game_id "
+                "WHERE p.mover = g.my_color AND g.pool = 'me' "
                 "GROUP BY judgement"
             )
         }
@@ -260,6 +265,7 @@ class Api:
             "engine": self.engine.name,
             "fsf": self.fsf.label,
             "scrape": mine.stats(db),
+            "reference": top.stats(db),
             "jobs": jobs.KINDS,
         }
 
@@ -283,12 +289,22 @@ class Api:
             motive=one("motive"),
             game_id=one("game"),
             mine=one("mine") == "1",
+            include_reference=one("reference") == "1",
             unsolved=one("unsolved") == "1",
             unseen=one("unseen") == "1",
             failed=one("failed") == "1",
             limit=min(int(one("limit") or 60), 500),
             order=one("order") or "recent",
         )
+        profile = puzzles.player_profile(db)
+        rated_queue = one("rated") == "1"
+        if rated_queue:
+            # The rated queue is *around the player*, so the page does not have
+            # to know the number before it asks. Explicit bands are ignored here:
+            # one queue cannot be centred on two ratings at once.
+            spec.rated = True
+            spec.min_rating = profile["rating"] - profile["window"]
+            spec.max_rating = profile["rating"] + profile["window"]
         found = puzzles.search(db, spec)
         seen: dict[str, bool] = {}
         for row in db.execute(
@@ -298,6 +314,8 @@ class Api:
             seen[row["puzzle_id"]] = bool(row["solved"])
         return {
             "total": puzzles.count(db, spec),
+            "rated": rated_queue,
+            "profile": profile,
             "puzzles": [
                 {
                     **puzzle.public(),
@@ -331,43 +349,56 @@ class Api:
         return payload
 
     @staticmethod
-    def _history(db: sqlite3.Connection, puzzle: puzzles.Puzzle) -> list[dict[str, Any]]:
-        """The game up to the puzzle, so ← can walk back past the blunder.
+    def _line_before(
+        db: sqlite3.Connection, game_id: str | None, stop_ply: int | None
+    ) -> list[dict[str, Any]]:
+        """The moves of a stored game before `stop_ply`, as light replay nodes.
 
-        "How did this position arise" is a real question and the answer is
-        already in the store for a puzzle mined from a game you imported.
-        Positions are sent light — no legal-move table — because this is a
-        replay, not a board you may move on; asking to move from one of these
-        nodes costs an ordinary `/api/position` round trip and gets the full
-        referee's answer like everything else.
-
-        Scraped and tablebase puzzles have no history here: the dump's movetext
-        is not stored (`mine.py` explains why a stranger's game does not go in
-        `games`), and a tablebase position never had a game in front of it.
+        This is the same shape whether it is feeding a puzzle's walk-back or a
+        pattern's board. Positions carry no legal-move table on purpose: they
+        are a replay, and moving from one costs the ordinary `/api/position`
+        round trip like every other explorer node.
         """
-        if not puzzle.game_id or puzzle.ply is None:
+        if not game_id or stop_ply is None:
             return []
         row = db.execute(
-            "SELECT moves FROM games WHERE id = ?", (puzzle.game_id,)
+            "SELECT moves FROM games WHERE id = ?", (game_id,)
         ).fetchone()
         if row is None:
             return []
-        # `ply` is the ply the *solver* moves at, so the history runs up to the
-        # move before it — which is the opponent's error, already shown as the
-        # setup move. One before that is where the walk-back should stop.
         board = chess.variant.AtomicBoard()
         out = [{"fen": board.fen(), "san": None, "uci": None, "ply": -1,
                 "last": None, "blast": []}]
         for index, san in enumerate((row["moves"] or "").split()):
-            if index >= puzzle.ply - 1:
+            if index >= stop_ply:
                 break
-            move = board.push_san(san)
+            try:
+                move = board.push_san(san)
+            except ValueError:
+                break
             state = _state(board, move)
             out.append({
                 "fen": state["fen"], "san": san, "uci": move.uci(), "ply": index,
                 "last": state.get("last"), "blast": state.get("blast", []),
             })
         return out
+
+    @staticmethod
+    def _history(db: sqlite3.Connection, puzzle: puzzles.Puzzle) -> list[dict[str, Any]]:
+        """The game up to the puzzle, so ← can walk back past the blunder.
+
+        "How did this position arise" is a real question and the answer is
+        already in the store for a puzzle mined from a game you imported.
+        Scraped and tablebase puzzles have no history here: the dump's movetext
+        is not stored (`mine.py` explains why a stranger's game does not go in
+        `games`), and a tablebase position never had a game in front of it.
+        """
+        if not puzzle.game_id or puzzle.ply is None:
+            return []
+        # `ply` is the ply the *solver* moves at, so the history runs up to the
+        # move before it — which is the opponent's error, already shown as the
+        # setup move. One before that is where the walk-back should stop.
+        return Api._line_before(db, puzzle.game_id, puzzle.ply - 1)
 
     def puzzle_move(self, db: sqlite3.Connection, payload: dict) -> dict:
         """Check one move against the solution and answer with the reply.
@@ -503,15 +534,37 @@ class Api:
         return {**puzzle.reveal(), "states": states}
 
     def puzzle_attempt(self, db: sqlite3.Connection, payload: dict) -> dict:
+        puzzle_id_ = str(payload["id"])
+        solved = bool(payload.get("solved"))
+        hints = int(payload.get("hints", 0))
         puzzles.record_attempt(
             db,
-            str(payload["id"]),
-            solved=bool(payload.get("solved")),
-            hints=int(payload.get("hints", 0)),
+            puzzle_id_,
+            solved=solved,
+            hints=hints,
             wrong=int(payload.get("wrong", 0)),
             ms=payload.get("ms"),
         )
-        return {"ok": True}
+        # A hint makes an attempt practice, not a rating result. `won` is
+        # separate from `solved`: a puzzle solved after a wrong try still counts
+        # as won for rating, while `solved` stays the stricter unaided flag the
+        # corpora and improvement report are built on.
+        change = None
+        if bool(payload.get("rated")) and hints == 0:
+            puzzle = puzzles.get(db, puzzle_id_)
+            if puzzle is None:
+                raise KeyError(f"no puzzle {puzzle_id_}")
+            change = puzzles.update_player_rating(
+                db, puzzle, won=bool(payload.get("won", solved))
+            )
+        return {
+            "ok": True,
+            "profile": puzzles.player_profile(db),
+            "change": change,
+        }
+
+    def puzzle_rating_reset(self, db: sqlite3.Connection) -> dict:
+        return {"profile": puzzles.reset_player_rating(db)}
 
     # -- games and review --------------------------------------------------
 
@@ -522,7 +575,8 @@ class Api:
             "(SELECT COUNT(*) FROM plies p WHERE p.game_id = g.id "
             " AND p.mover = g.my_color AND p.judgement = 'blunder') AS blunders, "
             "(SELECT COUNT(*) FROM puzzles z WHERE z.game_id = g.id) AS puzzles "
-            "FROM games g ORDER BY g.created_at DESC LIMIT ?",
+            "FROM games g WHERE g.pool = 'me' "
+            "ORDER BY g.created_at DESC LIMIT ?",
             (limit,),
         )
         return {
@@ -614,6 +668,11 @@ class Api:
     def patterns(self, db: sqlite3.Connection, query: dict[str, list[str]]) -> dict:
         max_ply = int((query.get("max_ply") or [str(review.OPENING_PLY)])[0])
         min_count = int((query.get("min_count") or ["2"])[0])
+        asked = (query.get("pool") or ["me"])[0]
+        # `both` is the "include top players" toggle: it pools your mistakes
+        # with the reference pool's, which is why each cluster carries its own
+        # pool rather than assuming one subject.
+        pool = None if asked == "both" else (asked if asked in ("me", "reference") else "me")
 
         def with_book(fen: str, san: str, best: str | None) -> dict | None:
             context = review.book_context(db, fen, san, best)
@@ -638,40 +697,176 @@ class Api:
                 ],
             }
 
-        positions = [
-            {
+        def representative(rows: list[sqlite3.Row]) -> dict[str, Any]:
+            row = rows[0]
+            return {
+                "game_id": row["gid"],
+                "ply": row["ply"],
+                "pool": row["pool"],
+                "account": row["account"],
+                "history": self._line_before(db, row["gid"], row["ply"]),
+            }
+
+        def state_for(fen: str) -> dict[str, Any] | None:
+            try:
+                return _state(chess.variant.AtomicBoard(fen))
+            except ValueError:
+                return None
+
+        positions = []
+        for cluster in review.recurring_positions(
+            db, max_ply=max_ply, min_count=min_count, pool=pool
+        ):
+            here = representative(cluster.rows)
+            answer = next(
+                (row for row in cluster.rows if row["best_san"]),
+                cluster.rows[0],
+            )
+            positions.append({
                 "fen": cluster.fen,
                 "ply": cluster.ply,
                 "count": cluster.count,
                 "avg_loss": cluster.avg_loss,
                 "best_san": cluster.best_san,
+                "best_uci": answer["best_uci"],
                 "played": cluster.played,
                 "games": cluster.games,
+                "history": here["history"],
+                "game_id": here["game_id"],
+                "pool": here["pool"],
+                "account": here["account"],
+                "state": state_for(cluster.fen),
                 "book": {
                     san: with_book(cluster.fen, san, cluster.best_san)
                     for san in cluster.played
                 },
-            }
-            for cluster in review.recurring_positions(
-                db, max_ply=max_ply, min_count=min_count
+            })
+
+        moves = []
+        for cluster in review.repeated_moves(
+            db, max_ply=max_ply, min_count=min_count, pool=pool
+        ):
+            if cluster.positions <= 1:
+                continue
+            here = representative(cluster.rows)
+            answer = next(
+                (row for row in cluster.rows if row["best_san"]), cluster.rows[0]
             )
-        ]
-        moves = [
-            {
+            moves.append({
                 "san": cluster.san,
                 "ply": cluster.ply,
                 "count": cluster.count,
                 "positions": cluster.positions,
+                "ply_counts": cluster.plies,
                 "avg_loss": cluster.avg_loss,
                 "alternatives": cluster.alternatives,
+                "best_san": answer["best_san"],
                 "fens": sorted({row["fen"] for row in cluster.rows}),
-            }
-            for cluster in review.repeated_moves(
-                db, max_ply=max_ply, min_count=min_count
+                "fen": cluster.rows[0]["fen"],
+                "history": here["history"],
+                "game_id": here["game_id"],
+                "pool": here["pool"],
+                "account": here["account"],
+                "state": state_for(cluster.rows[0]["fen"]),
+            })
+
+        punished = []
+        for cluster in review.punished_by(
+            db, max_ply=max_ply, min_count=min_count, pool=pool
+        ):
+            here = representative(cluster.rows)
+            answer = next(
+                (row for row in cluster.rows if row["best_san"]), cluster.rows[0]
             )
-            if cluster.positions > 1
+            punished.append({
+                "san": cluster.san,
+                "uci": cluster.uci,
+                "count": cluster.count,
+                "positions": cluster.positions,
+                "avg_loss": cluster.avg_loss,
+                "answers": cluster.answers,
+                "games": cluster.games,
+                "fen": cluster.rows[0]["fen"],
+                "best_san": answer["best_san"],
+                "history": here["history"],
+                "game_id": here["game_id"],
+                "pool": here["pool"],
+                "account": here["account"],
+                "state": state_for(cluster.rows[0]["fen"]),
+                "fens": sorted({row["fen"] for row in cluster.rows}),
+            })
+
+        return {
+            "pool": asked,
+            "positions": positions,
+            "moves": moves,
+            "punished_by": punished,
+        }
+
+    def explain(self, db: sqlite3.Connection, query: dict[str, list[str]]) -> dict:
+        """The explanation contract plus the board overlay for one ply.
+
+        The server remains the referee: the highlights are computed here from
+        the stored FEN with the pure-Python concept functions, and the page only
+        paints them. No engine is started and no existing payload changes.
+        """
+        game_id = (query.get("game") or [""])[0].strip()
+        raw_ply = (query.get("ply") or ["0"])[0]
+        try:
+            ply = int(raw_ply)
+        except (TypeError, ValueError):
+            raise ValueError(f"ply must be an integer: {raw_ply!r}")
+        if not game_id:
+            raise KeyError("no game given")
+        explanation = explain.explain_ply(db, game_id, ply)
+        row = db.execute(
+            "SELECT fen, mover, best_uci FROM plies WHERE game_id = ? AND ply = ?",
+            (game_id, ply),
+        ).fetchone()
+        payload = dataclasses.asdict(explanation)
+        payload["concepts"] = explanation.concepts
+        payload["highlights"] = self._explain_highlights(row, explanation)
+        return payload
+
+    @staticmethod
+    def _explain_highlights(row: sqlite3.Row | None, explanation) -> dict:
+        """Ring, fuses, intruders and the two arrows, or empty when unusable."""
+        highlights: dict[str, Any] = {
+            "ring": [],
+            "fuses": [],
+            "intruders": [],
+            "ref": None,
+            "best": None,
+        }
+        if row is None:
+            return highlights
+        try:
+            board = chess.variant.AtomicBoard(row["fen"])
+        except ValueError:
+            return highlights
+        color = chess.WHITE if row["mover"] == "white" else chess.BLACK
+        highlights["ring"] = sorted(
+            chess.square_name(square) for square in concepts.king_ring(board, color)
+        )
+        highlights["fuses"] = [
+            chess.square_name(square) for square in concepts.fuses(board, color)
         ]
-        return {"positions": positions, "moves": moves}
+        highlights["intruders"] = [
+            chess.square_name(square) for square in concepts.intruders(board, color)
+        ]
+        if explanation.ref_uci:
+            highlights["ref"] = {
+                "from": explanation.ref_uci[:2],
+                "to": explanation.ref_uci[2:4],
+                "kind": "bad",
+            }
+        if row["best_uci"]:
+            highlights["best"] = {
+                "from": row["best_uci"][:2],
+                "to": row["best_uci"][2:4],
+                "kind": "best",
+            }
+        return highlights
 
     # -- book and repertoire ----------------------------------------------
 
@@ -1040,12 +1235,17 @@ class Handler(BaseHTTPRequestHandler):
     # -- plumbing ----------------------------------------------------------
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            # The page was closed or navigated away mid-request. Trying to
+            # report that as a 500 raises a second time and spams the console.
+            pass
 
     def _json(self, payload: Any, status: int = 200) -> None:
         self._send(status, json.dumps(payload).encode("utf-8"), "application/json")
@@ -1079,6 +1279,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": str(exc)}, 404)
         except (ValueError, sqlite3.Error) as exc:
             self._json({"error": str(exc)}, 400)
+        except Exception as exc:  # noqa: BLE001 - answer rather than hang up
+            # Without this an unexpected error closes the socket with no reply,
+            # which the page can only report as "an error occurred". A 500 with
+            # the exception's name is far more useful on a localhost tool.
+            self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
     def _get_api(self, route: str, query: dict[str, list[str]]) -> Any:
         api = self.api
@@ -1091,6 +1296,8 @@ class Handler(BaseHTTPRequestHandler):
                 return api.puzzle(db, self._id(route.rsplit("/", 1)[-1]))
             if route == "/api/games":
                 return api.games(db, query)
+            if route == "/api/explain":
+                return api.explain(db, query)
             if route.startswith("/api/game/"):
                 return api.game(db, route.rsplit("/", 1)[-1])
             if route == "/api/patterns":
@@ -1174,6 +1381,8 @@ class Handler(BaseHTTPRequestHandler):
                 return api.puzzle_solution(db, self._id(str(payload["id"])))
             if route == "/api/puzzle/attempt":
                 return api.puzzle_attempt(db, payload)
+            if route == "/api/puzzle/rating/reset":
+                return api.puzzle_rating_reset(db)
             if route == "/api/evaluate":
                 return api.evaluate(db, payload)
             if route == "/api/opening/name":
@@ -1187,10 +1396,23 @@ class Handler(BaseHTTPRequestHandler):
         return value
 
 
+class _Server(ThreadingHTTPServer):
+    #: On Windows SO_REUSEADDR lets a second process bind a port another
+    #: process already owns; the old one keeps the connections and the restart
+    #: silently serves stale code. Refuse the second bind instead.
+    allow_reuse_address = os.name != "nt"
+
+
 def serve(host: str = "127.0.0.1", port: int = 8771, open_browser: bool = True) -> int:
     Handler.api = Api()
-    httpd = ThreadingHTTPServer((host, port), Handler)
     url = f"http://{host}:{port}/"
+    try:
+        httpd = _Server((host, port), Handler)
+    except OSError as exc:
+        print(f"cannot listen on {url}: {exc}")
+        print("Another trainer process is probably still running. Close it, or")
+        print(f"choose another port: --port {port + 1}")
+        return 1
 
     with store.open_db() as db:
         info = puzzles.stats(db)

@@ -7,9 +7,9 @@ each answering a different question:
 - **by phase** — where in the game do errors happen? Atomic's median game is
   ~30 ply, so "the opening" is a much larger share of it than in standard
   chess, and the answer decides what to work on at all.
-- **by position** — the same FEN reached repeatedly and mishandled repeatedly.
-  This is the strongest signal there is: same position, same wrong move, and no
-  inference required to connect them.
+- **by position and move** — the same FEN answered with the same wrong move
+  repeatedly. This is the "theory" signal: same position, same mistaken reply,
+  and no inference required to connect them.
 - **by move** — the same move played at the same ply across *different*
   positions. Catches a move applied by rote whose correctness depends on what
   the opponent did, which position-grouping alone would split into unrelated
@@ -36,18 +36,34 @@ from . import book, winrate
 OPENING_PLY = 12
 
 
-def _base_query(include_ai: bool) -> str:
-    return (
-        "SELECT p.*, g.id AS gid, g.my_color, g.winner, g.created_at, g.source "
+def _base_query(include_ai: bool, pool: str | None = "me") -> str:
+    sql = (
+        "SELECT p.*, g.id AS gid, g.account, g.my_color, g.winner, "
+        "g.created_at, g.source, g.pool, g.moves AS game_moves "
         "FROM plies p JOIN games g ON g.id = p.game_id "
         "WHERE p.mover = g.my_color "
-        + ("" if include_ai else "AND (g.source IS NULL OR g.source != 'ai') ")
     )
+    if not include_ai:
+        sql += "AND (g.source IS NULL OR g.source != 'ai') "
+    if pool:
+        sql += "AND g.pool = ? "
+    sql += "ORDER BY g.id, p.ply"
+    return sql
 
 
-def my_plies(db: sqlite3.Connection, include_ai: bool = False) -> list[sqlite3.Row]:
-    """Every move you played, in an analysed game, with its judgement."""
-    return list(db.execute(_base_query(include_ai)))
+def my_plies(
+    db: sqlite3.Connection, include_ai: bool = False, pool: str | None = "me"
+) -> list[sqlite3.Row]:
+    """Every move the subject played, in an analysed game, with its judgement.
+
+    `pool` is `me` by default, which is the personal history every report was
+    built for. `reference` reads the strong players imported from the Lichess
+    leaderboard — they play both colours in their own games, so `my_color` is
+    still the side that made the move. None pools both, which is what the
+    "include top players" toggle asks for.
+    """
+    params: tuple[object, ...] = (pool,) if pool else ()
+    return list(db.execute(_base_query(include_ai, pool), params))
 
 
 @dataclass
@@ -69,12 +85,13 @@ class Bucket:
 
 
 def phase_table(
-    db: sqlite3.Connection, *, width: int = 10, buckets: int = 5, include_ai: bool = False
+    db: sqlite3.Connection, *, width: int = 10, buckets: int = 5,
+    include_ai: bool = False, pool: str | None = "me",
 ) -> list[Bucket]:
     """Blunder rate by ply band — the "where do I lose games" question."""
     out = [Bucket(low=i * width, high=i * width + width - 1) for i in range(buckets)]
     out[-1].high = 10**6  # the last band is open-ended
-    for row in my_plies(db, include_ai):
+    for row in my_plies(db, include_ai, pool):
         bucket = out[min(row["ply"] // width, buckets - 1)]
         bucket.moves += 1
         bucket.lost += row["loss"]
@@ -117,15 +134,23 @@ def recurring_positions(
     min_loss: float = winrate.MISTAKE,
     min_count: int = 2,
     include_ai: bool = False,
+    pool: str | None = "me",
 ) -> list[PositionCluster]:
-    """The same position, mishandled more than once."""
-    clusters: dict[str, PositionCluster] = {}
-    for row in my_plies(db, include_ai):
+    """The same position *and* the same wrong move, more than once.
+
+    This is the "theory" bucket: not merely a familiar position, but literally
+    the same mistake twice — the same FEN answered with the same bad move. A
+    position mishandled in two different ways is two separate mistakes, and
+    merging them would hide which move is the habit.
+    """
+    clusters: dict[tuple[str, str], PositionCluster] = {}
+    for row in my_plies(db, include_ai, pool):
         if row["ply"] > max_ply or row["loss"] < min_loss:
             continue
-        cluster = clusters.get(row["fen"])
+        key = (row["fen"], row["san"])
+        cluster = clusters.get(key)
         if cluster is None:
-            cluster = clusters[row["fen"]] = PositionCluster(
+            cluster = clusters[key] = PositionCluster(
                 fen=row["fen"], ply=row["ply"], best_san=row["best_san"]
             )
         cluster.rows.append(row)
@@ -152,6 +177,13 @@ class MoveCluster:
         return len({row["fen"] for row in self.rows})
 
     @property
+    def plies(self) -> dict[int, int]:
+        counts: dict[int, int] = {}
+        for row in self.rows:
+            counts[row["ply"]] = counts.get(row["ply"], 0) + 1
+        return dict(sorted(counts.items()))
+
+    @property
     def alternatives(self) -> dict[str, int]:
         counts: dict[str, int] = {}
         for row in self.rows:
@@ -167,19 +199,120 @@ def repeated_moves(
     min_loss: float = winrate.MISTAKE,
     min_count: int = 2,
     include_ai: bool = False,
+    pool: str | None = "me",
 ) -> list[MoveCluster]:
-    """The same move at the same ply, wrong across several different positions."""
-    clusters: dict[tuple[str, int], MoveCluster] = {}
-    for row in my_plies(db, include_ai):
+    """The same move, wrong across several different positions.
+
+    This is the first half of the "positional" bucket: not the same position,
+    but the same reflex applied where it does not work. The ply is deliberately
+    *not* part of the key — a move that is wrong whenever it is played is the
+    habit, and requiring the same move number would split it into singletons
+    and hide the thing worth seeing. `MoveCluster.plies` records where it
+    actually occurred.
+    """
+    clusters: dict[str, MoveCluster] = {}
+    for row in my_plies(db, include_ai, pool):
         if row["ply"] > max_ply or row["loss"] < min_loss:
             continue
-        key = (row["san"], row["ply"])
-        cluster = clusters.get(key)
+        cluster = clusters.get(row["san"])
         if cluster is None:
-            cluster = clusters[key] = MoveCluster(san=row["san"], ply=row["ply"])
+            cluster = clusters[row["san"]] = MoveCluster(san=row["san"], ply=row["ply"])
         cluster.rows.append(row)
     found = [c for c in clusters.values() if c.count >= min_count]
     return sorted(found, key=lambda c: (-c.count, -c.avg_loss))
+
+
+@dataclass
+class PunishedBy:
+    """One opponent move that keeps beating you, across different positions.
+
+    The other half of the "positional" bucket. `repeated_moves` catches a move
+    *you* play by rote; this catches a move *they* play that you fail to meet —
+    the same idea arriving in more than one shape and being missed each time.
+    """
+
+    san: str
+    uci: str
+    rows: list[sqlite3.Row] = field(default_factory=list)
+
+    @property
+    def count(self) -> int:
+        return len(self.rows)
+
+    @property
+    def positions(self) -> int:
+        return len({row["fen"] for row in self.rows})
+
+    @property
+    def games(self) -> list[str]:
+        return sorted({row["gid"] for row in self.rows})
+
+    @property
+    def avg_loss(self) -> float:
+        return sum(row["loss"] for row in self.rows) / self.count
+
+    @property
+    def answers(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for row in self.rows:
+            key = row["best_san"] or "?"
+            counts[key] = counts.get(key, 0) + 1
+        return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+
+
+def punished_by(
+    db: sqlite3.Connection,
+    *,
+    max_ply: int = OPENING_PLY,
+    min_loss: float = winrate.MISTAKE,
+    min_count: int = 2,
+    include_ai: bool = False,
+    pool: str | None = "me",
+) -> list[PunishedBy]:
+    """Opponent moves that repeatedly produced a mistake from you.
+
+    Requires more than one distinct position: the same position reached twice
+    is already the theory grouping, and counting it here as well would present
+    one habit twice under two names.
+
+    Unlike the other groupings this one needs the *opponent's* plies too — the
+    move before your error is the whole signal — so it reads every ply in the
+    selected pool and filters to your errors afterwards.
+    """
+    sql = (
+        "SELECT p.*, g.id AS gid, g.account, g.my_color, g.created_at, "
+        "g.source, g.pool, g.moves AS game_moves "
+        "FROM plies p JOIN games g ON g.id = p.game_id WHERE 1 = 1 "
+    )
+    params: list[object] = []
+    if pool:
+        sql += "AND g.pool = ? "
+        params.append(pool)
+    if not include_ai:
+        sql += "AND (g.source IS NULL OR g.source != 'ai') "
+    sql += "ORDER BY g.id, p.ply"
+    rows = list(db.execute(sql, params))
+    by_key = {(row["gid"], row["ply"]): row for row in rows}
+    clusters: dict[str, PunishedBy] = {}
+    for row in rows:
+        if row["mover"] != row["my_color"]:
+            continue
+        if row["ply"] > max_ply or row["loss"] < min_loss:
+            continue
+        previous = by_key.get((row["gid"], row["ply"] - 1))
+        if previous is None:
+            continue
+        cluster = clusters.get(previous["san"])
+        if cluster is None:
+            cluster = clusters[previous["san"]] = PunishedBy(
+                san=previous["san"], uci=previous["uci"]
+            )
+        cluster.rows.append(row)
+    found = [
+        cluster for cluster in clusters.values()
+        if cluster.count >= min_count and cluster.positions > 1
+    ]
+    return sorted(found, key=lambda cluster: (-cluster.count, -cluster.avg_loss))
 
 
 @dataclass

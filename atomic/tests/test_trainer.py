@@ -22,6 +22,7 @@ from trainer import (
     repertoire,
     review,
     store,
+    top,
     winrate,
 )
 
@@ -287,6 +288,16 @@ def test_recurring_positions_groups_by_fen_and_ignores_singletons(tmp_path):
         assert sorted(clusters[0].games) == ["g1", "g2"]
 
 
+def test_theory_requires_the_same_move_not_just_the_same_position(tmp_path):
+    """One position, two different bad moves, is two mistakes rather than one."""
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        _seed(db, [
+            ("g1", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "blunder", "lobby"),
+            ("g2", "black", 3, "FEN_A", "Qb6", "d5", 40.0, "blunder", "lobby"),
+        ])
+        assert review.recurring_positions(db) == []
+
+
 def test_repeated_moves_spans_positions_that_fen_grouping_would_split(tmp_path):
     """A move played by rote is wrong in several *different* positions."""
     with store.open_db(tmp_path / "t.sqlite") as db:
@@ -303,6 +314,20 @@ def test_repeated_moves_spans_positions_that_fen_grouping_would_split(tmp_path):
         assert moves[0].alternatives == {"d5": 1, "e6": 1}
 
 
+def test_repeated_moves_does_not_require_the_same_move_number(tmp_path):
+    """A reflex that is wrong whenever it appears is one habit, not two."""
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        _seed(db, [
+            ("g1", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "blunder", "lobby"),
+            ("g2", "black", 7, "FEN_B", "Nh6", "e6", 36.0, "blunder", "lobby"),
+        ])
+        moves = review.repeated_moves(db)
+        assert len(moves) == 1
+        assert moves[0].san == "Nh6"
+        assert moves[0].positions == 2
+        assert moves[0].plies == {3: 1, 7: 1}
+
+
 def test_ai_games_are_excluded_unless_asked_for(tmp_path):
     with store.open_db(tmp_path / "t.sqlite") as db:
         _seed(db, [
@@ -311,6 +336,57 @@ def test_ai_games_are_excluded_unless_asked_for(tmp_path):
         ])
         assert review.recurring_positions(db) == []
         assert len(review.recurring_positions(db, include_ai=True)) == 1
+
+
+def _seed_reference(db, gid, colour, ply, fen, san, best, loss, move_san):
+    """A reference game plus the opponent move immediately before the error."""
+    db.execute(
+        "INSERT OR IGNORE INTO games (id, site, account, my_color, rated, source, "
+        "pool, moves, ply, raw) VALUES (?,'lichess','pro',?,1,'lobby',"
+        "'reference','',1,'{}')",
+        (gid, colour),
+    )
+    opponent = "black" if colour == "white" else "white"
+    db.execute(
+        "INSERT INTO plies (game_id, ply, fen, mover, uci, san, win_before, "
+        "win_after, loss, judgement, best_san, nodes) "
+        "VALUES (?,?,?,?,'a1a2',?,50,50,0,'ok',NULL,1000)",
+        (gid, ply - 1, "OPP_FEN", opponent, move_san),
+    )
+    db.execute(
+        "INSERT INTO plies (game_id, ply, fen, mover, uci, san, win_before, "
+        "win_after, loss, judgement, best_san, nodes) "
+        "VALUES (?,?,?,?,'a1a2',?,50,?,?,'blunder',?,1000)",
+        (gid, ply, fen, colour, san, 50 - loss, loss, best),
+    )
+    db.commit()
+
+
+def test_punished_by_groups_the_opponent_move_you_kept_missing(tmp_path):
+    """The other half of positional: *their* move, arriving in several shapes."""
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        _seed_reference(db, "g1", "white", 2, "FEN_A", "e4", "Nf3", 40.0, "Nf6")
+        _seed_reference(db, "g2", "white", 2, "FEN_B", "d4", "c4", 36.0, "Nf6")
+        found = review.punished_by(db, pool="reference")
+        assert len(found) == 1
+        assert found[0].san == "Nf6"
+        assert found[0].count == 2
+        assert found[0].positions == 2
+        assert found[0].answers == {"Nf3": 1, "c4": 1}
+        assert sorted(found[0].games) == ["g1", "g2"]
+
+
+def test_reference_games_are_in_their_own_pattern_pool(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        _seed(db, [
+            ("g1", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "blunder", "lobby"),
+            ("g2", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "blunder", "lobby"),
+        ])
+        _seed_reference(db, "r1", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "Nf6")
+        _seed_reference(db, "r2", "black", 3, "FEN_A", "Nh6", "d5", 40.0, "Nf6")
+        assert review.recurring_positions(db, pool="me")[0].count == 2
+        assert review.recurring_positions(db, pool="reference")[0].count == 2
+        assert len(review.recurring_positions(db, pool=None)) == 1
 
 
 def test_phase_table_rate_and_open_ended_last_bucket(tmp_path):
@@ -332,6 +408,32 @@ def test_move_number_formats_both_colours():
     assert review.move_number(0) == "1."
     assert review.move_number(1) == "1..."
     assert review.move_number(4) == "3."
+
+
+# -- reference pool --------------------------------------------------------
+
+
+def test_leaderboard_reads_the_atomic_rating_without_the_rest(monkeypatch):
+    payload = {
+        "users": [
+            {"id": "one", "username": "One", "perfs": {"atomic": {"rating": 2500}}},
+            {"id": "two", "username": "Two", "title": "FM",
+             "perfs": {"atomic": {"rating": 2400}}},
+        ]
+    }
+
+    class Response:
+        def __enter__(self): return self
+        def __exit__(self, *exc): return False
+        def read(self): return __import__("json").dumps(payload).encode()
+
+    monkeypatch.setattr(
+        top.urllib.request, "urlopen", lambda request, timeout: Response()
+    )
+    players = top.leaderboard(2)
+    assert [p["username"] for p in players] == ["One", "Two"]
+    assert [p["rating"] for p in players] == [2500, 2400]
+    assert players[1]["title"] == "FM"
 
 
 # -- opening book ----------------------------------------------------------

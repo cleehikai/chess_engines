@@ -1,0 +1,8 @@
+__pycache__/
+logs/
+backup/
+patches/
+state.json
+state.tmp
+cost_ledger.jsonl
+report.md

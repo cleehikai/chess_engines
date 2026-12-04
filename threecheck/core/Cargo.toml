@@ -1,0 +1,23 @@
+[package]
+name = "threecheck-core"
+version = "0.1.0"
+edition = "2021"
+description = "Fast three-check chess board, movegen and search core for the 3-Check lab"
+license = "GPL-3.0-or-later"  # shakmaty is GPL-3.0-or-later
+
+[lib]
+name = "threecheck_core"
+# cdylib for the Python extension module, rlib so Rust benches/tests can link it.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The same ThreeCheck implementation Lichess runs, so the check-counter rules
+# (one check per move, double check counts once, third check ends the game)
+# are correct by construction.
+shakmaty = { version = "0.30", features = ["variant"] }
+pyo3 = { version = "0.22", features = ["extension-module"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

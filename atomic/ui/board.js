@@ -127,8 +127,8 @@ export class Board {
     this.grid.setAttribute("role", "grid");
     this.grid.setAttribute(
       "aria-label",
-      "Atomic chess board. Arrow keys move the cursor, Enter selects or plays, "
-        + "Escape cancels.",
+      "Atomic chess board. Shift and arrow keys move the cursor, Enter selects "
+        + "or plays, Escape cancels.",
     );
     this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     this.svg.setAttribute("class", "arrows");
@@ -144,6 +144,8 @@ export class Board {
 
     this.cursor = null;    // keyboard square cursor
     this.uid = `board-${++boardCount}`;
+    this._lastFen = null;  // what the last paint showed, for move animation
+    this._lastFlipped = this.flipped;
 
     this.grid.addEventListener("pointerdown", (event) => this._down(event));
     this.grid.addEventListener("pointermove", (event) => this._move(event));
@@ -171,14 +173,67 @@ export class Board {
   }
 
   setFlipped(flipped) { this.flipped = flipped; this.render(); }
-  setFrozen(frozen) { this.frozen = frozen; this.render(); }
 
-  mark(square, kind) { this.marks[square] = kind; this.render(); }
-  clearMarks() { this.marks = {}; this.arrows = []; this.render(); }
+  /** Freeze/unfreeze without rebuilding the board.
+   *
+   * Changing what is clickable used to call `render()`, which throws away all
+   * 64 squares and every piece just to add or remove a cursor style. During a
+   * puzzle that happens twice per move (freeze for the server, unfreeze after
+   * the reply), and during analysis the page toggles it around several engine
+   * updates. The board should not flicker for a CSS class.
+   */
+  setFrozen(frozen) {
+    this.frozen = frozen;
+    this._paintPlayable();
+  }
+
+  mark(square, kind) { this.marks[square] = kind; this._paintMarks(); }
+  clearMarks() { this.marks = {}; this.arrows = []; this._paintOverlays(); }
 
   arrow(from, to, kind = "best") {
     this.arrows.push({ from, to, kind });
-    this.render();
+    this._renderArrows();
+  }
+
+  /** Replace every mark and arrow in one paint.
+   *
+   * Analysis publishes a new position a few times per search, and each paint
+   * used to clear the board, add three arrows, and rebuild the whole grid for
+   * every one of them. Decorations are a separate layer; only that layer needs
+   * to change.
+   */
+  setDecorations({ marks = {}, arrows = [] } = {}) {
+    this.marks = { ...marks };
+    this.arrows = arrows.map((arrow) => ({ ...arrow }));
+    this._paintOverlays();
+  }
+
+  _paintOverlays() {
+    if (!this.state) return;
+    this._paintMarks();
+    this._renderArrows();
+  }
+
+  _paintMarks() {
+    for (const sq of this.grid.querySelectorAll(".sq")) {
+      sq.classList.remove(
+        "mark-right", "mark-wrong", "mark-hint",
+        "mark-fuse", "mark-intruder", "mark-ring",
+      );
+      const kind = this.marks[sq.dataset.square];
+      if (kind) sq.classList.add("mark-" + kind);
+    }
+  }
+
+  _paintPlayable() {
+    const playable = this.playable;
+    for (const sq of this.grid.querySelectorAll(".sq")) {
+      const name = sq.dataset.square;
+      sq.classList.toggle(
+        "grabbable",
+        playable && !!this.state && !!this.state.legal[name],
+      );
+    }
   }
 
   get playable() {
@@ -187,6 +242,16 @@ export class Board {
 
   render() {
     if (!this.state) return;
+    // Animate only when the position actually changed. Selections, freezes and
+    // decoration paints all re-enter here with the same FEN; a flip changes the
+    // geometry rather than the move, so it is not an animation either.
+    const previousFen = this._lastFen;
+    const animate = previousFen !== null
+      && previousFen !== this.state.fen
+      && this._lastFlipped === this.flipped;
+    this._lastFen = this.state.fen;
+    this._lastFlipped = this.flipped;
+
     const pieces = parseFen(this.state.fen);
     const ranks = this.flipped ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1];
     const files = this.flipped ? [...FILES].reverse() : [...FILES];
@@ -200,7 +265,8 @@ export class Board {
       "aria-label",
       `Atomic chess board. ${this.state.turn === "black" ? "Black" : "White"} to move`
         + (this.state.check ? ", in check" : "")
-        + ". Arrow keys move the cursor, Enter selects or plays, Escape cancels.",
+        + ". Shift and arrow keys move the cursor, Enter selects or plays, "
+        + "Escape cancels.",
     );
     if (this.cursor) {
       this.grid.setAttribute("aria-activedescendant", `${this.uid}-${this.cursor}`);
@@ -255,6 +321,49 @@ export class Board {
       this.grid.append(row);
     });
     this._renderArrows();
+    if (animate) this._animateLastMove(previousFen);
+  }
+
+  /** Slide the piece that just moved from its old square, the way chessground
+   *  does. Without it every move is a teleport, which is most of what made the
+   *  board feel unlike Lichess even when the layout was right.
+   *
+   * A capture has no piece left on the destination in atomic — the explosion
+   * takes it — so there is nothing to slide and the blast mark tells the story.
+   */
+  _animateLastMove(previousFen) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const last = this.state.last;
+    if (!last || last.length < 4) return;
+    const from = last.slice(0, 2);
+    const to = last.slice(2, 4);
+    // Only slide a move that was actually played *forward*. Stepping back
+    // through a game reaches the same nodes in reverse, and the piece was not
+    // on `from` in the position being left, so there is nothing to slide.
+    const before = parseFen(previousFen)[from];
+    const after = parseFen(this.state.fen)[to];
+    if (!before || !after) return;
+    const sameColour = (before === before.toUpperCase())
+      === (after === after.toUpperCase());
+    if (!sameColour) return;
+    const fromSq = this.grid.querySelector(`.sq[data-square="${from}"]`);
+    const toSq = this.grid.querySelector(`.sq[data-square="${to}"]`);
+    const piece = toSq?.querySelector(".piece");
+    if (!fromSq || !piece) return;
+    const a = fromSq.getBoundingClientRect();
+    const b = toSq.getBoundingClientRect();
+    const dx = a.left - b.left;
+    const dy = a.top - b.top;
+    if (!dx && !dy) return;
+    piece.style.zIndex = 3;
+    const slide = piece.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: "translate(0, 0)" },
+      ],
+      { duration: 160, easing: "cubic-bezier(.2, .8, .2, 1)" },
+    );
+    slide.onfinish = () => { piece.style.zIndex = ""; };
   }
 
   _coord(kind, text, tone) {
@@ -264,13 +373,25 @@ export class Board {
     return div;
   }
 
-  /** Keyboard grammar: move a cursor, Enter selects, Enter again plays. */
+  /** Keyboard grammar: Shift+arrows move a cursor, Enter selects and plays.
+   *
+   * Plain arrows are deliberately left to the page's line navigator: on every
+   * board that can be moved on there is also a game line to walk, and one key
+   * cannot both step the game and crawl a square cursor without doing the
+   * wrong thing at the wrong time.
+   */
   _key(event) {
-    if (!this.state) return;
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-                   ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+    if (!this.state || !this.interactive) return;
+    const step = event.shiftKey
+      ? { ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+          ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key]
+      : null;
     if (step) {
       event.preventDefault();
+      // The board owns the arrow keys while it has focus: they move its
+      // keyboard cursor. Without this the page-level line navigator would also
+      // step the game at the same time, which made one key do two things.
+      event.stopPropagation();
       const [df, dr] = step;
       if (!this.cursor) {
         this.cursor = this.flipped ? "e7" : "e2";
@@ -286,12 +407,14 @@ export class Board {
     }
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
       this.selected = null;
       this.render();
       return;
     }
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
+    event.stopPropagation();
     if (!this.cursor) {
       this.cursor = this.flipped ? "e7" : "e2";
       this.render();

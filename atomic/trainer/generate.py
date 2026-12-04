@@ -255,6 +255,7 @@ def candidates(
     model: winrate.WinModel,
     account: str | None = None,
     game_id: str | None = None,
+    pool: str | None = None,
     include_ai: bool = False,
     saves: bool = True,
     screen_gap: float = SCREEN_GAP,
@@ -263,6 +264,11 @@ def candidates(
 
     Reads only the review pass's own cache entries, at the node count each game
     was analysed with, so this is free however many times it is run.
+
+    `pool` selects whose corpus to mine: `me`, `reference`, or None for both.
+    The provenance written onto each candidate follows the game rather than the
+    query, so mining both pools in one pass cannot mislabel a stranger's game
+    as your own.
     """
     sql = "SELECT * FROM games WHERE analysed_nodes IS NOT NULL"
     params: list[object] = []
@@ -272,6 +278,9 @@ def candidates(
     if game_id:
         sql += " AND id = ?"
         params.append(game_id)
+    if pool:
+        sql += " AND pool = ?"
+        params.append(pool)
     if not include_ai:
         sql += " AND (source IS NULL OR source != 'ai')"
 
@@ -282,6 +291,7 @@ def candidates(
         )
         if not rows:
             continue
+        source = "reference" if game["pool"] == "reference" else "game"
         found.extend(
             candidates_in_game(
                 db,
@@ -290,7 +300,10 @@ def candidates(
                 model=model,
                 game_id=game["id"],
                 nodes=game["analysed_nodes"],
-                my_color=game["my_color"],
+                # A reference game is never "your side", even though `my_color`
+                # names the strong player whose habits the pattern report reads.
+                my_color=None if source == "reference" else game["my_color"],
+                source=source,
                 saves=saves,
                 screen_gap=screen_gap,
             )
@@ -570,6 +583,7 @@ def run(
     model: winrate.WinModel | None = None,
     account: str | None = None,
     game_id: str | None = None,
+    pool: str | None = None,
     include_ai: bool = False,
     saves: bool = True,
     nodes: int = CONFIRM_NODES,
@@ -589,6 +603,7 @@ def run(
         model=model,
         account=account,
         game_id=game_id,
+        pool=pool,
         include_ai=include_ai,
         saves=saves,
         screen_gap=screen_gap,

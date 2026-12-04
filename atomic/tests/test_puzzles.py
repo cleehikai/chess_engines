@@ -299,6 +299,20 @@ def test_filters_are_anded_together(tmp_path):
         assert puzzles.count(db, puzzles.Filter(theme="quiet", phase="endgame")) == 0
 
 
+def test_reference_puzzles_are_opt_in(tmp_path):
+    """The personal queue stays personal unless the page asks for the pool."""
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        puzzles.save(db, [
+            _puzzle(),
+            _puzzle(solution=["a1a8"], solution_san=["Qa8"], source="reference"),
+        ])
+        assert puzzles.count(db, puzzles.Filter()) == 1
+        assert puzzles.count(db, puzzles.Filter(include_reference=True)) == 2
+        # Naming the source explicitly already says what is wanted, so the
+        # default exclusion stands aside rather than cancelling the filter.
+        assert puzzles.count(db, puzzles.Filter(source="reference")) == 1
+
+
 def test_the_public_view_never_carries_the_solution():
     """The referee rule, applied to the answer rather than to legality."""
     puzzle = _puzzle(
@@ -699,3 +713,24 @@ def test_the_solve_rate_is_reported_beside_the_engine_rating(tmp_path):
     assert [band["label"] for band in bands] == [">1951"]
     assert bands[0]["tried"] == 1 and bands[0]["rate"] == 100.0
     assert puzzles.wilson(0, 0) == (0.0, 100.0)
+
+# -- the player's rated queue ----------------------------------------------
+
+
+def test_the_player_rating_moves_the_right_way_on_a_result(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        puzzle = _puzzle(rating=1500.0)
+        start = puzzles.player_profile(db)["rating"]
+        win = puzzles.update_player_rating(db, puzzle, won=True)
+        assert win is not None and win["after"] > start
+        miss = puzzles.update_player_rating(db, puzzle, won=False)
+        assert miss is not None and miss["after"] < win["after"]
+        profile = puzzles.player_profile(db)
+    assert profile["games"] == 2
+    assert profile["peak"] == win["after"]
+
+
+def test_an_unrated_puzzle_cannot_score_the_player(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        assert puzzles.update_player_rating(db, _puzzle(), won=True) is None
+        assert puzzles.player_profile(db)["games"] == 0

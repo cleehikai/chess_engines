@@ -78,8 +78,13 @@ main { padding: 22px; max-width: 1400px; margin: 0 auto; }
 
 .split { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
 .split > .side { width: 340px; flex: 0 0 340px; display: flex; flex-direction: column; gap: 14px; }
-.split > .wide { flex: 1 1 420px; min-width: 320px; display: flex; flex-direction: column; gap: 14px; }
+.split > .wide { flex: 1 1 420px; min-width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* Cards that hold a small board need a column at least as wide as the board
+   (8 x 44px squares) plus the card's own padding and border, or the grid packs
+   them tighter than the board and the boards overlap the next column. */
+.grid.boards { grid-template-columns: repeat(auto-fill, minmax(min(384px, 100%), 1fr)); }
+.grid.boards .board-wrap { margin: 0 auto; }
 
 .card {
   background: var(--panel); border: 1px solid var(--line);
@@ -184,7 +189,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   touch-action: none;
 }
 .board-sm .board { --sq: min(7vw, 44px); }
-.board-lg .board { --sq: min(11vw, 78px); }
+.board-lg .board { --sq: min(11vw, calc((100vw - 46px) / 8), 78px); }
 /* Rows exist for the accessibility tree; layout still uses the 8x8 grid. */
 .row-cells { display: contents; }
 
@@ -205,6 +210,147 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .arrow-alt { stroke: #7f8da3; fill: #7f8da3; opacity: .45; }
 .arrow-alt.arrow-head { opacity: .45; }
 
+/* -- the puzzle running order --------------------------------------------
+   Lichess's order: puzzle information on the left, the board in the middle,
+   the move list / engine / feedback on the right, and the jump controls under
+   that right column. On a wide screen the page is locked to the viewport and
+   only the two text columns scroll. */
+
+body.puzzle-view { background: var(--bg); }
+
+.puzzle-session {
+  --puzzle-sq: min(11vw, calc((100vw - 46px) / 8), 78px);
+  display: grid;
+  grid-template-columns: minmax(0, auto) 340px;
+  grid-template-areas:
+    "board tools"
+    "controls controls"
+    "side side";
+  gap: 12px;
+  justify-content: center;
+  align-items: start;
+  margin-top: 4px;
+}
+.puzzle-session .board { --sq: var(--puzzle-sq); }
+.puzzle-side {
+  grid-area: side;
+  display: flex; flex-direction: column; gap: 10px;
+  min-width: 0;
+}
+.puzzle-board-col { grid-area: board; min-width: 0; }
+.puzzle-tools-col {
+  grid-area: tools;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.puzzle-nav {
+  grid-area: controls;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; height: 44px; padding: 0 2px;
+}
+.puzzle-nav .jumps { display: flex; gap: 3px; }
+.puzzle-nav .step {
+  width: 40px; padding: 7px 0; line-height: 1; font-size: 13px;
+}
+.puzzle-nav-right { display: flex; align-items: center; gap: 8px; }
+.puzzle-feedback { display: flex; flex-direction: column; gap: 8px; }
+.puzzle-feedback-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.puzzle-feedback-head h2 { margin: 0; }
+.puzzle-feedback .verdict { min-height: 1.45em; }
+.puzzle-feedback .instruction { min-height: 2.75em; }
+.puzzle-line { min-height: 1.4em; }
+.puzzle-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-top: 8px;
+}
+.puzzle-actions .next { grid-column: 1 / -1; }
+.puzzle-actions button { width: 100%; padding: 9px 10px; }
+.puzzle-actions button.on { background: #2d4a7c; border-color: #395c98; }
+.puzzle-moves h2 { margin-bottom: 6px; }
+.puzzle-status-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.puzzle-status-head h2 { margin: 0; }
+.puzzle-status-head .right { float: none; color: var(--dim); font-size: 11px; }
+.puzzle-status .streak { min-height: 0; }
+.puzzle-goal .goal { margin: 0; }
+.puzzle-rating h2 {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px;
+}
+.puzzle-rating .rating-line {
+  display: flex; align-items: baseline; gap: 8px;
+}
+.puzzle-rating .rating-line .big { font-size: 30px; line-height: 1.1; }
+.puzzle-rating .rating-delta {
+  text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600;
+}
+.rating-change { min-height: 1.2em; }
+
+/* Wide screen: lock the page, size the board to the viewport height, and put
+   controls under the tools column exactly as Lichess does. `748px` is page
+   padding + side + tools + gaps + the evaluation bar. */
+@media (min-width: 1200px) {
+  body.puzzle-view { overflow: hidden; }
+  body.puzzle-view main {
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
+    max-width: none;
+    padding: 8px 14px;
+    overflow: hidden;
+  }
+  .puzzle-session {
+    --puzzle-sq: min(
+      calc((100vh - 122px) / 8),
+      calc((100vw - 748px) / 8),
+      92px
+    );
+    grid-template-columns:
+      320px
+      minmax(0, calc(var(--puzzle-sq) * 8 + 36px))
+      340px;
+    grid-template-rows: auto 44px;
+    grid-template-areas:
+      "side board tools"
+      "side .     controls";
+    gap: 10px 12px;
+    height: 100%;
+    margin-top: 0;
+  }
+  /* The side spans both rows, so give it the exact height of board + controls
+     and let it scroll. Without the explicit height its solved-puzzle content
+     made the auto grid row grow and pushed the jump bar below the viewport. */
+  .puzzle-side {
+    height: calc(var(--puzzle-sq) * 8 + 2px + 44px + 10px);
+    max-height: calc(var(--puzzle-sq) * 8 + 2px + 44px + 10px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .puzzle-tools-col {
+    height: calc(var(--puzzle-sq) * 8 + 2px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .puzzle-moves {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .puzzle-moves .movelist.plain {
+    flex: 1 1 auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .puzzle-feedback { flex: 0 0 auto; }
+  .puzzle-tools-col .analysis { max-height: 150px; overflow-y: auto; }
+  .puzzle-nav { width: 340px; }
+}
+
 /* -- the analysis board --------------------------------------------------- */
 
 .board-row { display: flex; gap: 8px; align-items: stretch; }
@@ -215,7 +361,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .evalbar {
   position: relative; width: 26px; flex: 0 0 26px; border-radius: 3px;
   background: #14161b; border: 1px solid var(--line); overflow: hidden;
-  opacity: .25; transition: opacity .2s;
+  /* Invisible until there is an evaluation; it keeps its width so the board
+     never shifts sideways when analysis starts. */
+  opacity: 0; transition: opacity .2s;
 }
 .evalbar.on { opacity: 1; }
 /* The fill is *White's* share, in White's colour, anchored at White's end of
@@ -259,8 +407,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .turnchip {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; color: var(--dim); margin-right: 10px;
+  font-size: 12px; color: var(--dim); white-space: nowrap;
 }
+.turnchip span { white-space: nowrap; }
 .turnchip i {
   width: 10px; height: 10px; border-radius: 50%;
   background: #e8e6e1; border: 1px solid var(--line);
@@ -293,6 +442,21 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sq.mark-wrong::after { background: var(--bad); opacity: .5; }
 .sq.mark-hint::after {
   box-shadow: inset 0 0 0 calc(var(--sq) * .07) var(--warn); opacity: .9;
+}
+/* The king-ring overlay. Ring is a faint outline; a fuse is the alarming
+   square, an intruder the one you cannot take. Kept to an inset outline so the
+   piece stays readable underneath. */
+.sq.mark-ring::after, .sq.mark-fuse::after, .sq.mark-intruder::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+}
+.sq.mark-ring::after {
+  box-shadow: inset 0 0 0 calc(var(--sq) * .045) rgb(122 162 247 / .3);
+}
+.sq.mark-fuse::after {
+  box-shadow: inset 0 0 0 calc(var(--sq) * .09) var(--bad); opacity: .75;
+}
+.sq.mark-intruder::after {
+  box-shadow: inset 0 0 0 calc(var(--sq) * .09) #a878d8; opacity: .7;
 }
 /* Chessground draws check as a red ellipse behind the king. */
 .sq.in-check::after {
@@ -572,7 +736,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .puzzle-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 /* The streak reads as one line beside the board's title rather than as a
    panel: it is feedback on the sitting, not a thing to study. */
-.puzzle-head .streak { align-items: center; min-height: 9px; }
+/* Reserve the dot row before the first result exists: the streak lives above
+   the board, so letting it grow on the first solved puzzle moved the board
+   and every control below it by 12px. */
+.puzzle-head .streak { align-items: center; min-height: 37px; }
 .puzzle-head .streak .streak-count { margin-left: 6px; }
 .streak .streak-count { width: 100%; margin-top: 6px; }
 
@@ -645,8 +812,53 @@ table.rep-lines tr.rename-row td { padding: 0; }
 
 .spinner { color: var(--dim); font-size: 13px; padding: 20px 0; }
 
-@media (max-width: 900px) {
+@media (max-width: 1065px) {
+  /* One column: board, controls, tools, then the puzzle information. The
+     board stays the same size it would have been; only the columns move. */
+  .puzzle-session {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "board" "controls" "tools" "side";
+    justify-content: stretch;
+  }
+  .puzzle-board-col { width: 100%; }
+  .board-row { justify-content: center; }
+  .puzzle-nav, .puzzle-tools-col, .puzzle-side { width: 100%; }
+}
+
+@media (max-width: 1065px) {
   .split > .side { flex: 1 1 100%; width: 100%; }
+}
+
+/* On a phone the brand, the tab strip and the status line cannot share one
+   row: the tabs wrap one-per-line and the header grows tall enough to push the
+   page title off screen. Put the brand and status on one row and let the tabs
+   scroll sideways underneath them instead. */
+@media (max-width: 720px) {
+  header.top { flex-wrap: wrap; gap: 0 12px; padding: 0 14px; }
+  header.top .brand { flex: 0 1 auto; padding: 10px 0; }
+  header.top .health { flex: 0 0 auto; padding: 10px 0; margin-left: auto; }
+  nav.tabs {
+    order: 3; flex: 1 0 100%; flex-wrap: nowrap;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a { padding: 10px 10px 12px; }
+}
+
+/* The puzzle board pairs a 26px evaluation bar with the board. On a phone the
+   combined width is wider than the viewport, so the bar goes rather than the
+   board: it is empty until the puzzle is solved anyway. */
+@media (max-width: 720px) {
+  .board-row > .evalbar { display: none; }
+  .split > .wide { min-width: 0; }
+
+  /* The opening index is one row per line: name, moves, numbers, buttons. On
+     a phone that line is wider than the screen, so let its parts stack. */
+  .opening-row { flex-wrap: wrap; gap: 3px 10px; }
+  .opening-line { flex: 1 1 100%; padding-left: 20px; }
+  .opening-stats {
+    flex: 1 1 100%; margin-left: 20px; flex-wrap: wrap; min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

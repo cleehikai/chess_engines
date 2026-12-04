@@ -1,0 +1,114 @@
+{
+  "track": "atomicdb-integration",
+  "phases": [
+    {
+      "id": "01-client",
+      "title": "AtomicDB client + offline tests",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "status"]
+      ],
+      "depends_on": [],
+      "timeout_hours": 0.25,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_atomicdb.py", "-q"],
+        ["{python}", "-c", "import trainer.atomicdb as a; assert a.API.startswith('http'); print(a.API)"]
+      ]
+    },
+    {
+      "id": "02-seed",
+      "title": "Seed the AtomicDB cache from book, repertoire, puzzles, traps and roots",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "seed", "--limit", "1200", "--book-limit", "200", "--analysis-limit", "200", "--rate", "4"]
+      ],
+      "depends_on": ["01-client"],
+      "timeout_hours": 0.75,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "trainer.atomicdb", "status", "--require", "1"]
+      ]
+    },
+    {
+      "id": "03-calibrate",
+      "title": "Calibrate AtomicDB against the repo's Fairy-Stockfish cache",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "calibrate"]
+      ],
+      "depends_on": ["02-seed"],
+      "timeout_hours": 0.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-calibration.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    },
+    {
+      "id": "04-join",
+      "title": "Per-position join: AtomicDB verdict vs FSF verdict vs book popularity",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "join", "--limit", "300"]
+      ],
+      "depends_on": ["02-seed"],
+      "timeout_hours": 0.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-join.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    },
+    {
+      "id": "05-openings",
+      "title": "Import community names and proven/losing statuses",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "openings", "--limit", "500"]
+      ],
+      "depends_on": ["02-seed"],
+      "timeout_hours": 0.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-c", "import json,pathlib; d=json.loads(pathlib.Path('atomic/data/atomicdb_openings.json').read_text()); assert d['openings']; print(len(d['openings']))"],
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-openings.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    },
+    {
+      "id": "06-sites",
+      "title": "Where the community is still brute-forcing, joined to the book",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "sites", "--limit", "50"]
+      ],
+      "depends_on": ["02-seed"],
+      "timeout_hours": 0.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-sites.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    },
+    {
+      "id": "07-verdicts",
+      "title": "AtomicDB verdict sidecar for every puzzle and trap position",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "verdicts"]
+      ],
+      "depends_on": ["02-seed"],
+      "timeout_hours": 0.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-c", "import json,pathlib; d=json.loads(pathlib.Path('atomic/data/atomicdb_verdicts.json').read_text()); assert 'verdicts' in d; print(len(d['verdicts']))"],
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-verdicts.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    },
+    {
+      "id": "08-summary",
+      "title": "Summary, tests, and the morning report",
+      "run": [
+        ["{python}", "-m", "trainer.atomicdb", "summary"]
+      ],
+      "depends_on": ["03-calibrate", "04-join", "05-openings", "06-sites", "07-verdicts"],
+      "timeout_hours": 0.25,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_atomicdb.py", "-q"],
+        ["{python}", "-c", "import trainer.atomicdb, trainer.concepts, trainer.themes, trainer.puzzles; print('imports ok')"],
+        ["{python}", "-c", "from pathlib import Path; p=Path('atomic/overnight/reports/atomicdb-summary.md'); assert p.exists() and p.stat().st_size>0; print(p)"]
+      ]
+    }
+  ]
+}

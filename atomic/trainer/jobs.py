@@ -33,12 +33,27 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import difficulty, endgames, generate, mine, puzzles, store, traps, winrate
+from . import (
+    analysis,
+    difficulty,
+    endgames,
+    generate,
+    mine,
+    puzzles,
+    store,
+    top,
+    traps,
+    winrate,
+)
+from .ingest import lichess
 
 #: What the UI may start, and what each one is called there.
 KINDS = {
+    "import": "Import my Lichess games",
+    "analyse": "Analyse my games",
     "generate": "Mine my own games",
     "mine": "Scrape rated Lichess games",
+    "top": "Mine the top Lichess players",
     "endgames": "Tablebase endgames",
     "rate": "Measure puzzle difficulty",
     "traps": "Scan the book for traps",
@@ -165,6 +180,228 @@ class Registry:
 Progress = Callable[[str, int, int], None]
 
 
+def _positive_int(value: Any, field: str, default: int | None) -> int | None:
+    """A user-entered count, with a message a person can act on.
+
+    Job parameters arrive from text inputs in a browser, so "1,000" or "lots"
+    is a normal thing to receive. Silently falling back to a default after a
+    typo is how somebody ends up analysing 50 games thinking they asked for
+    1,000; saying which field is wrong is cheaper for everyone.
+    """
+    if value in (None, ""):
+        return default
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{field} must be a whole number") from None
+    if parsed <= 0:
+        raise ValueError(f"{field} must be at least 1")
+    return parsed
+
+
+def _default_account(db) -> str | None:
+    """The account most recently imported, for a blank "Lichess username"."""
+    row = db.execute(
+        "SELECT account FROM games WHERE pool = 'me' AND account <> '' "
+        "ORDER BY created_at DESC LIMIT 1"
+    ).fetchone()
+    return row["account"] if row else None
+
+
+def _analyse_summary(
+    *,
+    done: int,
+    selected: int,
+    pending: int,
+    counts: dict[str, int],
+    nodes: int,
+    cancelled: bool,
+    skipped: int,
+) -> str:
+    """Say what happened, including *why* nothing happened.
+
+    The first version reported only "N games analysed"; when N was zero it was
+    indistinguishable from a bug, even though the usual cause was simply that
+    every imported game had already been analysed at that budget.
+    """
+    noun = "game" if done == 1 else "games"
+    if done:
+        if cancelled:
+            summary = (
+                f"Stopped — {done:,} of {selected:,} selected {noun} analysed "
+                f"at {nodes:,} nodes"
+            )
+        else:
+            summary = f"{done:,} {noun} analysed at {nodes:,} nodes"
+            left = max(0, pending - done)
+            if left:
+                summary += f" · {left:,} still pending"
+        if skipped:
+            summary += f" · {skipped:,} unreadable skipped"
+        return summary
+
+    if cancelled:
+        return "Stopped before any game was analysed"
+    if skipped:
+        return (
+            f"0 games analysed — all {skipped:,} selected games were unreadable "
+            "and were skipped; nothing was written"
+        )
+    if selected:
+        return f"0 games analysed at {nodes:,} nodes"
+
+    if counts["games"] == 0:
+        return (
+            f"0 games analysed at {nodes:,} nodes — no games are imported for "
+            "this pool; import a Lichess account first"
+        )
+    if counts["playable"] == 0:
+        return (
+            f"0 games analysed at {nodes:,} nodes — none of the "
+            f"{counts['games']:,} imported games has any moves recorded"
+        )
+    if counts["done"] == counts["playable"]:
+        already = "game is" if counts["done"] == 1 else "games are"
+        return (
+            f"0 games analysed at {nodes:,} nodes — all {counts['done']:,} "
+            f"imported {already} already analysed at that budget; import newer "
+            "games, or raise the node budget to re-analyse them deeper"
+        )
+    return (
+        f"0 games analysed at {nodes:,} nodes — nothing was selected "
+        f"({counts['pending']:,} pending)"
+    )
+
+
+def _run_analyse(db, job: Job, progress: Progress) -> dict[str, Any]:
+    """Deep-analyse imported games, so review and patterns have something to read."""
+    pool = job.params.get("pool") or "me"
+    account = (job.params.get("account") or "").strip() or None
+    nodes = _positive_int(
+        job.params.get("nodes"), "Nodes per ply", analysis.DEFAULT_NODES
+    )
+    assert nodes is not None  # the default above is always an int
+    raw_limit = job.params.get("limit")
+    # 0 is the command line's idiom for "no limit", and a blank field means the
+    # same thing; neither should be passed to a list slice as a negative index.
+    limit = (
+        None
+        if raw_limit in (None, "", 0, "0")
+        else _positive_int(raw_limit, "Games at most", None)
+    )
+
+    counts = analysis.pool_counts(db, nodes, account=account, pool=pool)
+    pending = analysis.pending_games(db, nodes, account=account, pool=pool)
+    selected = pending[:limit] if limit else pending
+
+    skipped = 0
+    problems: list[str] = []
+
+    def watched(index: int, _game, _judged) -> None:
+        progress("analysing", index + 1, len(selected))
+
+    def skipped_game(_index: int, game, exc: Exception) -> None:
+        nonlocal skipped
+        skipped += 1
+        if len(problems) < 5:
+            problems.append(f"{game['id']}: {exc}")
+
+    done = analysis.analyse_games(
+        db,
+        selected,
+        nodes=nodes,
+        multipv=analysis.DEFAULT_MULTIPV,
+        on_game=watched,
+        on_skip=skipped_game,
+        cancelled=lambda: job.cancelled,
+    )
+    return {
+        "stored": done,
+        "unit": "games",
+        "summary": _analyse_summary(
+            done=done,
+            selected=len(selected),
+            pending=len(pending),
+            counts=counts,
+            nodes=nodes,
+            cancelled=job.cancelled,
+            skipped=skipped,
+        ),
+        "games": done,
+        "nodes": nodes,
+        "pending": len(pending),
+        "selected": len(selected),
+        "skipped": skipped,
+        "problems": problems,
+    }
+
+
+def _run_import(db, job: Job, progress: Progress) -> dict[str, Any]:
+    """Fetch new games from Lichess, so there is something to analyse.
+
+    The analysis job can only work on what is already in the store; on a
+    finished corpus it correctly does nothing. This is the missing front half
+    of that workflow, and it is incremental — the Lichess export already
+    remembers the newest `createdAt` it has seen.
+    """
+    account = (job.params.get("account") or "").strip() or _default_account(db)
+    if not account:
+        raise ValueError(
+            "no Lichess username given, and no account has been imported yet"
+        )
+    raw_limit = job.params.get("limit")
+    limit = (
+        None
+        if raw_limit in (None, "", 0, "0")
+        else _positive_int(raw_limit, "Games to fetch", None)
+    )
+
+    def fetched(seen: int) -> None:
+        progress("importing", seen, limit or 0)
+
+    result = lichess.import_account(
+        db, account, max_games=limit, pool="me", on_progress=fetched,
+        cancelled=lambda: job.cancelled,
+    )
+    total = db.execute(
+        "SELECT COUNT(*) AS n FROM games WHERE account = ? AND pool = 'me'",
+        (account.lower(),),
+    ).fetchone()["n"]
+    added = int(result["added"])
+    seen = int(result["seen"])
+    if added:
+        summary = (
+            f"{added:,} new game{'s' if added != 1 else ''} imported for "
+            f"{account} ({seen:,} fetched, {total:,} stored); analyse them next"
+        )
+    elif seen:
+        summary = (
+            f"No new games for {account} — {seen:,} fetched, all already "
+            f"stored ({total:,} in total); nothing to import"
+        )
+    else:
+        summary = (
+            f"No new games for {account} — Lichess returned nothing newer than "
+            f"the last import ({total:,} stored)"
+        )
+    if job.cancelled:
+        summary = (
+            f"Stopped — {added:,} new game{'s' if added != 1 else ''} imported "
+            f"for {account} before the import finished"
+            if added
+            else f"Stopped before any new game was imported for {account}"
+        )
+    return {
+        "stored": added,
+        "unit": "games",
+        "summary": summary,
+        "account": account,
+        "added": added,
+        "fetched": seen,
+        "total": int(total),
+    }
+
+
 def _run_generate(db, job: Job, progress: Progress) -> dict[str, Any]:
     """Mine puzzles from your own already-analysed games. Free until stage 2."""
     written, report = generate.run(
@@ -172,6 +409,7 @@ def _run_generate(db, job: Job, progress: Progress) -> dict[str, Any]:
         model=winrate.load(),
         account=job.params.get("account") or None,
         game_id=job.params.get("game") or None,
+        pool=job.params.get("pool") or "me",
         nodes=int(job.params.get("nodes") or generate.CONFIRM_NODES),
         limit=int(job.params["limit"]) if job.params.get("limit") else None,
         saves=job.params.get("saves", True),
@@ -247,6 +485,20 @@ def _run_rate(db, job: Job, progress: Progress) -> dict[str, Any]:
     }
 
 
+def _run_top(db, job: Job, progress: Progress) -> dict[str, Any]:
+    """Mine the Lichess atomic leaderboard into the opt-in reference pool."""
+    result = top.run(
+        db,
+        nb_players=int(job.params.get("players") or top.PLAYERS),
+        games_per_player=int(job.params.get("games_per_player") or top.GAMES_PER_PLAYER),
+        nodes=int(job.params.get("nodes") or top.NODES),
+        mine_puzzles=job.params.get("mine_puzzles", True),
+        on_progress=progress,
+        cancelled=lambda: job.cancelled,
+    )
+    return {"stored": result["puzzles"], **result}
+
+
 def _run_traps(db, job: Job, progress: Progress) -> dict[str, Any]:
     """Walk the opening book looking for positions where one move holds.
 
@@ -269,8 +521,11 @@ def _run_traps(db, job: Job, progress: Progress) -> dict[str, Any]:
 
 
 RUNNERS: dict[str, Callable[[Any, Job, Progress], dict[str, Any]]] = {
+    "import": _run_import,
+    "analyse": _run_analyse,
     "generate": _run_generate,
     "mine": _run_mine,
+    "top": _run_top,
     "endgames": _run_endgames,
     "rate": _run_rate,
     "traps": _run_traps,

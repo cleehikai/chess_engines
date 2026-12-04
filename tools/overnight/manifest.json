@@ -1,0 +1,153 @@
+{
+  "track": "atomic-explainability",
+  "phases": [
+    {
+      "id": "01-concepts",
+      "title": "P0.1 concepts core",
+      "prompt": "phases/01-concepts.md",
+      "depends_on": [],
+      "timeout_hours": 1.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_concepts.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.concepts; print('ok')"]
+      ]
+    },
+    {
+      "id": "02-integrate",
+      "title": "P0.2 concepts in analysis + store",
+      "prompt": "phases/02-integrate.md",
+      "depends_on": ["01-concepts"],
+      "timeout_hours": 1.5,
+      "touch_db": true,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_concepts_store.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.concepts, trainer.store; print('ok')"]
+      ]
+    },
+    {
+      "id": "03-explain",
+      "title": "P0.3 explanation contract",
+      "prompt": "phases/03-explain.md",
+      "depends_on": ["01-concepts"],
+      "timeout_hours": 2.0,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_explain.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.explain; print('ok')"]
+      ]
+    },
+    {
+      "id": "04-diagnose",
+      "title": "P1.1 attributable loss + FMEA",
+      "prompt": "phases/04-diagnose.md",
+      "depends_on": ["02-integrate"],
+      "timeout_hours": 2.0,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_diagnose.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.diagnose; print('ok')"]
+      ]
+    },
+    {
+      "id": "05-mining",
+      "title": "P1.2 subgroup + sequence mining",
+      "prompt": "phases/05-mining.md",
+      "depends_on": ["04-diagnose"],
+      "timeout_hours": 2.0,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_mining.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.mining; print('ok')"]
+      ]
+    },
+    {
+      "id": "06-minimal",
+      "title": "P2.1 minimal-pair counterfactuals",
+      "prompt": "phases/06-minimal.md",
+      "depends_on": ["03-explain"],
+      "timeout_hours": 2.0,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_minimal.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.minimal; print('ok')"]
+      ]
+    },
+    {
+      "id": "07-practice",
+      "title": "P2.2 case retrieval + practice queue",
+      "prompt": "phases/07-practice.md",
+      "depends_on": ["04-diagnose"],
+      "timeout_hours": 2.0,
+      "touch_db": true,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_practice.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.practice; print('ok')"]
+      ]
+    },
+    {
+      "id": "08-ui",
+      "title": "P2.3 Why? panel",
+      "prompt": "phases/08-ui.md",
+      "depends_on": ["03-explain"],
+      "timeout_hours": 2.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_explain_api.py", "-q"],
+        ["node", "--check", "atomic/ui/trainer.js"],
+        ["node", "--check", "atomic/ui/board.js"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); from trainer import server; print('ok')"]
+      ]
+    },
+    {
+      "id": "09-surrogate",
+      "title": "P3.1 glassbox concept surrogate",
+      "prompt": "phases/09-surrogate.md",
+      "depends_on": ["02-integrate"],
+      "timeout_hours": 2.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_surrogate.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.surrogate; print('ok')"]
+      ]
+    },
+    {
+      "id": "10-probe",
+      "title": "P3.2 NNUE concept probes (stretch)",
+      "prompt": "phases/10-probe.md",
+      "depends_on": ["02-integrate"],
+      "timeout_hours": 2.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_probe.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.probe; print('ok')"]
+      ]
+    },
+    {
+      "id": "11-policy",
+      "title": "P3.3 inverse-RL policy weights (stretch)",
+      "prompt": "phases/11-policy.md",
+      "depends_on": ["02-integrate"],
+      "timeout_hours": 2.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests/test_policy.py", "-q"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.policy; print('ok')"]
+      ]
+    },
+    {
+      "id": "12-final",
+      "title": "Final validation + implementation write-up",
+      "prompt": "phases/12-final.md",
+      "depends_on": [],
+      "timeout_hours": 1.5,
+      "touch_db": false,
+      "check": [
+        ["{python}", "-m", "pytest", "atomic/tests", "-q"],
+        ["node", "--check", "atomic/ui/trainer.js"],
+        ["node", "--check", "atomic/ui/board.js"],
+        ["{python}", "-c", "import sys; sys.path.insert(0,'atomic'); import trainer.concepts, trainer.explain, trainer.diagnose; print('ok')"]
+      ]
+    }
+  ]
+}

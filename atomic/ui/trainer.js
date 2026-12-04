@@ -93,7 +93,7 @@ const ROUTES = [
   ["games", "Games", () => viewGames()],
   ["review", "Review", (q) => viewReview(q)],
   ["play", "Play", (q) => viewPlay(q)],
-  ["patterns", "Patterns", () => viewPatterns()],
+  ["patterns", "Patterns", (q) => viewPatterns(q)],
   // Kept as `book` in the URL — the route id is what every internal link and
   // every bookmark uses — but shown as what it now is: a named index of the
   // openings, with the raw move table one click inside it.
@@ -135,6 +135,7 @@ async function route() {
   const { name, query } = parseHash();
   const entry = ROUTES.find(([key]) => key === name) || ROUTES[0];
   renderTabs(entry[0]);
+  document.body.classList.remove("puzzle-view");
   if (teardown) { try { teardown(); } catch { /* view already gone */ } teardown = null; }
   const main = $("#view");
   main.textContent = "";
@@ -144,6 +145,7 @@ async function route() {
     main.textContent = "";
     main.append(node);
   } catch (error) {
+    document.body.classList.remove("puzzle-view");
     main.textContent = "";
     main.append(empty(`Could not load this view: ${error.message}`));
   }
@@ -236,7 +238,8 @@ async function viewDashboard() {
   wrap.append(el("div", { class: "grid" },
     statCard("Games", num(s.games), `${s.analysed} analysed`),
     statCard("Puzzles", num(p.total),
-      `${p.from_games} mined, ${p.from_tablebase} exact`),
+      `${p.from_games} mined, ${p.from_tablebase} exact`
+      + (p.from_reference ? `, ${p.from_reference} top-player` : "")),
     statCard("Solved unaided", `${p.puzzles_solved}/${p.puzzles_attempted || 0}`,
       `${p.attempts} attempts`),
     statCard("Your blunders", num(judged.blunder || 0),
@@ -245,7 +248,7 @@ async function viewDashboard() {
 
   const phases = el("div", { class: "card" },
     el("h2", {}, "Where your games go wrong"),
-    el("table", {},
+    el("div", { class: "scroll-x" }, el("table", {},
       el("thead", {}, el("tr", {},
         el("th", {}, "Plies"), el("th", { class: "num" }, "Moves"),
         el("th", { class: "num" }, "Blunders"), el("th", { class: "num" }, "Rate"),
@@ -255,7 +258,7 @@ async function viewDashboard() {
         el("td", { class: "num" }, num(bucket.moves)),
         el("td", { class: "num" }, num(bucket.blunders)),
         el("td", { class: "num" }, pct(bucket.rate, 1)),
-        el("td", { class: "num" }, bucket.per_move.toFixed(1)))))),
+        el("td", { class: "num" }, bucket.per_move.toFixed(1))))))),
     el("p", { class: "sub", style: "margin-top:10px" },
       "Monotonic across the game: the opening is where the Elo is."));
 
@@ -303,6 +306,9 @@ async function viewDashboard() {
             el("td", { class: "num mono" }, num(p.saves))),
           el("tr", {}, el("td", {}, "From your side"),
             el("td", { class: "num mono" }, num(p.mine))),
+          el("tr", {}, el("td", {}, "Top-player pool"),
+            el("td", { class: "num mono" },
+              `${num(s.reference?.games || 0)} games · ${num(p.from_reference || 0)} puzzles`)),
           el("tr", {}, el("td", {}, "Book"),
             el("td", { class: "num mono" },
               s.book.moves ? `${num(s.book.moves)} moves` : "not built")),
@@ -332,6 +338,7 @@ const BANDS = [
 const SOURCE_LABEL = {
   game: "your own games",
   dump: "mined from rated games",
+  reference: "top players",
   tablebase: "tablebase (exact)",
 };
 
@@ -363,6 +370,13 @@ async function viewPuzzles(query) {
     failed: query.get("failed") === "1",
     game: query.get("game") || "",
     band: query.get("band") || "",
+    // The reference pool is opt-in even when the source filter says "any".
+    reference: query.get("reference") === "1",
+    // The URL wins when it says something; otherwise the last choice sticks
+    // across a trip to another tab or a reload.
+    rated: query.get("rated") === null
+      ? localStorage.getItem("atomic.puzzle.rated") === "1"
+      : query.get("rated") === "1",
   };
   const params = new URLSearchParams({ limit: "200", order: filters.order });
   for (const key of ["theme", "source", "phase", "motive", "game"]) {
@@ -377,6 +391,8 @@ async function viewPuzzles(query) {
   if (filters.unsolved) params.set("unsolved", "1");
   if (filters.unseen) params.set("unseen", "1");
   if (filters.failed) params.set("failed", "1");
+  if (filters.rated) params.set("rated", "1");
+  if (filters.reference) params.set("reference", "1");
 
   const listing = await api("/api/puzzles?" + params.toString());
   const wrap = el("div", {});
@@ -406,9 +422,24 @@ async function viewPuzzles(query) {
   }
   row.append(el("div", { class: "row tight", style: "padding-bottom:2px" },
     el("span", {
+      class: "chip" + (filters.rated ? " on" : ""),
+      title: "only puzzles near your puzzle rating; results change the rating",
+      onClick: () => {
+        localStorage.setItem("atomic.puzzle.rated", filters.rated ? "0" : "1");
+        go("puzzles", { ...asQuery(filters), rated: filters.rated ? "" : "1" });
+      },
+    }, filters.rated ? "rated" : "unrated"),
+    el("span", {
       class: "chip" + (filters.mine ? " on" : ""),
       onClick: () => go("puzzles", { ...asQuery(filters), mine: filters.mine ? "" : "1" }),
     }, "my side only"),
+    el("span", {
+      class: "chip" + (filters.reference ? " on" : ""),
+      title: "include puzzles mined from the top Lichess players' games",
+      onClick: () => go("puzzles", {
+        ...asQuery(filters), reference: filters.reference ? "" : "1",
+      }),
+    }, "top players"),
     el("span", {
       class: "chip" + (filters.unseen ? " on" : ""),
       title: "never attempted — no puzzle comes round twice",
@@ -459,7 +490,7 @@ async function viewPuzzles(query) {
   const jobPanel = new JobPanel((result) => {
     toast(`Generation finished${result ? " — " + result : ""}. `
       + "Reload the view to solve the new puzzles.");
-  }, ["generate", "mine", "endgames", "rate"]);
+  }, ["import", "analyse", "generate", "top", "mine", "endgames", "rate"]);
   const generate = el("details", { class: "disclosure", style: "margin-top:14px" },
     el("summary", {}, "Generate more puzzles"),
     el("div", { style: "margin-top:10px" }, jobPanel.node));
@@ -470,7 +501,10 @@ async function viewPuzzles(query) {
       controls,
       el("div", { style: "margin-top:14px" },
         empty("No puzzles match these filters.",
-          filters.unseen
+          filters.rated
+            ? "No unseen puzzles are this close to your rating. Turn rated off, "
+              + "turn new-only off, or generate more puzzles."
+            : filters.unseen
             ? "“new only” is on, so anything you have already attempted is hidden. "
               + "Turn it off to see those again, or generate more below."
             : "Generate some below, or on the command line with "
@@ -480,9 +514,29 @@ async function viewPuzzles(query) {
     return wrap;
   }
 
-  const session = new PuzzleSession(listing.puzzles, filters);
-  wrap.append(puzzleHeader(session, listing), controls, session.node, generate);
-  teardown = () => { session.destroy(); jobPanel.destroy(); };
+  const session = new PuzzleSession(listing.puzzles, filters, listing.profile);
+  // The queue settings live in the left panel, the way Lichess keeps puzzle
+  // information there, rather than in a stack of bars above the board. The
+  // board view then owns the viewport instead of sharing it with the filters.
+  controls.classList.add("quiet");
+  generate.classList.add("quiet");
+  const why = el("details", { class: "disclosure quiet" },
+    el("summary", {}, "Why these puzzles"),
+    el("p", { class: "sub", style: "margin-top:6px;max-width:78ch" },
+      "Every puzzle here has exactly one move that works, and none can be "
+      + "solved by one-ply greedy material — atomic produces enormous "
+      + "evaluation swings that a beginner sees instantly, and those are "
+      + "filtered out rather than counted. Roughly half are holds rather than "
+      + "wins: the banner beside the board says which, before you touch a "
+      + "piece."));
+  session.side.append(controls, generate, why, session.keyboardCard);
+  wrap.append(session.node);
+  document.body.classList.add("puzzle-view");
+  teardown = () => {
+    document.body.classList.remove("puzzle-view");
+    session.destroy();
+    jobPanel.destroy();
+  };
   // Started after the router has attached `wrap`, not before: the first
   // puzzle plays a short setup animation, and running it while the node is
   // still detached would spend it off-screen.
@@ -527,6 +581,8 @@ function describeFilters(filters, listing) {
   if (filters.unseen) parts.push("new only");
   if (filters.unsolved) parts.push("unsolved only");
   if (filters.failed) parts.push("failed before");
+  if (filters.rated) parts.push("rated around you");
+  if (filters.reference) parts.push("top players included");
   return parts.join(" · ");
 }
 
@@ -540,44 +596,8 @@ function asQuery(filters) {
     // round trip through the hash; `go` drops empty values.
     unseen: filters.unseen ? "" : "0",
     failed: filters.failed ? "1" : "",
-  };
-}
-
-/* What the solver is playing *for*, in words.
- *
- * Half this corpus is `save` material — one move holds and everything else
- * loses — and hunting a knockout in one of those is solving a puzzle nobody
- * set. The old UI implied the goal in a verdict line ("Only one move holds")
- * and left the rest to be inferred, which is how a hold gets mistaken for a
- * win that the engine was too weak to see.
- *
- * So the goal is stated, and it carries its evidence: the tablebase's category
- * where there is one, and otherwise the engine's own win% for the solver after
- * best play — which is an opinion, and is labelled as one.
- */
-function goalWords(puzzle) {
-  const goal = puzzle.goal || {};
-  const win = goal.kind === "win";
-  const you = titleCase(puzzle.solver);
-  if (goal.exact) {
-    return {
-      short: win ? "Play for the win" : "Play for the draw",
-      detail: win
-        ? "The tablebase says this position is won. The solution is the only move that keeps it won."
-        : `The tablebase says this position is drawn${goal.category && goal.category !== "draw" ? ` (${goal.category})` : ""}. `
-          + "There is no win here — the solution is the only move that does not lose.",
-      exact: true,
-    };
-  }
-  const at = goal.win === null || goal.win === undefined
-    ? null : `${goal.win.toFixed(0)}%`;
-  return {
-    short: win ? "Play for the win" : "Play to hold",
-    detail: win
-      ? `The engine puts ${you} at ${at || "a winning score"} after the right move — winning on its judgement, which is not a proof.`
-      : `Best play here is worth only ${at || "about half"} to ${you}: the goal is not to lose. `
-        + "Do not go hunting for a win — on the engine's judgement there is not one.",
-    exact: false,
+    rated: filters.rated ? "1" : "",
+    reference: filters.reference ? "1" : "",
   };
 }
 
@@ -592,14 +612,16 @@ function difficultyProfile(verdict) {
   if (!verdict || !verdict.levels || !verdict.levels.length) return null;
   return el("div", { style: "margin-top:12px" },
     el("div", { class: "sub" }, "Difficulty: " + verdict.describe),
-    el("div", { class: "mono tiny muted", style: "margin-top:6px" },
-      verdict.levels.map((level) =>
-        el("div", {},
-          `${level.elo.toFixed(0)} Elo (${level.nodes.toLocaleString()}n): `,
-          level.solved
-            ? el("span", { class: "good-text" }, "found the line")
-            : el("span", { class: "bad-text" },
-                `missed at move ${level.found + 1} of ${level.total}`)))),
+    el("details", { class: "disclosure quiet", style: "margin-top:4px" },
+      el("summary", {}, "How the engine levels did"),
+      el("div", { class: "mono tiny muted", style: "margin-top:6px" },
+        verdict.levels.map((level) =>
+          el("div", {},
+            `${level.elo.toFixed(0)} Elo (${level.nodes.toLocaleString()}n): `,
+            level.solved
+              ? el("span", { class: "good-text" }, "found the line")
+              : el("span", { class: "bad-text" },
+                  `missed at move ${level.found + 1} of ${level.total}`))))),
     verdict.monotone ? null : el("p", { class: "sub", style: "margin-top:6px" },
       "A weaker level found this and a stronger one did not — two rungs of the "
       + "ladder are inside each other's error bars."));
@@ -626,12 +648,16 @@ function difficultyProfile(verdict) {
  * Analysis is off until the puzzle is finished, for the obvious reason.
  */
 class PuzzleSession {
-  constructor(queue, filters) {
+  constructor(queue, filters, profile) {
     this.queue = queue;
     this.filters = filters;
+    this.profile = profile || { rating: 1500, games: 0, peak: 1500, window: 200 };
     this.index = 0;
     this.results = [];
     this.puzzle = null;
+    this.rated = !!filters.rated;
+    this.ratedIds = new Set();     // one rating result per puzzle per sitting
+    this.finishedIds = new Set();  // so going back and forward is not a new attempt
 
     this.nodes = [];        // {fen, san, uci, blast, state?, kind}
     this.cursor = 0;
@@ -649,6 +675,7 @@ class PuzzleSession {
     this.analysisTimer = null;
     this.evalWhite = null;      // White's share of the last evaluation, if any
     this.evalText = "";
+    this._moveSignature = "";   // what the move list currently shows
 
     this.boardHost = el("div", { class: "board-lg" });
     this.board = new Board(this.boardHost, {
@@ -663,12 +690,12 @@ class PuzzleSession {
     this.turnChip = el("div", { class: "turnchip" }, el("i", {}), el("span", {}, ""));
 
     this.verdict = el("div", { class: "verdict" }, "…");
-    this.goalBox = el("div", { class: "goal" });
-    this.instruction = el("div", { class: "sub" }, "");
+    this.instruction = el("div", { class: "sub instruction" }, "");
+    this.ratingLine = el("div", { class: "sub tiny rating-change" }, "");
     this.meta = el("div", {});
     this.progress = el("div", { class: "streak" });
-    this.controls = el("div", { class: "row", style: "margin-top:12px" });
-    this.lineBox = el("div", { class: "mono tiny muted", style: "margin-top:8px" });
+    this.controls = el("div", { class: "puzzle-actions" });
+    this.lineBox = el("div", { class: "mono tiny muted puzzle-line" });
     this.counter = el("span", { class: "right" }, "");
     this.moveList = el("div", { class: "movelist plain" });
     this.analysisBox = el("div", { class: "analysis" });
@@ -676,54 +703,110 @@ class PuzzleSession {
       el("h2", {}, "Engine", el("span", { class: "right tiny muted", id: "an-depth" })),
       this.analysisBox);
 
-    /* What is on screen while you are thinking, and what is not.
-     *
-     * The old layout put four cards beside the board and kept them all open:
-     * the verdict, the engine, this puzzle's provenance and themes, and the
-     * session's keyboard map. Only the first is about the move you are trying
-     * to find. The rest is extraneous load in Sweller's sense — it competes
-     * for attention without contributing to the thing being learned — so it is
-     * now disclosed rather than displayed: `meta` opens when the puzzle is
-     * over (it is also mildly spoiler-shaped: "endgame, tablebase, one move"
-     * narrows a search), `analysisCard` already did, and the keyboard map is a
-     * `<details>` that stays shut until somebody wants it.
-     *
-     * The board and the one sentence telling you what to do are what is left,
-     * which is the whole intent.
-     */
+    // Lichess keeps the jump controls in a fixed bar directly under the board
+    // and the feedback beside it. Both positions are stable: the bar is one
+    // unbroken row, and the action buttons live in a fixed grid, so "next"
+    // does not move when a sentence gets longer or the engine panel opens.
+    this.navButtons = {
+      first: el("button", {
+        class: "ghost step", title: "First move (Home)", "aria-label": "First move",
+        onClick: () => this.goto(0),
+      }, "⏮"),
+      prev: el("button", {
+        class: "ghost step", title: "Previous move (←)", "aria-label": "Previous move",
+        onClick: () => this.goto(this.cursor - 1),
+      }, "◀"),
+      next: el("button", {
+        class: "ghost step", title: "Next move (→)", "aria-label": "Next move",
+        onClick: () => this.goto(this.cursor + 1),
+      }, "▶"),
+      last: el("button", {
+        class: "ghost step", title: "Last move (End)", "aria-label": "Last move",
+        onClick: () => this.goto(this.nodes.length - 1),
+      }, "⏭"),
+    };
+    this.nav = el("div", { class: "puzzle-nav" },
+      el("div", { class: "jumps" },
+        this.navButtons.first, this.navButtons.prev,
+        this.navButtons.next, this.navButtons.last),
+      el("div", { class: "puzzle-nav-right" },
+        el("button", { class: "ghost", onClick: () => this.flip() }, "Flip")));
+
+    /* Lichess's order, left to right: puzzle information, the board, the
+     * tools (move list, engine, feedback), and the jump controls under the
+     * tools. The page itself is locked to the viewport on a wide screen; only
+     * the move list and the side panel scroll. That is what stops "next
+     * puzzle" from pulling the board out from under you. */
     this.metaCard = el("div", { class: "card", hidden: true },
       el("h2", {}, "This puzzle"), this.meta);
-    this.node = el("div", { class: "split", style: "margin-top:16px" },
-      el("div", { class: "wide", style: "flex:0 0 auto" },
-        el("div", { class: "board-row" }, this.evalBar, this.boardHost),
-        el("div", { class: "card tight" },
-          el("div", { class: "row", style: "justify-content:space-between" },
-            el("div", { class: "row tight" },
-              el("button", { class: "ghost step", onClick: () => this.goto(0) }, "⏮"),
-              el("button", { class: "ghost step", onClick: () => this.goto(this.cursor - 1) }, "◀"),
-              el("button", { class: "ghost step", onClick: () => this.goto(this.cursor + 1) }, "▶"),
-              el("button", { class: "ghost step", onClick: () => this.goto(this.nodes.length - 1) }, "⏭")),
-            el("div", { class: "row tight" },
-              this.turnChip,
-              el("button", { class: "ghost", onClick: () => this.flip() }, "Flip"))),
-          this.moveList)),
-      el("div", { class: "side" },
-        el("div", { class: "card" },
-          el("h2", {}, "Your move", this.counter),
-          this.verdict, this.goalBox, this.instruction, this.lineBox, this.controls),
-        this.analysisCard,
-        this.metaCard,
-        el("details", { class: "disclosure quiet" },
-          el("summary", {}, "Keyboard"),
-          el("p", { class: "sub", style: "margin-top:6px" },
-            el("span", { class: "kbd" }, "←"), " ", el("span", { class: "kbd" }, "→"),
-            " step · ",
-            el("span", { class: "kbd" }, "H"), " hint · ",
-            el("span", { class: "kbd" }, "S"), " solution · ",
-            el("span", { class: "kbd" }, "N"), " next · ",
-            el("span", { class: "kbd" }, "F"), " flip · ",
-            el("span", { class: "kbd" }, "A"), " analysis")),
-      ));
+    this.ratingValue = el("div", { class: "big" }, `${Math.round(this.profile.rating)}`);
+    this.ratingDelta = el("span", { class: "rating-delta" }, "");
+    this.ratingNote = el("div", { class: "sub tiny" },
+      this.profile.games
+        ? `${this.profile.games} rated result${this.profile.games === 1 ? "" : "s"}`
+        : "Rated puzzles start at 1500.");
+    this.ratedButton = el("button", {
+      class: "chip" + (this.rated ? " on" : ""),
+      onClick: () => {
+        localStorage.setItem("atomic.puzzle.rated", this.rated ? "0" : "1");
+        go("puzzles", {
+          ...asQuery(this.filters), rated: this.rated ? "" : "1",
+        });
+      },
+    }, this.rated ? "Rated queue on" : "Play rated");
+    this.ratingReset = el("button", {
+      class: "ghost tiny", title: "Reset your puzzle rating",
+      onClick: () => this.resetRating(),
+    }, "reset");
+    this.backButton = el("button", {
+      class: "ghost tiny", title: "Previous puzzle",
+      onClick: () => this.prevPuzzle(),
+    }, "← Back");
+    this.ratingCard = el("div", { class: "card puzzle-rating" },
+      el("h2", {}, "Puzzle rating", this.ratingDelta),
+      el("div", { class: "rating-line" }, this.ratingValue, this.ratingReset),
+      this.ratingNote,
+      el("div", { class: "chips", style: "margin-top:8px" }, this.ratedButton));
+    this.keyboardCard = el("details", { class: "disclosure quiet" },
+      el("summary", {}, "Keyboard"),
+      el("p", { class: "sub", style: "margin-top:6px" },
+        el("span", { class: "kbd" }, "←"), " ", el("span", { class: "kbd" }, "→"),
+        " step · ",
+        el("span", { class: "kbd" }, "H"), " hint · ",
+        el("span", { class: "kbd" }, "S"), " solution · ",
+        el("span", { class: "kbd" }, "N"), " next · ",
+        el("span", { class: "kbd" }, "F"), " flip · ",
+        el("span", { class: "kbd" }, "A"), " analysis"));
+    this.side = el("aside", { class: "puzzle-side" },
+      el("div", { class: "card puzzle-status" },
+        el("div", { class: "puzzle-status-head" },
+          el("h2", {}, "Puzzle"),
+          el("div", { class: "row tight" }, this.backButton, this.counter)),
+        this.progress),
+      this.ratingCard,
+      this.metaCard);
+
+    this.movesCard = el("div", { class: "card tight puzzle-moves" },
+      this.moveList);
+    this.feedbackCard = el("div", { class: "card puzzle-feedback" },
+      el("div", { class: "puzzle-feedback-head" },
+        el("h2", {}, "Your move"), this.turnChip),
+      this.verdict,
+      this.instruction,
+      this.ratingLine,
+      this.lineBox,
+      this.controls);
+    this.tools = el("div", { class: "puzzle-tools-col" },
+      this.analysisCard,
+      this.movesCard,
+      this.feedbackCard);
+
+    this.node = el("div", { class: "puzzle-session" },
+      this.side,
+      el("div", { class: "puzzle-board-col" },
+        el("div", { class: "board-row" }, this.evalBar, this.boardHost)),
+      this.tools,
+      this.nav);
 
     this.onKey = (event) => {
       if (event.target?.matches?.("input, select, textarea")) return;
@@ -746,6 +829,10 @@ class PuzzleSession {
       event.preventDefault();
     };
     document.addEventListener("keydown", this.onKey);
+    // Paint the empty streak now, not on the first result. The header sits
+    // above the board; letting it grow when the first puzzle finishes shoved
+    // the board, the nav arrows and every control down by a row.
+    this.renderStreak();
   }
 
   destroy() {
@@ -788,6 +875,8 @@ class PuzzleSession {
       this.nodes = [];
       this.board.setState(staticState("8/8/8/8/8/8/8/8 w - - 0 1"));
       this.moveList.textContent = "";
+      this._moveSignature = "";
+      this.syncNav();
       this.analysisCard.hidden = true;
       return;
     }
@@ -800,16 +889,24 @@ class PuzzleSession {
     this.analysisOn = false;
     this.analysisCard.hidden = true;
     this.metaCard.hidden = true;
+    this._moveSignature = "";
+    this.side.scrollTop = 0;
+    this.moveList.scrollTop = 0;
     // The previous puzzle's evaluation is not this one's; leave the bar even
     // and blank rather than carrying a stale reading into a new position.
     this.evalWhite = null;
     this.evalText = "";
+    this.evalBar.classList.remove("on");
     this.evalBarWhite.style.height = "50%";
     this.evalScore.textContent = "";
     this.startedAt = Date.now();
     this.board.setFlipped(puzzle.solver === "black");
     this.counter.textContent = `${this.index + 1} / ${this.queue.length}`;
-    this.renderGoal();
+    this.backButton.disabled = this.index <= 0;
+    this.ratingDelta.textContent = "";
+    this.ratingDelta.className = "rating-delta";
+    this.ratingLine.textContent = "";
+    this.ratingLine.className = "sub tiny rating-change";
     this.renderMeta();
     this.renderControls();
     this.lineBox.textContent = "";
@@ -854,24 +951,9 @@ class PuzzleSession {
     this.cursor = this.startIndex;
     this.board.setFrozen(false);
     this.verdict.className = "verdict";
-    this.verdict.textContent = puzzle.goal?.kind === "draw"
-      ? "Only one move holds." : "Find the punishment.";
+    this.verdict.textContent = "Find the best move.";
     this.render();
     this.setInstruction();
-  }
-
-  /** The banner that says what winning this puzzle even means. */
-  renderGoal() {
-    const words = goalWords(this.puzzle);
-    this.goalBox.textContent = "";
-    this.goalBox.className =
-      "goal " + (this.puzzle.goal?.kind === "draw" ? "hold" : "win");
-    this.goalBox.append(
-      el("div", { class: "goal-head" },
-        el("b", {}, words.short),
-        el("span", { class: "tag " + (words.exact ? "good" : "") },
-          words.exact ? "exact" : "engine")),
-      el("div", { class: "sub" }, words.detail));
   }
 
   /* ---- navigation and rendering ---- */
@@ -897,6 +979,7 @@ class PuzzleSession {
     this.board.setFrozen(!mode);
     this.showTurn(state);
     this.drawMoves();
+    this.syncNav();
     this.updateHint();
     if (mode === "explore" && !node.state) {
       this.hydrate(node).catch(() => { /* stays read-only; no harm */ });
@@ -926,7 +1009,25 @@ class PuzzleSession {
     if (this.current === node) this.render();
   }
 
+  /** Jump buttons mirror the line's ends, like Lichess's control bar. */
+  syncNav() {
+    const at = this.cursor;
+    const last = this.nodes.length - 1;
+    this.navButtons.first.disabled = at <= 0;
+    this.navButtons.prev.disabled = at <= 0;
+    this.navButtons.next.disabled = at >= last;
+    this.navButtons.last.disabled = at >= last;
+  }
+
   drawMoves() {
+    // `render` runs for reasons that have nothing to do with the move list
+    // (a freeze, an engine update, a selection). Rebuilding it and calling
+    // scrollIntoView each time made the page twitch; the signature is the
+    // moves plus the cursor, so only a real navigation redraws it.
+    const signature = this.nodes.map((node) => node.san || "").join(" ")
+      + "|" + this.cursor;
+    if (signature === this._moveSignature) return;
+    this._moveSignature = signature;
     this.moveList.textContent = "";
     this.nodes.forEach((node, index) => {
       if (!node.san) return;
@@ -941,8 +1042,23 @@ class PuzzleSession {
         onClick: () => this.goto(index),
         title: node.kind === "explore" ? "your own analysis" : "",
       }, node.san));
+      // A space is the only soft-wrap opportunity this line gets: the pieces
+      // are inline boxes with no whitespace between them, so without it a long
+      // game is one unbreakable run and the card clips the end of the score.
+      this.moveList.append(document.createTextNode(" "));
     });
-    this.moveList.querySelector(".mv.current")?.scrollIntoView({ block: "nearest" });
+    // Scroll the move list itself, never the page. `scrollIntoView` on the
+    // current move was what jumped the whole board down when a new puzzle
+    // loaded with a long game history.
+    const current = this.moveList.querySelector(".mv.current");
+    if (current) {
+      const box = this.moveList.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.top < box.top) this.moveList.scrollTop -= box.top - item.top;
+      else if (item.bottom > box.bottom) {
+        this.moveList.scrollTop += item.bottom - box.bottom;
+      }
+    }
     if (!this.moveList.children.length) {
       this.moveList.append(el("span", { class: "muted tiny" },
         "No moves before this position — it came from the tablebase."));
@@ -960,13 +1076,10 @@ class PuzzleSession {
   }
 
   setInstruction() {
-    const left = this.puzzle.length - Math.floor(this.moveIndex / 2);
-    this.instruction.textContent =
-      `${titleCase(this.puzzle.solver)} to move — `
-      + (left === 1 ? "one move" : `${left} moves to find`)
-      + (this.puzzle.tb_category
-          ? ` · tablebase says ${this.puzzle.tb_category}`
-          : "");
+    // Deliberately says nothing about the goal or the remaining length. Both
+    // are server facts, but the solver asked not to be told either: working out
+    // whether this is a win, a hold, or a two-mover is part of the puzzle.
+    this.instruction.textContent = `${titleCase(this.puzzle.solver)} to move.`;
   }
 
   /** Say why the board is inert, when it is. */
@@ -993,8 +1106,6 @@ class PuzzleSession {
       el("div", { class: "chips", style: "margin-bottom:8px" },
         el("span", { class: "chip static" }, p.phase),
         el("span", { class: "chip static" }, provenance),
-        el("span", { class: "chip static" },
-          p.goal?.kind === "draw" ? "for a draw" : "for a win"),
         p.rating_label
           ? el("span", {
               class: "chip static",
@@ -1011,6 +1122,10 @@ class PuzzleSession {
             el("a", { href: `#/review?id=${p.game_id}&ply=${p.ply}` }, p.game_id),
             ` at move ${Math.floor((p.ply || 0) / 2) + 1} · `,
             el("a", { href: `https://lichess.org/${p.game_id}`, target: "_blank" }, "lichess"))
+        : p.source === "reference" && p.game_id
+        ? el("p", { class: "sub", style: "margin-top:10px" },
+            "From a top Lichess atomic player's game · ",
+            el("a", { href: `https://lichess.org/${p.game_id}`, target: "_blank" }, p.game_id))
         : p.game_id
         ? el("p", { class: "sub", style: "margin-top:10px" },
             "Scraped from a rated game between two other players · ",
@@ -1027,20 +1142,25 @@ class PuzzleSession {
 
   renderControls() {
     this.controls.textContent = "";
-    // `Node.append` stringifies null into the text "null"; `el` filters it and
-    // `append` does not, so the conditional button is filtered here.
-    this.controls.append(...[
-      el("button", { onClick: () => this.hint(), disabled: this.finished }, "Hint"),
-      el("button", { onClick: () => this.reveal(), disabled: this.finished }, "Solution"),
-      el("button", { class: "primary", onClick: () => this.next() }, "Next"),
-      this.finished
-        ? el("button", {
-            class: this.analysisOn ? "" : "ghost",
-            onClick: () => this.toggleAnalysis(),
-          }, this.analysisOn ? "Analysis on" : "Analysis")
-        : null,
-      el("button", { class: "ghost", onClick: () => this.replay() }, "Play it out"),
-    ].filter(Boolean));
+    // Fixed grid slots, not a wrapping flex row: changing a label from
+    // "Analysis" to "Analysis on", or opening the engine card, must never move
+    // the Next button under a different part of the pointer.
+    this.controls.append(
+      el("button", { class: "action", onClick: () => this.hint(), disabled: this.finished }, "Hint"),
+      el("button", { class: "action", onClick: () => this.reveal(), disabled: this.finished }, "Solution"),
+      el("button", {
+        class: "primary action next", onClick: () => this.next(),
+      }, this.finished ? "Next puzzle" : "Next"),
+      el("button", {
+        class: "action" + (this.analysisOn ? " on" : ""),
+        onClick: () => this.toggleAnalysis(),
+        disabled: !this.finished,
+        title: this.finished
+          ? "Toggle the engine panel"
+          : "Finish the puzzle to unlock analysis",
+      }, this.analysisOn ? "Analysis on" : "Analysis"),
+      el("button", { class: "ghost action", onClick: () => this.replay() }, "Play it out"),
+    );
   }
 
   /* ---- solving ---- */
@@ -1144,10 +1264,11 @@ class PuzzleSession {
       const hint = await api("/api/puzzle/hint", {
         id: this.puzzle.id, index: this.moveIndex, level: this.hintLevel,
       });
-      this.board.clearMarks();
-      this.board.mark(hint.from, "hint");
+      this.board.setDecorations({
+        marks: { [hint.from]: "hint" },
+        arrows: hint.to ? [{ from: hint.from, to: hint.to, kind: "hint" }] : [],
+      });
       if (hint.to) {
-        this.board.arrow(hint.from, hint.to, "hint");
         this.instruction.textContent = "That is the move. Play it.";
       } else {
         this.instruction.textContent = "This piece moves.";
@@ -1187,8 +1308,14 @@ class PuzzleSession {
     if (this.finished) return;
     this.finished = true;
     const clean = solved && this.wrong === 0 && this.hints === 0;
-    this.results.push(clean ? "hit" : "miss");
-    this.renderStreak();
+    // Revisiting a puzzle with Back is not a second result. The streak, the
+    // attempt log and the rating all take the first go only.
+    const fresh = !this.finishedIds.has(this.puzzle.id);
+    this.finishedIds.add(this.puzzle.id);
+    if (fresh) {
+      this.results.push(clean ? "hit" : "miss");
+      this.renderStreak();
+    }
     this.verdict.className = "verdict " + (clean ? "right" : "done");
     this.verdict.textContent = clean
       ? "Solved."
@@ -1202,13 +1329,7 @@ class PuzzleSession {
     this.renderControls();
     this.renderMeta();     // the difficulty profile, now that it gives nothing away
     this.render();
-    api("/api/puzzle/attempt", {
-      id: this.puzzle.id,
-      solved: clean,
-      hints: this.hints,
-      wrong: this.wrong,
-      ms: Date.now() - this.startedAt,
-    }).catch(() => { /* a lost attempt log is not worth interrupting for */ });
+    if (fresh) this.recordAttempt({ solved: clean, won: solved });
   }
 
   renderStreak() {
@@ -1222,19 +1343,88 @@ class PuzzleSession {
   }
 
   next() {
-    if (!this.finished && this.puzzle) {
+    if (!this.finished && this.puzzle && !this.finishedIds.has(this.puzzle.id)) {
       this.results.push("miss");
-      api("/api/puzzle/attempt", {
-        id: this.puzzle.id, solved: false, hints: this.hints,
-        wrong: this.wrong, ms: Date.now() - this.startedAt,
-      }).catch(() => {});
+      this.finishedIds.add(this.puzzle.id);
       this.renderStreak();
+      this.recordAttempt({ solved: false, won: false });
     }
     this.index += 1;
     this.load().catch((error) => toast(error.message));
   }
 
+  /** Go back to the previous puzzle in this sitting. */
+  prevPuzzle() {
+    if (this.index <= 0) return;
+    this.index -= 1;
+    this.load().catch((error) => toast(error.message));
+  }
+
+  /** Log an attempt and, when this is a rated sitting, update the rating. */
+  recordAttempt({ solved, won }) {
+    const id = this.puzzle.id;
+    const rated = this.rated && !this.ratedIds.has(id);
+    if (rated) this.ratedIds.add(id);
+    api("/api/puzzle/attempt", {
+      id,
+      solved,
+      won,
+      rated,
+      hints: this.hints,
+      wrong: this.wrong,
+      ms: Date.now() - this.startedAt,
+    }).then((result) => {
+      const stillHere = this.puzzle?.id === id;
+      if (result.profile) this.showProfile(result.profile, result.change, stillHere);
+      if (stillHere && rated && !result.change) {
+        this.ratingLine.textContent = this.hints > 0
+          ? "No rating change — a hint was used."
+          : "No rating change — this puzzle has no measured rating.";
+        this.ratingLine.className = "sub tiny rating-change";
+      }
+    }).catch(() => { /* a lost attempt log is not worth interrupting for */ });
+  }
+
+  showProfile(profile, change, withLine = true) {
+    this.profile = profile;
+    this.ratingValue.textContent = `${Math.round(profile.rating)}`;
+    this.ratingNote.textContent = profile.games
+      ? `${profile.games} rated result${profile.games === 1 ? "" : "s"}`
+      : "Rated puzzles start at 1500.";
+    if (!change) return;
+    const delta = Math.round(change.delta);
+    const sign = delta >= 0 ? "+" : "−";
+    this.ratingDelta.textContent = `${sign}${Math.abs(delta)}`;
+    this.ratingDelta.className =
+      "rating-delta " + (delta >= 0 ? "good-text" : "bad-text");
+    if (!withLine) return;
+    this.ratingLine.textContent =
+      `Puzzle rating ${sign}${Math.abs(delta)} → ${Math.round(change.after)}`;
+    this.ratingLine.className =
+      "sub tiny rating-change " + (delta >= 0 ? "good-text" : "bad-text");
+  }
+
+  resetRating() {
+    if (!window.confirm("Reset your puzzle rating to 1500?")) return;
+    api("/api/puzzle/rating/reset", {}).then((result) => {
+      if (result.profile) this.showProfile(result.profile, null);
+      this.ratingDelta.textContent = "";
+      this.ratingLine.textContent = "";
+      toast("Puzzle rating reset to 1500.");
+    }).catch((error) => toast(error.message));
+  }
+
   replay() {
+    const atStart = this.puzzle?.game_id && this.cursor === this.startIndex;
+    if (atStart) {
+      // Hand the game over rather than a bare FEN: Play can then show the moves
+      // that led here and let the arrow keys walk them.
+      go("play", {
+        game: this.puzzle.game_id, ply: this.puzzle.ply,
+        side: this.puzzle.solver,
+      });
+      return;
+    }
     go("play", { fen: this.current?.fen || this.puzzle?.fen, side: this.puzzle.solver });
   }
 
@@ -1326,10 +1516,15 @@ class PuzzleSession {
           }, san)))));
     });
     // Arrows, best first and boldest: the same convention the review board uses.
-    this.board.clearMarks();
-    result.lines.slice(0, 3).forEach((line, rank) => {
-      this.board.arrow(line.uci.slice(0, 2), line.uci.slice(2, 4),
-        rank === 0 ? "best" : "alt");
+    // One decoration paint for the whole result rather than clear-then-add,
+    // which used to rebuild the board once per arrow.
+    this.board.setDecorations({
+      marks: {},
+      arrows: result.lines.slice(0, 3).map((line, rank) => ({
+        from: line.uci.slice(0, 2),
+        to: line.uci.slice(2, 4),
+        kind: rank === 0 ? "best" : "alt",
+      })),
     });
   }
 
@@ -1426,6 +1621,41 @@ function whiteScore(line, turn) {
  * is rate-limited by somebody else's server, and a button that does not say so
  * is a button that gets pressed by accident. */
 const JOB_FORMS = [
+  {
+    kind: "import",
+    blurb: "Fetch your own atomic games from Lichess into the corpus. Imports "
+      + "are incremental — only games newer than the last one stored are "
+      + "fetched — so running this again is cheap. Analyse the new games next.",
+    fields: [
+      ["account", "Lichess username", "", "text"],
+      ["limit", "Games to fetch", 200, "number"],
+    ],
+  },
+  {
+    kind: "analyse",
+    blurb: "The deep Fairy-Stockfish pass over games already imported. Review, "
+      + "patterns and puzzle mining all read its cache, so this is the step "
+      + "that makes an imported game useful. It cannot see games that are not "
+      + "in the store: import more above if it says everything is already done. "
+      + "It spends real engine time — roughly half a minute a game at the "
+      + "default budget.",
+    fields: [
+      ["limit", "Games at most", 50, "number"],
+      ["nodes", "Nodes per ply", 1_000_000, "number"],
+    ],
+  },
+  {
+    kind: "top",
+    blurb: "Fetch the top rated atomic players from the Lichess leaderboard, "
+      + "import a few of their recent games each, analyse them, and mine them "
+      + "for puzzles. Everything lands in a separate reference pool: it never "
+      + "appears in your personal reports or queue unless you turn it on.",
+    fields: [
+      ["players", "Players", 50, "number"],
+      ["games_per_player", "Games each", 5, "number"],
+      ["nodes", "Analysis nodes", 400_000, "number"],
+    ],
+  },
   {
     kind: "generate",
     blurb: "Query the analysis cache over your own games. Stage 1 is free — "
@@ -1525,9 +1755,21 @@ class JobPanel {
 
   params(form) {
     const out = {};
-    for (const [key] of form.fields) {
+    for (const [key, label, , type] of form.fields) {
       const raw = this.inputs.get(`${form.kind}.${key}`)?.value.trim();
-      if (raw) out[key] = Number(raw);
+      if (!raw) continue;
+      if (type === "number") {
+        // A comma in "1,000" used to become NaN and JSON turns NaN into null,
+        // which the server read as "no limit" — the opposite of what was
+        // typed. Reject it in the form instead.
+        const value = Number(raw.replace(/[,\s]/g, ""));
+        if (!Number.isFinite(value) || value <= 0) {
+          throw new Error(`${label} must be a positive whole number`);
+        }
+        out[key] = Math.floor(value);
+      } else {
+        out[key] = raw;
+      }
     }
     return out;
   }
@@ -1589,7 +1831,10 @@ class JobPanel {
             ? `${job.done}/${job.total || "?"} · ${Math.round(job.elapsed)}s${job.message ? " · " + job.message : ""}`
             : job.error || job.result.summary || "done"),
         job.result.stored
-          ? el("div", { class: "sub tiny" }, `stored ${job.result.stored} puzzles`)
+          ? el("div", { class: "sub tiny" },
+              `${job.kind === "analyse" ? "analysed"
+                : job.kind === "import" ? "imported" : "stored"} `
+              + `${num(job.result.stored)} ${job.result.unit || "puzzles"}`)
           : null));
     }
   }
@@ -1857,27 +2102,39 @@ async function viewReview(query) {
 
   const moveList = el("div", { class: "movelist" });
   const detail = el("div", {});
+  const whyBody = el("div", {});
+  const whyCard = el("details", { class: "disclosure quiet", style: "margin-top:12px" },
+    el("summary", {}, "Why?"), whyBody);
   const graph = evalGraph(plies, (index) => select(index));
   let current = Math.min(Number(query.get("ply") || 0), plies.length - 1);
 
   const mine = plies.filter((p) => game.my_color === null || p.mover === game.my_color);
   const worst = mine.filter((p) => p.loss >= 10).sort((a, b) => b.loss - a.loss);
   const puzzlesByPly = new Map((data.puzzles || []).map((p) => [p.ply, p]));
+  const whyCache = new Map();
+  let whyRequest = 0;
 
-  function select(index) {
-    current = Math.max(0, Math.min(index, plies.length));
-    drawMoves();
-    drawDetail();
-    graph.moveCursor(current);
-    const ply = plies[current];
+  function paintBoard(index) {
+    const ply = plies[index];
     if (ply) {
-      board.setState(staticState(ply.fen));
+      // The row is the move; the board is the position it was played from, so
+      // the best-move arrow still points at a legal move. The played move is
+      // highlighted as `last`, which is what makes the selection legible.
+      board.setState({ ...staticState(ply.fen), last: ply.uci });
       if (ply.best_uci && ply.loss >= 10) {
         board.arrow(ply.best_uci.slice(0, 2), ply.best_uci.slice(2, 4), "best");
       }
     } else {
       board.setState(staticState(data.final_fen));
     }
+  }
+
+  function select(index) {
+    current = Math.max(0, Math.min(index, plies.length));
+    drawMoves();
+    drawDetail();
+    graph.moveCursor(current);
+    paintBoard(current);
   }
 
   function drawMoves() {
@@ -1903,6 +2160,7 @@ async function viewReview(query) {
     detail.textContent = "";
     if (!ply) {
       detail.append(el("p", { class: "sub" }, "End of the game."));
+      hideWhy();
       return;
     }
     const mover = titleCase(ply.mover);
@@ -1927,7 +2185,9 @@ async function viewReview(query) {
             ply.unique_gap === null ? "—" : ply.unique_gap.toFixed(1))))),
       el("div", { class: "row", style: "margin-top:12px" },
         el("button", { class: "primary",
-          onClick: () => go("play", { fen: ply.fen, side: ply.mover }) },
+          onClick: () => go("play", {
+            game: game.id, ply: ply.ply, side: ply.mover,
+          }) },
           "Play it out from here"),
         puzzle
           ? el("button", { onClick: () => go("puzzles", { game: game.id }) }, "Puzzle from this")
@@ -1937,10 +2197,116 @@ async function viewReview(query) {
         + "review: the engine takes the other side and you find out whether you "
         + "convert it this time."),
     );
+    drawWhy(ply);
+  }
+
+  function hideWhy() {
+    whyCard.hidden = true;
+    whyBody.textContent = "";
+  }
+
+  function drawWhy(ply) {
+    const mine = game.my_color !== null && ply.mover === game.my_color;
+    if (!mine || ply.loss < 10) {
+      hideWhy();
+      return;
+    }
+    whyCard.hidden = false;
+    whyBody.textContent = "";
+    whyBody.append(el("p", { class: "sub" }, "Working out why…"));
+
+    const key = ply.ply;
+    const cached = whyCache.get(key);
+    if (cached) {
+      renderWhy(ply, cached);
+      return;
+    }
+    const ticket = ++whyRequest;
+    api(`/api/explain?game=${encodeURIComponent(game.id)}&ply=${key}`)
+      .then((explanation) => {
+        whyCache.set(key, explanation);
+        if (ticket === whyRequest && plies[current] === ply) renderWhy(ply, explanation);
+      })
+      .catch((error) => {
+        if (ticket !== whyRequest || plies[current] !== ply) return;
+        whyBody.textContent = "";
+        whyBody.append(el("p", { class: "sub bad-text" }, error.message));
+      });
+  }
+
+  function renderWhy(ply, explanation) {
+    if (plies[current] !== ply) return;
+    const concepts = explanation.concepts || {};
+    const before = concepts.before || {};
+    const played = concepts.played || {};
+    const best = concepts.best || {};
+    const number = (value, digits = 0) =>
+      value === null || value === undefined ? "—" : Number(value).toFixed(digits);
+    const row = (label, b, a, e) => el("tr", {},
+      el("td", {}, label),
+      el("td", { class: "num mono" }, number(b)),
+      el("td", { class: "num mono" }, number(a)),
+      el("td", { class: "num mono" }, number(e)));
+
+    const highlights = explanation.highlights || {};
+    let showing = false;
+    const showButton = el("button", { class: "ghost" }, "Show on board");
+    showButton.onclick = () => {
+      showing = !showing;
+      showButton.textContent = showing ? "Hide on board" : "Show on board";
+      if (!showing) {
+        paintBoard(current);
+        return;
+      }
+      const marks = {};
+      for (const square of highlights.ring || []) marks[square] = "ring";
+      for (const square of highlights.fuses || []) marks[square] = "fuse";
+      for (const square of highlights.intruders || []) marks[square] = "intruder";
+      const arrows = [highlights.best, highlights.ref]
+        .filter(Boolean)
+        .map((arrow) => ({ ...arrow }));
+      board.setDecorations({ marks, arrows });
+    };
+
+    whyBody.textContent = "";
+    whyBody.append(
+      el("p", { style: "margin:2px 0 8px" }, explanation.claim),
+      el("div", { class: "row", style: "margin-bottom:8px" },
+        el("span", { class: "tag bad" }, explanation.mechanism),
+        explanation.confidence
+          ? el("span", { class: "tag" }, explanation.confidence + " confidence")
+          : null),
+      el("div", { class: "scroll-x" }, el("table", {}, el("thead", {}, el("tr", {},
+        el("th", {}, ""), el("th", { class: "num" }, "Before"),
+        el("th", { class: "num" }, "Your move"), el("th", { class: "num" }, "Engine"))),
+        el("tbody", {},
+          row("Fuses", before.fuse_units, played.fuse_units, best.fuse_units),
+          row("Latent fuses", before.latent_fuses, played.latent_fuses, best.latent_fuses),
+          row("Intruders", before.intruders, played.intruders, best.intruders),
+          row("Material", before.material, played.material, best.material),
+          row("Activity", before.activity, played.activity, best.activity)))),
+      el("p", { style: "margin:10px 0 2px" },
+        "Refutation ", el("b", { class: "mono" }, explanation.ref_san || "—"),
+        explanation.ref_uci ? el("span", { class: "muted mono" }, ` (${explanation.ref_uci})`) : null),
+      el("p", { style: "margin:2px 0 8px" },
+        "Engine ", el("b", { class: "mono" }, explanation.best_san || "—"),
+        explanation.highlights?.best
+          ? el("span", { class: "muted mono" },
+              ` (${explanation.highlights.best.from}${explanation.highlights.best.to})`)
+          : null),
+      el("p", { style: "margin:8px 0 2px" }, el("b", {}, "Principle. "), explanation.principle),
+      el("p", { style: "margin:2px 0 10px" }, el("b", {}, "Patch. "), explanation.patch),
+      el("div", { class: "row" },
+        showButton,
+        el("button", { class: "primary",
+          onClick: () => go("play", {
+            game: game.id, ply: ply.ply, side: ply.mover,
+          }) }, "Train this")),
+    );
   }
 
   const onKey = (event) => {
-    if (event.target.matches("input, select, textarea")) return;
+    if (event.target?.matches?.("input, select, textarea")) return;
     if (event.key === "ArrowRight") select(current + 1);
     else if (event.key === "ArrowLeft") select(current - 1);
     else if (event.key === "Home") select(0);
@@ -1973,7 +2339,7 @@ async function viewReview(query) {
       el("div", { class: "wide", style: "flex:0 0 auto" }, boardHost),
       el("div", { class: "side" },
         el("div", { class: "card tight" }, graph),
-        el("div", { class: "card" }, el("h2", {}, "This move"), detail),
+        el("div", { class: "card" }, el("h2", {}, "This move"), detail, whyCard),
         el("div", { class: "card" }, el("h2", {}, "Moves"), moveList),
         worst.length
           ? el("div", { class: "card" },
@@ -1993,7 +2359,10 @@ async function viewReview(query) {
 async function viewPlay(query) {
   if (!SUMMARY) SUMMARY = await api("/api/summary");
   const startFen = query.get("fen");
-  const side = query.get("side") || "white";
+  const gameId = query.get("game");
+  const parsedPly = query.has("ply") ? Number(query.get("ply")) : null;
+  const requestedPly = Number.isFinite(parsedPly) ? parsedPly : null;
+  const requestedSide = query.get("side");
   // Two engines on one list: the lab's M1 at each calibrated node budget, and
   // Fairy-Stockfish + the atomic net unthrottled. Older summaries carry only
   // `levels`, so fall back to building the M1 half from those.
@@ -2010,7 +2379,12 @@ async function viewPlay(query) {
   const history = el("div", { class: "movelist" });
   let state = null;
   let busy = false;
-  let moves = [];
+  // The whole game is a line of nodes, not just the moves played in this
+  // sitting. That is what makes the history accurate when the view is opened
+  // from a review or a pattern: the moves before the position are already on
+  // the board, and ←/→ can walk them.
+  let line = [];        // { fen, san, uci, ply, state? }
+  let cursor = 0;
 
   const levelSelect = el("select", {}, opponents.map((level) =>
     el("option", { value: level.id }, `${level.label} — ${level.detail}`)));
@@ -2018,10 +2392,11 @@ async function viewPlay(query) {
   const opponentOf = () =>
     opponents.find((level) => level.id === levelSelect.value) || opponents[0];
   const sideSelect = el("select", {}, ["white", "black"].map((colour) =>
-    el("option", { value: colour, selected: colour === side }, titleCase(colour))));
+    el("option", { value: colour }, titleCase(colour))));
+  sideSelect.value = requestedSide || "white";
 
   const board = new Board(boardHost, { onMove: (uci) => play(uci) });
-  board.setFlipped(side === "black");
+  board.setFlipped(sideSelect.value === "black");
 
   function fillPlayer(node, name, note, colour) {
     node.textContent = "";
@@ -2045,7 +2420,11 @@ async function viewPlay(query) {
   }
 
   function updateStatus() {
-    if (!state) return;
+    if (!state) {
+      status.className = "verdict";
+      status.textContent = busy ? "Loading…" : "—";
+      return;
+    }
     if (state.over) {
       const you = sideSelect.value === "white" ? "1-0" : "0-1";
       status.className = "verdict done";
@@ -2055,24 +2434,83 @@ async function viewPlay(query) {
     }
     status.className = "verdict";
     status.textContent = busy ? "Engine thinking…"
+      : state.turn !== sideSelect.value ? "Engine to move"
       : myTurn() ? "Your move" + (state.check ? " — check" : "")
-      : "Engine to move" + (state.check ? " — check" : "");
+      : "Your move";
   }
 
-  function record(uci, next) {
-    moves.push({ san: next.san || uci, boom: next.blast.length > 0 });
+  function drawBoard() {
+    const node = line[cursor];
+    if (!node) return;
+    board.setState(node.state || staticState(node.fen));
+    board.setFrozen(!myTurn());
+  }
+
+  function drawHistory() {
     history.textContent = "";
-    for (let i = 0; i < moves.length; i += 2) {
-      history.append(el("div", { class: "n" }, `${i / 2 + 1}.`));
-      for (const entry of [moves[i], moves[i + 1]]) {
-        history.append(el("div", { class: "mv" },
-          entry ? entry.san + (entry.boom ? " ✹" : "") : ""));
+    for (let start = 1; start < line.length; start += 2) {
+      history.append(el("div", { class: "n" },
+        `${Math.floor((start - 1) / 2) + 1}.`));
+      for (const index of [start, start + 1]) {
+        const node = line[index];
+        if (!node) { history.append(el("div", {})); continue; }
+        history.append(el("div", {
+          class: "mv" + (index === cursor ? " current" : ""),
+          onClick: () => goTo(index),
+          title: `Move ${Math.floor((index - 1) / 2) + 1}`,
+        }, node.san));
       }
     }
-    history.scrollTop = history.scrollHeight;
+    const current = history.querySelector(".mv.current");
+    if (current) {
+      const box = history.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.top < box.top) history.scrollTop -= box.top - item.top;
+      else if (item.bottom > box.bottom) history.scrollTop += item.bottom - box.bottom;
+    }
+  }
+
+  /** Move the cursor, fetching the referee's state so any node is playable. */
+  async function goTo(index) {
+    if (!line.length) return;
+    cursor = Math.max(0, Math.min(index, line.length - 1));
+    const node = line[cursor];
+    if (!node.state && node.fen) {
+      try {
+        node.state = await api("/api/position", { fen: node.fen });
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+    // Read the cursor again: a held arrow can have moved it while the request
+    // was in flight, and the status line must describe the position on screen.
+    const here = line[cursor];
+    state = here?.state || null;
+    drawBoard();
+    drawHistory();
+    updateStatus();
+  }
+
+  /** Append a move, discarding whatever the stored line said happened next. */
+  function pushMove(next, uci, san) {
+    const previous = line[cursor];
+    line = line.slice(0, cursor + 1);
+    line.push({
+      fen: next.fen,
+      san: san || next.san || uci,
+      uci,
+      ply: (previous?.ply ?? -1) + 1,
+      state: next,
+    });
+    cursor = line.length - 1;
+    state = next;
+    drawBoard();
+    drawHistory();
+    updateStatus();
   }
 
   async function engineMove() {
+    if (!state || state.over) return;
     busy = true; board.setFrozen(true); updateStatus();
     const level = opponentOf();
     try {
@@ -2082,9 +2520,15 @@ async function viewPlay(query) {
         nodes: level.nodes || undefined,
         movetime: level.movetime || undefined,
       });
-      if (next.last) record(next.last, next);
-      state = next;
-      board.setState(state);
+      if (next.last) pushMove(next, next.last, next.san);
+      else {
+        // No move came back (a terminal position the server already knows
+        // about); paint the state without inventing a move for it.
+        state = next;
+        line[cursor] = { ...line[cursor], ...next };
+        drawBoard();
+        updateStatus();
+      }
     } catch (error) {
       // A missing Fairy-Stockfish binary lands here. Say so and leave the
       // position alone rather than freezing on "Engine thinking…".
@@ -2099,11 +2543,9 @@ async function viewPlay(query) {
     busy = true; board.setFrozen(true); updateStatus();
     try {
       const next = await api("/api/move", { fen: state.fen, move: uci });
-      record(uci, next);
-      state = next;
-      board.setState(state);
+      pushMove(next, uci, next.san);
       busy = false;
-      if (!state.over) await engineMove();
+      if (!next.over) await engineMove();
     } catch (error) {
       toast(error.message);
     } finally {
@@ -2111,21 +2553,77 @@ async function viewPlay(query) {
     }
   }
 
-  async function reset(fen) {
-    moves = [];
-    history.textContent = "";
-    evalBox.textContent = "";
-    state = fen
-      ? await api("/api/position", { fen })
-      : await api("/api/new", {});
-    board.setFlipped(sideSelect.value === "black");
-    board.setState(state);
+  async function loadGame(id, targetOverride = null, sideOverride = null) {
+    const data = await api(`/api/game/${id}`);
+    const plies = data.plies;
+    const firstFen = plies.length ? plies[0].fen : data.final_fen;
+    line = [{ fen: firstFen, san: null, uci: null, ply: -1 }];
+    for (let index = 0; index < plies.length; index += 1) {
+      line.push({
+        fen: index + 1 < plies.length ? plies[index + 1].fen : data.final_fen,
+        san: plies[index].san,
+        uci: plies[index].uci,
+        ply: plies[index].ply,
+      });
+    }
+    const wantedPly = targetOverride === null ? requestedPly : targetOverride;
+    const target = wantedPly === null
+      ? plies.length : Math.max(0, Math.min(wantedPly, line.length - 1));
+    cursor = target;
+    const wanted = sideOverride || requestedSide
+      || (line[target].fen ? staticState(line[target].fen).turn : "white");
+    sideSelect.value = wanted;
+    board.setFlipped(wanted === "black");
     renderPlayers();
+    await goTo(target);
+  }
+
+  async function startFromFen(fen, requested) {
+    const token = {};
+    line = [{ fen, san: null, uci: null, ply: -1, pending: token }];
+    cursor = 0;
+    const fetched = await api("/api/position", { fen });
+    const node = line[0];
+    if (node.pending !== token) return;     // another reset won the race
+    node.state = fetched;
+    delete node.pending;
+    const wanted = requested || fetched.turn;
+    sideSelect.value = wanted;
+    board.setFlipped(wanted === "black");
+    renderPlayers();
+    await goTo(0);
+    if (!fetched.over && fetched.turn !== sideSelect.value) await engineMove();
+  }
+
+  async function newGame() {
+    const opened = await api("/api/new", {});
+    line = [{ fen: opened.fen, san: null, uci: null, ply: -1, state: opened }];
+    cursor = 0;
+    state = opened;
+    renderPlayers();
+    drawBoard();
+    drawHistory();
     updateStatus();
-    if (!state.over && state.turn !== sideSelect.value) await engineMove();
+    if (!opened.over && opened.turn !== sideSelect.value) await engineMove();
+  }
+
+  async function restartPosition(sideOverride = null) {
+    if (gameId) {
+      await loadGame(gameId, null, sideOverride);
+    } else if (startFen) {
+      await startFromFen(startFen, sideOverride || requestedSide);
+    } else {
+      await newGame();
+    }
+  }
+
+  async function fromStart() {
+    if (gameId) await loadGame(gameId, 0, sideSelect.value);
+    else await newGame();
   }
 
   async function evaluate() {
+    if (!state) return;
     evalBox.textContent = "thinking…";
     try {
       const result = await api("/api/evaluate", { fen: state.fen });
@@ -2135,14 +2633,30 @@ async function viewPlay(query) {
     } catch (error) { evalBox.textContent = error.message; }
   }
 
+  const onKey = (event) => {
+    if (event.target?.matches?.("input, select, textarea")) return;
+    if (event.repeat && !event.key.startsWith("Arrow")) return;
+    if (event.key === "ArrowLeft") goTo(cursor - 1);
+    else if (event.key === "ArrowRight") goTo(cursor + 1);
+    else if (event.key === "Home") goTo(0);
+    else if (event.key === "End") goTo(line.length - 1);
+    else if (event.key.toLowerCase() === "f") board.setFlipped(!board.flipped);
+    else return;
+    event.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  teardown = () => document.removeEventListener("keydown", onKey);
+
   const wrap = el("div", {});
   wrap.append(
     el("div", { class: "view-title" }, el("h1", {}, "Play"),
       el("div", { class: "sub" },
         `${SUMMARY.engine}${SUMMARY.fsf ? " · " + SUMMARY.fsf : ""}`)),
     el("p", { class: "lede" },
-      startFen
-        ? "Replaying a position from your own game. Convert it this time."
+      startFen || gameId
+        ? "Replaying a position from your own game. The whole game is loaded, "
+          + "so ← and → walk its history and the engine takes over from wherever "
+          + "you start playing."
         : "Two opponents. The lab's own engine at each rung of the calibrated "
           + "ladder — node budgets with measured Elo attached — or "
           + "Fairy-Stockfish with the atomic NNUE net at full strength, which is "
@@ -2162,10 +2676,10 @@ async function viewPlay(query) {
           el("label", { class: "field" }, "Strength"), levelSelect,
           el("label", { class: "field", style: "margin-top:10px" }, "You play"), sideSelect,
           el("div", { class: "row", style: "margin-top:12px" },
-            el("button", { class: "primary wide", onClick: () => reset(startFen) },
-              startFen ? "Restart this position" : "New game"),
-            startFen
-              ? el("button", { class: "ghost wide", onClick: () => reset(null) }, "From the start")
+            el("button", { class: "primary wide", onClick: () => restartPosition() },
+              startFen || gameId ? "Restart this position" : "New game"),
+            startFen || gameId
+              ? el("button", { class: "ghost wide", onClick: () => fromStart() }, "From the start")
               : null),
           el("p", { class: "sub", style: "margin-top:10px" },
             "Elo is on this project's internal scale, anchored by pinning "
@@ -2176,80 +2690,487 @@ async function viewPlay(query) {
         el("div", { class: "card" }, el("h2", {}, "Moves"), history))));
 
   levelSelect.onchange = renderPlayers;
-  sideSelect.onchange = () => reset(startFen);
-  await reset(startFen);
+  sideSelect.onchange = () => restartPosition(sideSelect.value);
+  await restartPosition();
   return wrap;
 }
 
 /* ---------- patterns ---------- */
 
-async function viewPatterns() {
-  const data = await api("/api/patterns");
+/* One pattern at the board.
+ *
+ * The position arrives without the answer, and the panel arrives without an
+ * engine. You can try the move you think is right; only after a move exists,
+ * and only after you turn analysis on, does the engine say what it cost and
+ * what the position wanted. That ordering is the point: reading the answer is
+ * not practice, and a suggested arrow before the attempt turns the position
+ * into a diagram.
+ */
+class PatternBoard {
+  constructor() {
+    this.host = el("div", { class: "board-lg" });
+    this.board = new Board(this.host, { onMove: (uci) => this.play(uci) });
+    this.title = el("div", { class: "trap-name" });
+    this.sub = el("div", { class: "sub" });
+    this.verdict = el("div", { class: "verdict" });
+    this.moveList = el("div", { class: "movelist plain" });
+    this.analysisBox = el("div", { class: "analysis" });
+    this.analysisCard = el("div", { class: "card", hidden: true },
+      el("h2", {}, "Analysis"), this.analysisBox);
+    this.analysisButton = el("button", {
+      class: "action", onClick: () => this.toggleAnalysis(),
+    }, "Show analysis");
+    this.controls = el("div", { class: "row tight", style: "margin-top:10px" });
+
+    this.nav = el("div", { class: "row tight", style: "margin-top:10px" },
+      el("button", { class: "ghost step", title: "First move (Home)",
+        onClick: () => this.goTo(0) }, "⏮"),
+      el("button", { class: "ghost step", title: "Previous move (←)",
+        onClick: () => this.goTo(this.cursor - 1) }, "◀"),
+      el("button", { class: "ghost step", title: "Next move (→)",
+        onClick: () => this.goTo(this.cursor + 1) }, "▶"),
+      el("button", { class: "ghost step", title: "Last move (End)",
+        onClick: () => this.goTo(this.line.length - 1) }, "⏭"),
+      el("button", { class: "ghost", onClick: () => this.board.setFlipped(!this.board.flipped) },
+        "Flip"));
+
+    this.node = el("div", { class: "split" },
+      el("div", { class: "wide", style: "flex:0 0 auto" },
+        this.host, this.nav),
+      el("div", { class: "side", style: "flex:1 1 380px" },
+        el("div", { class: "card" },
+          this.title, this.sub, this.verdict,
+          el("div", { class: "card tight", style: "margin-top:10px" }, this.moveList),
+          el("div", { class: "row tight", style: "margin-top:10px" },
+            this.analysisButton,
+            el("button", { class: "ghost", onClick: () => this.backToPattern() },
+              "Back to the position"),
+            el("button", { class: "ghost", onClick: () => this.playOut() },
+              "Play it out from here")),
+          this.controls),
+        this.analysisCard));
+
+    this.pattern = null;
+    this.line = [];
+    this.cursor = 0;
+    this.startIndex = 0;
+    this.analysisOn = false;
+    this.busy = false;
+    this.analysisToken = 0;
+    this.loadToken = 0;
+    this.evalCache = new Map();
+  }
+
+  get current() { return this.line[this.cursor]; }
+
+  async load(pattern) {
+    const token = ++this.loadToken;
+    this.pattern = pattern;
+    this.analysisOn = false;
+    this.analysisButton.textContent = "Show analysis";
+    this.analysisButton.classList.remove("on");
+    this.analysisCard.hidden = true;
+    this.analysisBox.textContent = "";
+    this.verdict.dataset.touched = "";
+    this.evalCache.clear();
+    this.busy = false;
+
+    const history = (pattern.history || []).map((node) => ({
+      fen: node.fen, san: node.san, uci: node.uci, ply: node.ply,
+      last: node.last, blast: node.blast || [],
+    }));
+    this.line = history;
+    this.line.push({
+      fen: pattern.fen,
+      san: null,
+      uci: null,
+      ply: (pattern.ply ?? 1) - 1,
+      state: pattern.state || null,
+    });
+    this.startIndex = this.cursor = this.line.length - 1;
+    const turn = pattern.state?.turn
+      || (pattern.fen ? staticState(pattern.fen).turn : "white");
+    this.board.setFlipped(turn === "black");
+    this.draw();
+    const node = this.current;
+    if (!node.state && node.fen) {
+      try {
+        const fetched = await api("/api/position", { fen: node.fen });
+        if (token !== this.loadToken) return;
+        node.state = fetched;
+        this.draw();
+      } catch (error) { toast(error.message); }
+    }
+  }
+
+  draw() {
+    const node = this.current;
+    if (!node) return;
+    this.board.setState(node.state || staticState(node.fen));
+    this.board.setFrozen(this.busy);
+    this.drawTitle();
+    this.drawMoves();
+    this.drawControls();
+    if (this.analysisOn) this.runAnalysis();
+  }
+
+  drawTitle() {
+    const p = this.pattern;
+    const kind = p._kind;
+    const where = p.pool === "reference"
+      ? (p.account ? `top player ${p.account}` : "a top player")
+      : "you";
+    this.title.textContent = kind === "theory"
+      ? `${moveNumber(p.ply)} — same position ×${p.count}`
+      : kind === "move"
+      ? `Same move, wrong in ${p.positions} positions`
+      : `Missed again after ${p.san}`;
+    const turn = this.current?.state?.turn || (p.fen ? staticState(p.fen).turn : "white");
+    this.sub.textContent = `${titleCase(turn)} to move · ${kind === "theory"
+      ? `mishandled ${p.count} times by ${where}`
+      : `${p.count} times by ${where}`}`;
+    if (!this.verdict.dataset.touched) {
+      this.verdict.className = "verdict";
+      this.verdict.textContent = "Find the move you should have played.";
+    }
+  }
+
+  drawControls() {
+    this.controls.textContent = "";
+    const p = this.pattern;
+    const games = p.games || [];
+    this.controls.append(...[
+      games.length
+        ? el("button", {
+            class: "ghost tiny",
+            onClick: () => go("review", { id: games[0] }),
+          }, `Review ${games[0]}`)
+        : null,
+      p.fen
+        ? el("button", {
+            class: "ghost tiny",
+            onClick: () => this.openInPlay(),
+          }, "Open in Play")
+        : null,
+    ].filter(Boolean));
+  }
+
+  drawMoves() {
+    this.moveList.textContent = "";
+    let numbered = false;
+    for (let index = 1; index < this.line.length; index += 1) {
+      const node = this.line[index];
+      if (!node.san) continue;
+      const ply = node.ply ?? index - 1;
+      if (ply % 2 === 0) {
+        this.moveList.append(el("span", { class: "n" }, `${ply / 2 + 1}.`));
+        numbered = true;
+      } else if (!numbered) {
+        this.moveList.append(el("span", { class: "n" }, `${(ply - 1) / 2 + 1}…`));
+        numbered = true;
+      }
+      this.moveList.append(el("span", {
+        class: "mv " + (index === this.cursor ? "current" : ""),
+        onClick: () => this.goTo(index),
+      }, node.san));
+      this.moveList.append(document.createTextNode(" "));
+    }
+    if (!this.moveList.children.length) {
+      this.moveList.append(el("span", { class: "muted tiny" },
+        "The line starts here."));
+    }
+    const current = this.moveList.querySelector(".mv.current");
+    if (current) {
+      const box = this.moveList.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.top < box.top) this.moveList.scrollTop -= box.top - item.top;
+      else if (item.bottom > box.bottom) this.moveList.scrollTop += item.bottom - box.bottom;
+    }
+  }
+
+  async goTo(index) {
+    if (!this.line.length) return;
+    this.cursor = Math.max(0, Math.min(index, this.line.length - 1));
+    const node = this.current;
+    if (!node.state && node.fen) {
+      try {
+        node.state = await api("/api/position", { fen: node.fen });
+      } catch (error) { toast(error.message); }
+    }
+    this.verdict.dataset.touched = "";
+    this.draw();
+  }
+
+  backToPattern() { this.goTo(this.startIndex); }
+
+  openInPlay() {
+    const node = this.current;
+    if (!node?.fen) return;
+    if (this.pattern.game_id && this.cursor === this.startIndex) {
+      go("play", {
+        game: this.pattern.game_id, ply: this.pattern.ply,
+        side: node.state?.turn || staticState(node.fen).turn,
+      });
+      return;
+    }
+    go("play", {
+      fen: node.fen, side: node.state?.turn || staticState(node.fen).turn,
+    });
+  }
+
+  playOut() { this.openInPlay(); }
+
+  async play(uci) {
+    if (this.busy || !this.current) return;
+    this.busy = true;
+    this.board.setFrozen(true);
+    const previousPly = this.current.ply ?? -1;
+    try {
+      const next = await api("/api/move", { fen: this.current.fen, move: uci });
+      this.line = this.line.slice(0, this.cursor + 1);
+      this.line.push({
+        fen: next.fen, san: next.san || uci, uci,
+        ply: previousPly + 1, state: next,
+      });
+      this.cursor = this.line.length - 1;
+      this.verdict.dataset.touched = "1";
+      this.verdict.className = "verdict";
+      this.verdict.textContent = `You played ${next.san || uci}.`;
+      this.busy = false;
+      this.draw();
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      this.busy = false;
+      this.board.setFrozen(false);
+    }
+  }
+
+  toggleAnalysis() {
+    this.analysisOn = !this.analysisOn;
+    this.analysisButton.textContent = this.analysisOn
+      ? "Hide analysis" : "Show analysis";
+    this.analysisButton.classList.toggle("on", this.analysisOn);
+    this.analysisCard.hidden = !this.analysisOn;
+    if (this.analysisOn) this.runAnalysis();
+    else {
+      this.analysisToken += 1;
+      this.board.setDecorations({ marks: {}, arrows: [] });
+    }
+  }
+
+  async evaluateFen(fen) {
+    if (this.evalCache.has(fen)) return this.evalCache.get(fen);
+    const result = await api("/api/evaluate", {
+      fen, nodes: 150_000, multipv: 3,
+    });
+    this.evalCache.set(fen, result);
+    return result;
+  }
+
+  async runAnalysis() {
+    if (!this.analysisOn || !this.current) return;
+    const token = ++this.analysisToken;
+    const node = this.current;
+    const before = this.cursor > this.startIndex
+      ? this.line[this.cursor - 1] : null;
+    this.analysisBox.textContent = "Analysing…";
+    try {
+      const after = await this.evaluateFen(node.fen);
+      if (token !== this.analysisToken) return;
+      let cost = null;
+      if (before) {
+        const prior = await this.evaluateFen(before.fen);
+        if (token !== this.analysisToken) return;
+        if (!prior.over && !after.over) {
+          const moverWinBefore = prior.lines[0].win;
+          const moverWinAfter = 100 - after.lines[0].win;
+          cost = Math.max(0, moverWinBefore - moverWinAfter);
+        }
+      }
+
+      this.analysisBox.textContent = "";
+      const played = this.cursor > this.startIndex ? node : null;
+      if (played) {
+        const best = this.pattern.best_san;
+        const verdict = best && played.san === best
+          ? "That is the engine's move."
+          : cost === null
+          ? "That is the move you played."
+          : `That move cost ${cost.toFixed(0)} win%.`;
+        this.analysisBox.append(el("p", { class: "sub" }, verdict));
+      }
+
+      if (after.over) {
+        this.analysisBox.append(el("p", { class: "sub" },
+          `The game ends here — ${after.result}.`));
+      } else {
+        after.lines.forEach((line, rank) => {
+          this.analysisBox.append(el("div", { class: "analysis-line" },
+            el("span", { class: "score" + (rank ? " alt" : "") },
+              whiteScore(line, after.turn)),
+            el("span", { class: "win" }, `${line.win.toFixed(0)}%`),
+            el("span", { class: "pv" }, (line.pv.length ? line.pv : [line.san])
+              .map((san) => el("span", { class: "pv-move" }, san)))));
+        });
+        this.board.setDecorations({
+          marks: {},
+          arrows: after.lines.slice(0, 3).map((line, rank) => ({
+            from: line.uci.slice(0, 2), to: line.uci.slice(2, 4),
+            kind: rank === 0 ? "best" : "alt",
+          })),
+        });
+      }
+
+      // What the stored corpus knows about this pattern. Deliberately inside
+      // the analysis panel: the historical move and the book's answer are the
+      // answer, and the point of the board is to try first.
+      const p = this.pattern;
+      const details = el("div", { style: "margin-top:10px" });
+      if (p._kind === "theory") {
+        details.append(
+          el("p", { class: "sub" },
+            "You played ",
+            Object.entries(p.played || {})
+              .map(([san, n]) => `${san} ×${n}`).join(", "),
+            "; the engine plays ", el("b", {}, p.best_san || "?")),
+          ...Object.entries(p.book || {}).filter(([, info]) => info).map(
+            ([san, info]) => el("p", { class: "sub" },
+              `${san}: ${info.share.toFixed(0)}% of the field`
+              + (info.played ? ` scoring ${info.played.score.toFixed(0)}%` : "")
+              + (info.best
+                ? ` · ${info.best.san} scores ${info.best.score.toFixed(0)}% on ${num(info.best.games)}`
+                : ""))));
+      } else if (p._kind === "move") {
+        details.append(el("p", { class: "sub" },
+          `Played ${p.san} in ${p.positions} positions; the answer here was `,
+          el("b", {}, p.best_san || "?")));
+      } else {
+        details.append(el("p", { class: "sub" },
+          `You kept missing ${p.san}; the answers were `,
+          Object.entries(p.answers || {})
+            .map(([san, n]) => `${san} ×${n}`).join(", "),
+          p.best_san ? el("span", {}, ` · best here ${p.best_san}`) : null));
+      }
+      this.analysisBox.append(details);
+    } catch (error) {
+      if (token === this.analysisToken) this.analysisBox.textContent = error.message;
+    }
+  }
+}
+
+async function viewPatterns(query) {
+  const kind = query.get("kind") === "positional" ? "positional" : "theory";
+  const includeTop = query.get("top") === "1";
+  const data = await api(`/api/patterns?pool=${includeTop ? "both" : "me"}`);
   const wrap = el("div", {});
+
+  const theory = data.positions.map((cluster) => ({ ...cluster, _kind: "theory" }));
+  const positional = [
+    ...data.moves.map((cluster) => ({ ...cluster, _kind: "move" })),
+    ...(data.punished_by || []).map((cluster) => ({ ...cluster, _kind: "punished" })),
+  ];
+  const items = kind === "theory" ? theory : positional;
+
   wrap.append(
     el("div", { class: "view-title" }, el("h1", {}, "Patterns"),
       el("div", { class: "sub" }, "the same mistake, more than once")),
     el("p", { class: "lede" },
-      "A single blunder is a story; the same one in five games is a habit. "
-      + "Grouped by position and, separately, by move — a move played by rote "
-      + "whose correctness depends on what the opponent did shows up only in the "
-      + "second grouping."));
+      "Theory mistakes are the same position mishandled again. Positional "
+      + "mistakes are the same reflex applied where it does not work — a move "
+      + "you play by rote, or an opponent move you keep failing to answer. "
+      + "The board hides the engine until you ask for it, so the attempt comes "
+      + "first."),
+    el("div", { class: "row tight" },
+      ...[["theory", "Theory mistakes"], ["positional", "Positional mistakes"]]
+        .map(([value, label]) => el("span", {
+          class: "chip" + (kind === value ? " on" : ""),
+          onClick: () => go("patterns", { kind: value, top: includeTop ? "1" : "" }),
+        }, label)),
+      el("span", {
+        class: "chip" + (includeTop ? " on" : ""),
+        title: "pool the top Lichess players' games in as well as your own",
+        onClick: () => go("patterns", { kind, top: includeTop ? "" : "1" }),
+      }, "include top players")));
 
-  if (!data.positions.length && !data.moves.length) {
-    wrap.append(empty("No repeated mistakes found.",
-      "That is either good news or a thin corpus — import more games."));
+  const jobPanel = new JobPanel(
+    (result) => toast(`Finished${result ? " — " + result : ""}. Reload to see it.`),
+    ["import", "analyse", "top", "generate"],
+  );
+  const tools = el("details", { class: "disclosure", style: "margin-top:14px" },
+    el("summary", {}, "Analyse / mine more"),
+    el("div", { style: "margin-top:10px" }, jobPanel.node));
+
+  if (!items.length) {
+    wrap.append(
+      empty(
+        kind === "theory" ? "No repeated positions found." : "No positional patterns found.",
+        includeTop
+          ? "That is either good news or a thin corpus — analyse more games below."
+          : "Import and analyse more games below, or turn on top players."),
+      tools);
+    teardown = () => jobPanel.destroy();
     return wrap;
   }
 
-  const positions = el("div", { class: "grid" });
-  for (const cluster of data.positions) {
-    const host = el("div", { class: "board-sm" });
-    const board = new Board(host, { interactive: false });
-    board.setState(staticState(cluster.fen));
-    const played = Object.entries(cluster.played)
-      .map(([san, n]) => `${san} ×${n}`).join(", ");
-    const bookRows = Object.entries(cluster.book)
-      .filter(([, info]) => info)
-      .map(([san, info]) => el("p", { class: "sub" },
-        `${san}: ${info.share.toFixed(0)}% of the field`
-        + (info.played ? ` scoring ${info.played.score.toFixed(0)}%` : "")
-        + (info.best ? ` · ${info.best.san} scores ${info.best.score.toFixed(0)}% on ${num(info.best.games)}` : "")));
-    positions.append(el("div", { class: "card" },
-      el("h2", {}, `${moveNumber(cluster.ply)} — ×${cluster.count}`,
-        el("span", { class: "right muted" }, `−${cluster.avg_loss.toFixed(0)} win% each`)),
-      host,
-      el("p", { style: "margin:10px 0 2px" },
-        `You played ${played}; the engine plays `,
-        el("b", {}, cluster.best_san || "?")),
-      bookRows,
-      el("div", { class: "row tight", style: "margin-top:8px" },
-        el("button", { class: "ghost",
-          onClick: () => go("play", { fen: cluster.fen }) }, "Play it out"),
-        ...cluster.games.slice(0, 4).map((id) =>
-          el("button", { class: "ghost", onClick: () => go("review", { id }) }, id)))));
+  const detail = new PatternBoard();
+  const list = el("div", { class: "traplist" });
+  items.forEach((item, index) => {
+    const label = item._kind === "theory"
+      ? `${moveNumber(item.ply)} — ×${item.count}`
+      : item._kind === "move"
+      ? `${item.san} — ×${item.count}`
+      : `… ${item.san} — ×${item.count}`;
+    const sub = (item._kind === "theory"
+      ? `same position, ${item.count} times`
+      : item._kind === "move"
+      ? `wrong in ${item.positions} different positions`
+      : `missed the answer ${item.count} times`)
+      + (item.pool === "reference" && item.account ? ` · ${item.account}` : "");
+    list.append(el("div", {
+      class: "trap-row",
+      onClick: () => select(index),
+    },
+      el("div", { class: "row tight", style: "justify-content:space-between" },
+        el("span", {}, label),
+        el("span", { class: "tag" }, item._kind === "theory" ? "theory" : "positional")),
+      el("div", { class: "sub" }, sub)));
+  });
+
+  let selected = 0;
+  function select(index) {
+    selected = index;
+    for (const row of list.children) row.classList.remove("on");
+    list.children[index]?.classList.add("on");
+    detail.load(items[index]).catch((error) => toast(error.message));
   }
 
-  const moveRows = data.moves.map((cluster) => el("tr", {},
-    el("td", { class: "mono" }, `${moveNumber(cluster.ply)} ${cluster.san}`),
-    el("td", { class: "num" }, `×${cluster.count}`),
-    el("td", { class: "num" }, cluster.positions),
-    el("td", { class: "num" }, `−${cluster.avg_loss.toFixed(0)}`),
-    el("td", {}, Object.entries(cluster.alternatives).map(([san, n]) => `${san} ×${n}`).join(", "))));
-
   wrap.append(
-    el("h2", { class: "sub", style: "margin:18px 0 8px" },
-      "SAME POSITION, MISHANDLED REPEATEDLY"),
-    positions,
-    data.moves.length
-      ? el("div", { class: "card", style: "margin-top:18px" },
-          el("h2", {}, "Same move, wrong in different positions — played by rote"),
-          el("table", {},
-            el("thead", {}, el("tr", {},
-              el("th", {}, "Move"), el("th", { class: "num" }, "Times"),
-              el("th", { class: "num" }, "Positions"),
-              el("th", { class: "num" }, "Avg cost"), el("th", {}, "Best was"))),
-            el("tbody", {}, moveRows)))
-      : null);
+    el("div", { class: "split", style: "margin-top:14px" },
+      el("div", { class: "wide" }, detail.node),
+      el("div", { class: "side" },
+        el("div", { class: "card" },
+          el("h2", {},
+            kind === "theory" ? "Repeated positions" : "Positional patterns",
+            el("span", { class: "right muted" }, `${items.length}`)),
+          el("div", { class: "scroll-y", style: "max-height:540px" }, list)))),
+    tools);
+
+  const onKey = (event) => {
+    if (event.target?.matches?.("input, select, textarea")) return;
+    if (event.key === "ArrowLeft") detail.goTo(detail.cursor - 1);
+    else if (event.key === "ArrowRight") detail.goTo(detail.cursor + 1);
+    else if (event.key === "Home") detail.goTo(0);
+    else if (event.key === "End") detail.goTo(detail.line.length - 1);
+    else return;
+    event.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  teardown = () => {
+    document.removeEventListener("keydown", onKey);
+    jobPanel.destroy();
+  };
+  select(selected);
   return wrap;
 }
 
@@ -2389,14 +3310,14 @@ async function viewOpeningIndex(query) {
     data.yours.length
       ? el("div", { class: "card", style: "margin-top:14px" },
           el("h2", {}, "Names you have given"),
-          el("table", {}, el("tbody", {}, data.yours.map((entry) => el("tr", {},
+          el("div", { class: "scroll-x" }, el("table", {}, el("tbody", {}, data.yours.map((entry) => el("tr", {},
             el("td", { class: "mono tiny" }, entry.line || "(start)"),
             el("td", {}, entry.name),
             el("td", { class: "sub" }, entry.note || ""),
             el("td", {}, el("button", {
               class: "ghost tiny",
               onClick: () => go("book", { moves: entry.line.split(" ").join(","), mode: "explore" }),
-            }, "open")))))))
+            }, "open"))))))))
       : null,
   ].filter(Boolean));
   return wrap;
@@ -2472,7 +3393,9 @@ async function viewBookExplorer(query) {
   function drawName() {
     const name = data.name;
     nameCard.textContent = "";
-    nameCard.append(
+    // `Node.append` stringifies null into the text "null"; `el` filters it and
+    // `append` does not, so the conditional children are filtered here.
+    nameCard.append(...[
       el("h2", {}, "This line", el("span", { class: "right" }, sourceTag(name))),
       el("div", { style: "font-size:15px;font-weight:600" }, name.full),
       name.aliases?.length
@@ -2498,7 +3421,8 @@ async function viewBookExplorer(query) {
         moves.length
           ? el("button", { class: "ghost", onClick: () =>
               go("play", { fen: data.fen }) }, "Play from here")
-          : null));
+          : null),
+    ].filter(Boolean));
   }
   drawName();
 
@@ -2520,6 +3444,22 @@ async function viewBookExplorer(query) {
                   el("th", {}, ""), el("th", { class: "num" }, "Avg Elo"))),
                 el("tbody", {}, rows)))
             : el("p", { class: "sub" }, "Out of book — under the minimum game count.")))));
+
+  const onKey = (event) => {
+    if (event.target?.matches?.("input, select, textarea")) return;
+    if (event.key === "ArrowLeft" || event.key === "Home") {
+      const back = event.key === "Home" ? [] : moves.slice(0, -1);
+      go("book", { moves: back.join(","), mode: "explore" });
+    } else if (event.key === "ArrowRight") {
+      // Forward means the main line: the book's most played reply.
+      const next = data.entries[0]?.san;
+      if (next) go("book", { moves: [...moves, next].join(","), mode: "explore" });
+      else return;
+    } else return;
+    event.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  teardown = () => document.removeEventListener("keydown", onKey);
   return wrap;
 }
 
@@ -2574,6 +3514,18 @@ class TrapBoard {
     this.draw();
   }
 
+  nextStep() {
+    if (!this.trap || this.step >= this.trap.punishment.length) return;
+    this.step += 1;
+    this.draw();
+  }
+
+  prevStep() {
+    if (!this.trap || this.step <= 0) return;
+    this.step -= 1;
+    this.draw();
+  }
+
   /** The line to the trapped position, then as much punishment as was asked for. */
   get line() {
     const trap = this.trap;
@@ -2622,6 +3574,7 @@ class TrapBoard {
         this.moves.append(el("span", { class: "n" }, `${ply / 2 + 1}.`));
       }
       this.moves.append(el("span", { class: "mv " + step.kind }, step.san));
+      this.moves.append(document.createTextNode(" "));
     });
 
     this.controls.textContent = "";
@@ -2713,6 +3666,7 @@ async function viewTraps(query) {
       scanner);
     teardown = () => scanPanel.destroy();
     return wrap;
+
   }
 
   const controls = el("div", { class: "row", style: "align-items:flex-end" },
@@ -2763,7 +3717,18 @@ async function viewTraps(query) {
     el("div", { style: "margin-top:14px" }, detail.node),
     scanner);
   $("#trap-count", detail.node).textContent = `${data.traps.length} shown`;
-  teardown = () => scanPanel.destroy();
+  const onKey = (event) => {
+    if (event.target?.matches?.("input, select, textarea")) return;
+    if (event.key === "ArrowRight") detail.nextStep();
+    else if (event.key === "ArrowLeft") detail.prevStep();
+    else return;
+    event.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  teardown = () => {
+    document.removeEventListener("keydown", onKey);
+    scanPanel.destroy();
+  };
   select(0);
   return wrap;
 }
@@ -2918,21 +3883,21 @@ async function viewRepertoire(query) {
     data.gaps.length
       ? el("div", { class: "card", style: "margin-top:14px" },
           el("h2", {}, "Gaps — positions you keep reaching with no line"),
-          el("table", {},
+          el("div", { class: "scroll-x" }, el("table", {},
             el("thead", {}, el("tr", {},
               el("th", {}, "At"), el("th", { class: "num" }, "Times"),
               el("th", { class: "num" }, "Total cost"), el("th", {}, "You played"),
               el("th", {}, ""))),
-            el("tbody", {}, gapRows)))
+            el("tbody", {}, gapRows))))
       : null,
     data.deviations.length
       ? el("div", { class: "card", style: "margin-top:14px" },
           el("h2", {}, "Deviations — you had a line and played something else"),
-          el("table", {},
+          el("div", { class: "scroll-x" }, el("table", {},
             el("thead", {}, el("tr", {},
               el("th", {}, "At"), el("th", {}, "Intended"),
               el("th", {}, "Played"), el("th", { class: "num" }, "Total cost"))),
-            el("tbody", {}, deviationRows)))
+            el("tbody", {}, deviationRows))))
       : null));
   return wrap;
 }
@@ -2942,7 +3907,10 @@ async function viewRepertoire(query) {
 async function boot() {
   try {
     SUMMARY = await api("/api/summary");
-    $("#engine-name").textContent = SUMMARY.engine;
+    // Say which engine does what: M1 plays, Fairy-Stockfish judges.
+    $("#engine-name").textContent = SUMMARY.fsf
+      ? `${SUMMARY.engine} · FSF atomic analysis`
+      : SUMMARY.engine;
     const health = $("#health");
     if (!SUMMARY.winrate.fitted) {
       health.className = "health warn";

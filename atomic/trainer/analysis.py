@@ -41,7 +41,7 @@ import chess.variant
 
 from lab import fsf
 
-from . import store, winrate
+from . import concepts, store, winrate
 
 #: Identifies what produced a cache entry. Change it if the engine or net
 #: changes, so old judgements are never silently mixed with new ones.
@@ -206,8 +206,13 @@ class LiveEngines:
     holding real hash and the board asks for one search at a time.
     """
 
-    def __init__(self, size: int = 2, hash_mb: int = 256) -> None:
-        self._cfg = fsf.FsfConfig(threads=1, hash_mb=hash_mb, use_nnue=True)
+    def __init__(self, size: int = 2, threads: int = 2, hash_mb: int = 256) -> None:
+        # Two threads per session, not one: the explore board's top rung is a
+        # 2M-node MultiPV search, which measured 1.4s on one thread and 0.65s
+        # on two on this machine. Two sessions keep an abandoned search from
+        # queueing in front of the one somebody is now waiting for, and four
+        # worker threads is comfortably inside a modern laptop's budget.
+        self._cfg = fsf.FsfConfig(threads=threads, hash_mb=hash_mb, use_nnue=True)
         self._free: list[tuple[Any, Any]] = []
         self._lock = threading.Lock()
         self._slots = threading.Semaphore(size)
@@ -354,6 +359,7 @@ class Judged:
     win_best: float | None
     win_second: float | None
     unique_gap: float | None
+    concepts: dict | None = None
 
 
 def _terminal_win_pct(board: chess.variant.AtomicBoard, mover: chess.Color) -> float | None:
@@ -449,6 +455,7 @@ def judge_game(
         replay.push(move)
 
         is_last = index == len(plies) - 1
+        ref_uci: str | None = None
         if is_last and final_terminal:
             win_after = _terminal_win_pct(replay, mover)
         else:
@@ -458,7 +465,20 @@ def judge_game(
             win_after = (
                 100.0 - after_lines[0].win_pct(model) if after_lines else win_best
             )
+            # The refutation is the next ply's stored best move. There is no
+            # next ply on the last move, so it stays None there.
+            if index + 1 < len(plies) and after_lines:
+                ref_uci = after_lines[0].uci
         assert win_after is not None
+
+        # Concept rows are derived, cheap and best-effort: a malformed position
+        # leaves `concepts` None rather than failing the whole game.
+        try:
+            concept_row = concepts.concept_record(
+                fen, move.uci(), best_uci, ref_uci, index
+            )
+        except Exception:  # noqa: BLE001 - never lose a game over one bad row
+            concept_row = None
 
         loss = max(0.0, win_best - win_after)
         judged.append(
@@ -477,13 +497,16 @@ def judge_game(
                 win_best=win_best,
                 win_second=win_second,
                 unique_gap=None if win_second is None else win_best - win_second,
+                concepts=concept_row,
             )
         )
     return judged
 
 
 def write_plies(db: sqlite3.Connection, game_id: str, judged: Iterable[Judged], nodes: int) -> None:
+    items = list(judged)
     db.execute("DELETE FROM plies WHERE game_id = ?", (game_id,))
+    db.execute("DELETE FROM ply_concepts WHERE game_id = ?", (game_id,))
     db.executemany(
         "INSERT INTO plies (game_id, ply, fen, mover, uci, san, win_before, "
         "win_after, loss, judgement, best_uci, best_san, win_best, win_second, "
@@ -494,23 +517,80 @@ def write_plies(db: sqlite3.Connection, game_id: str, judged: Iterable[Judged], 
                 j.win_after, j.loss, j.judgement, j.best_uci, j.best_san,
                 j.win_best, j.win_second, j.unique_gap, nodes,
             )
-            for j in judged
+            for j in items
         ],
     )
-
-
-def pending_games(db: sqlite3.Connection, nodes: int, account: str | None = None) -> list[sqlite3.Row]:
-    """Games not yet analysed to at least `nodes`."""
-    sql = (
-        "SELECT * FROM games WHERE (analysed_nodes IS NULL OR analysed_nodes < ?) "
-        "AND ply > 0"
+    store.write_ply_concepts(
+        db,
+        game_id,
+        [dict(j.concepts, ply=j.ply) for j in items if j.concepts is not None],
     )
-    params: list[Any] = [nodes]
+
+
+def _pool_filter(
+    account: str | None, pool: str | None
+) -> tuple[str, list[Any]]:
+    """The `account`/`pool` half of a games query, with its parameters.
+
+    Accounts are stored lower-case (Lichess ids are), but users type their
+    name as they spell it, so normalise here rather than making every caller
+    remember. Pool names are already lower-case constants.
+    """
+    sql = ""
+    params: list[Any] = []
     if account:
         sql += " AND account = ?"
-        params.append(account)
-    sql += " ORDER BY created_at DESC"
-    return list(db.execute(sql, params))
+        params.append(account.strip().lower())
+    if pool:
+        sql += " AND pool = ?"
+        params.append(pool)
+    return sql, params
+
+
+def pool_counts(
+    db: sqlite3.Connection, nodes: int, account: str | None = None,
+    pool: str | None = None,
+) -> dict[str, int]:
+    """How a pool divides into pending, already deep enough, and unplayable.
+
+    A job that reports "0 games analysed" is useless on its own: the pool may
+    be empty, every game may already be done, or the games may have no moves.
+    The browser's job summary needs to tell those apart, so the same filters
+    `pending_games` applies are counted here in one query.
+    """
+    extra, params = _pool_filter(account, pool)
+    row = db.execute(
+        "SELECT COUNT(*) AS games, "
+        "COALESCE(SUM(ply > 0), 0) AS playable, "
+        "COALESCE(SUM(ply > 0 AND "
+        "(analysed_nodes IS NULL OR analysed_nodes < ?)), 0) AS pending, "
+        "COALESCE(SUM(ply > 0 AND analysed_nodes >= ?), 0) AS done "
+        f"FROM games WHERE 1 = 1{extra}",
+        [nodes, nodes, *params],
+    ).fetchone()
+    return {
+        "games": int(row["games"] or 0),
+        "playable": int(row["playable"] or 0),
+        "pending": int(row["pending"] or 0),
+        "done": int(row["done"] or 0),
+    }
+
+
+def pending_games(
+    db: sqlite3.Connection, nodes: int, account: str | None = None,
+    pool: str | None = None,
+) -> list[sqlite3.Row]:
+    """Games not yet analysed to at least `nodes`.
+
+    `pool` narrows the work to your own history or the reference imports; None
+    means both, which is what the command line's plain `analyse` should do.
+    """
+    extra, filter_params = _pool_filter(account, pool)
+    sql = (
+        "SELECT * FROM games WHERE (analysed_nodes IS NULL OR analysed_nodes < ?) "
+        f"AND ply > 0{extra} ORDER BY created_at DESC"
+    )
+    return list(db.execute(sql, [nodes, *filter_params]))
 
 
 def analyse_games(
@@ -522,17 +602,43 @@ def analyse_games(
     workers: int | None = None,
     model: winrate.WinModel | None = None,
     on_game: Callable[[int, sqlite3.Row, list[Judged]], None] | None = None,
+    on_skip: Callable[[int, sqlite3.Row, Exception], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> int:
-    """Deep-analyse `games`, writing judgements and marking each one done."""
+    """Deep-analyse `games`, writing judgements and marking each one done.
+
+    Two properties matter for a run that may span a thousand games:
+
+    - **it stops between games** when `cancelled` says so, so the browser's
+      Stop button costs one game's work rather than the whole queue;
+    - **one bad game does not doom the rest.** A Lichess export occasionally
+      holds a row whose SAN no longer parses; skipping it and reporting it is
+      far better than abandoning 999 perfectly good games. Engine failures are
+      deliberately *not* swallowed — those are systemic, and continuing would
+      just fail every game more slowly.
+    """
+    if not games:
+        return 0
+    if cancelled and cancelled():
+        return 0
     model = model or winrate.load()
     workers = workers or default_workers()
     done = 0
     with EnginePool(nodes) as pool, ThreadPoolExecutor(max_workers=workers) as executor:
         for index, game in enumerate(games):
+            if cancelled and cancelled():
+                break
             moves = (game["moves"] or "").split()
             if not moves:
                 continue
-            judged = judge_game(db, pool, moves, model, nodes, multipv, executor)
+            try:
+                judged = judge_game(db, pool, moves, model, nodes, multipv, executor)
+            except ValueError as exc:
+                # Corrupt SAN in one imported row. The cache entries written
+                # before the failure stay: they are still valid.
+                if on_skip:
+                    on_skip(index, game, exc)
+                continue
             write_plies(db, game["id"], judged, nodes)
             db.execute(
                 "UPDATE games SET analysed_at = ?, analysed_nodes = ? WHERE id = ?",

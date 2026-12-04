@@ -40,10 +40,13 @@ import chess.variant
 from . import themes as themes_mod
 
 #: Where a puzzle came from. `game` is one of *your* imported games, `dump` is
-#: a stranger's rated game scraped out of the public Lichess archive, and
-#: `tablebase` is exact. The distinction is not cosmetic: only `game` puzzles
-#: have a review to link back to, and only they can be "your side".
-SOURCES = ("game", "dump", "tablebase")
+#: a stranger's rated game scraped out of the public Lichess archive,
+#: `reference` is a game by one of the strong players mined from the Lichess
+#: leaderboard, and `tablebase` is exact. The distinction is not cosmetic: only
+#: `game` puzzles have a review to link back to, and only they can be "your
+#: side"; `reference` puzzles are opt-in material, not part of the personal
+#: corpus.
+SOURCES = ("game", "dump", "reference", "tablebase")
 MOTIVES = ("win", "save")
 PHASES = ("opening", "middlegame", "endgame")
 
@@ -382,6 +385,9 @@ class Filter:
     motive: str | None = None
     game_id: str | None = None
     mine: bool = False
+    #: Include puzzles mined from the reference pool (strong Lichess players).
+    #: Off by default: the queue is personal unless the page says otherwise.
+    include_reference: bool = False
     unsolved: bool = False
     #: Never attempted at all — the queue that does not repeat itself. Stricter
     #: than `unsolved`, which keeps returning a puzzle you have failed; that is
@@ -418,6 +424,10 @@ class Filter:
                 params.append(value)
         if self.mine:
             clauses.append("p.mine = 1")
+        # Reference material is opt-in. An explicit `source = 'reference'`
+        # already names what it wants, so the default exclusion stands aside.
+        if not self.include_reference and self.source != "reference":
+            clauses.append("p.source != 'reference'")
         if self.unsolved:
             # Never solved cleanly. A puzzle failed three times is still
             # unsolved and should keep coming back; that is the point.
@@ -502,6 +512,7 @@ def stats(db: sqlite3.Connection) -> dict[str, Any]:
     row = db.execute(
         "SELECT COUNT(*) AS n, SUM(source = 'game') AS from_games, "
         "SUM(source = 'tablebase') AS from_tb, SUM(source = 'dump') AS from_dump, "
+        "SUM(source = 'reference') AS from_reference, "
         "SUM(mine) AS mine, SUM(motive = 'save') AS saves FROM puzzles"
     ).fetchone()
     attempts = db.execute(
@@ -529,6 +540,7 @@ def stats(db: sqlite3.Connection) -> dict[str, Any]:
         "from_games": row["from_games"] or 0,
         "from_tablebase": row["from_tb"] or 0,
         "from_dump": row["from_dump"] or 0,
+        "from_reference": row["from_reference"] or 0,
         "mine": row["mine"] or 0,
         "saves": row["saves"] or 0,
         "phases": phases,
@@ -574,6 +586,94 @@ def history(db: sqlite3.Connection, puzzle_id_: str) -> list[sqlite3.Row]:
             (puzzle_id_,),
         )
     )
+
+
+# -- the player's own rating -----------------------------------------------
+#
+# The corpus carries a *measured* rating per puzzle (`puzzle_ratings`, written by
+# `difficulty.py`). This is the other half: a rating for the person solving. It
+# is deliberately stored in `meta`, because it is a single scalar about one
+# user, not corpus data and not a solve history row. `puzzle_attempts` stays the
+# record of what happened; this is the running summary used to choose the next
+# puzzle.
+
+#: Lichess starts a new puzzle rating at 1500, and this corpus is centred near
+#: there too. Starting at the median of the corpus would look clever and would
+#: also make the first few results depend on which slice happened to be loaded.
+DEFAULT_PLAYER_RATING = 1500.0
+
+#: The rated queue only offers puzzles within this many Elo of the player.
+#: Wide enough to survive a session of small changes without reloading, narrow
+#: enough that "around my rating" still means something.
+PLAYER_RATING_WINDOW = 200.0
+
+#: Elo K. Twenty-four lets a new rating move on every result without letting one
+#: puzzle swing it by a hundred points.
+PLAYER_RATING_K = 24.0
+
+_RATING_KEY = "puzzle_player_rating"
+_GAMES_KEY = "puzzle_player_games"
+_PEAK_KEY = "puzzle_player_peak"
+
+
+def player_profile(db: sqlite3.Connection) -> dict[str, Any]:
+    """The solver's current rating and how many rated results it rests on."""
+    from . import store
+
+    raw = store.get_meta(db, _RATING_KEY)
+    games = store.get_meta(db, _GAMES_KEY)
+    peak = store.get_meta(db, _PEAK_KEY)
+    rating = float(raw) if raw is not None else DEFAULT_PLAYER_RATING
+    played = int(games) if games is not None else 0
+    high = float(peak) if peak is not None else rating
+    return {
+        "rating": rating,
+        "games": played,
+        "peak": max(high, rating),
+        "default": raw is None,
+        "window": PLAYER_RATING_WINDOW,
+    }
+
+
+def update_player_rating(
+    db: sqlite3.Connection, puzzle: Puzzle, *, won: bool
+) -> dict[str, Any] | None:
+    """One Elo result against the puzzle's measured rating.
+
+    A puzzle without a measured rating cannot score the player: using a guessed
+    number would make the player's rating a guess too. Returns ``None`` in that
+    case so the page can say "no rating change" rather than inventing one.
+    """
+    if puzzle.rating is None:
+        return None
+    from . import store
+
+    profile = player_profile(db)
+    expected = 1.0 / (1.0 + 10.0 ** ((puzzle.rating - profile["rating"]) / 400.0))
+    delta = PLAYER_RATING_K * ((1.0 if won else 0.0) - expected)
+    after = profile["rating"] + delta
+    games = profile["games"] + 1
+    store.set_meta(db, _RATING_KEY, f"{after:.3f}")
+    store.set_meta(db, _GAMES_KEY, str(games))
+    store.set_meta(db, _PEAK_KEY, f"{max(profile['peak'], after):.3f}")
+    return {
+        "before": profile["rating"],
+        "after": after,
+        "delta": delta,
+        "games": games,
+        "won": won,
+        "puzzle_rating": puzzle.rating,
+        "expected": expected,
+    }
+
+
+def reset_player_rating(db: sqlite3.Connection) -> dict[str, Any]:
+    from . import store
+
+    store.set_meta(db, _RATING_KEY, f"{DEFAULT_PLAYER_RATING:.3f}")
+    store.set_meta(db, _GAMES_KEY, "0")
+    store.set_meta(db, _PEAK_KEY, f"{DEFAULT_PLAYER_RATING:.3f}")
+    return player_profile(db)
 
 
 # -- what you are good at --------------------------------------------------
