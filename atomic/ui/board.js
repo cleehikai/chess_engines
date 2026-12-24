@@ -44,6 +44,30 @@ const DRAG_SLOP = 4;
 
 const FILES = "abcdefgh";
 
+/* Fetch the twelve piece images ourselves, retrying, and hand them to the CSS
+ * as data URLs (`--pc-wK` …; see app.css). A plain CSS background that fails
+ * once — the server briefly refusing connections under load — stays blank for
+ * the life of the page, which reads as pieces vanishing from the board. */
+(function loadPieces() {
+  const root = document.documentElement;
+  for (const colour of "wb") {
+    for (const kind of "KQRBNP") {
+      const code = colour + kind;
+      const attempt = (tries) => fetch(`/pieces/${code}.svg`)
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.text();
+        })
+        .then((svg) => root.style.setProperty(`--pc-${code}`,
+          `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`))
+        .catch(() => {
+          if (tries < 8) setTimeout(() => attempt(tries + 1), 250 * 2 ** Math.min(tries, 4));
+        });
+      attempt(0);
+    }
+  }
+})();
+
 /** Unique prefixes so several boards on one page never share element ids. */
 let boardCount = 0;
 
@@ -153,7 +177,8 @@ export class Board {
     this.grid.addEventListener("pointercancel", () => this._cancelDrag());
     this.grid.addEventListener("keydown", (event) => this._key(event));
     this.grid.addEventListener("focus", () => {
-      if (!this.cursor && this.state) {
+      // Only for keyboard focus: a mouse click should not light up a cursor.
+      if (!this.cursor && this.state && this.grid.matches(":focus-visible")) {
         this.cursor = this.flipped ? "e7" : "e2";
         this.render();
       }
@@ -218,7 +243,7 @@ export class Board {
     for (const sq of this.grid.querySelectorAll(".sq")) {
       sq.classList.remove(
         "mark-right", "mark-wrong", "mark-hint",
-        "mark-fuse", "mark-intruder", "mark-ring",
+        "mark-fuse", "mark-intruder", "mark-ring", "mark-zone",
       );
       const kind = this.marks[sq.dataset.square];
       if (kind) sq.classList.add("mark-" + kind);

@@ -33,7 +33,7 @@ from lab import config
 
 DB_PATH: Path = config.DATA / "trainer.sqlite"
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 13
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -175,6 +175,50 @@ CREATE TABLE IF NOT EXISTS practice_items (
 );
 
 CREATE INDEX IF NOT EXISTS practice_due ON practice_items(due_at);
+
+-- What you decided about a recurring mistake in Patterns, and the drill
+-- record behind it. Authored, like repertoire notes and puzzle attempts: a
+-- later migration must never drop it. `key` names the pattern, not a row, so a
+-- rejudge or a fresh import leaves every mark where it was:
+--   theory:<fen>|<san>   move:<san>   punished:<san>
+-- `marked_at` is epoch ms, the same clock as `games.created_at`, so "has this
+-- come back since I marked it" is a comparison against game dates.
+CREATE TABLE IF NOT EXISTS pattern_marks (
+    key          TEXT PRIMARY KEY,
+    kind         TEXT NOT NULL,      -- theory / move / punished
+    status       TEXT NOT NULL,      -- solved / drill / safe / watch
+    label        TEXT,
+    marked_at    REAL NOT NULL,
+    reps         INTEGER NOT NULL DEFAULT 0,
+    correct      INTEGER NOT NULL DEFAULT 0,
+    streak       INTEGER NOT NULL DEFAULT 0,
+    last_drilled REAL,
+    due_at       REAL,
+    returned     INTEGER NOT NULL DEFAULT 0   -- times a watched pattern came back
+);
+
+CREATE INDEX IF NOT EXISTS pattern_marks_status ON pattern_marks(status);
+
+-- Positions marked for improvement: ones you aren't comfortable playing from,
+-- explored and practised from the Improve tab (see `focus.py`). Keyed on the
+-- 4-field FEN like `book`. Authored, like `pattern_marks`: a later migration
+-- must never drop it. `wins`/`draws`/`losses` count practice games against
+-- the engine from the position, from your side (`side`).
+CREATE TABLE IF NOT EXISTS focus_positions (
+    key          TEXT PRIMARY KEY,   -- 4-field FEN
+    fen          TEXT NOT NULL,      -- full FEN as marked
+    label        TEXT,
+    note         TEXT,
+    source       TEXT,               -- drill / pattern / review key, if any
+    side         TEXT NOT NULL,      -- the side you practise
+    ply          INTEGER,
+    status       TEXT NOT NULL DEFAULT 'working',   -- working / comfortable
+    added_at     REAL NOT NULL,
+    wins         INTEGER NOT NULL DEFAULT 0,
+    draws        INTEGER NOT NULL DEFAULT 0,
+    losses       INTEGER NOT NULL DEFAULT 0,
+    last_played  REAL
+);
 CREATE INDEX IF NOT EXISTS practice_concept ON practice_items(concept);
 
 -- The opening book, counted from the Lichess rated dumps. One row per
@@ -537,6 +581,11 @@ def _migrate(db: sqlite3.Connection) -> None:
     # v10 -> v11 added `games.pool` (the column itself arrives in `_widen`).
     # Existing rows are the user's own games, which is exactly the default, so
     # the migration only has to let the default land.
+    # v11 -> v12 added `pattern_marks`, which `_SCHEMA` creates on the way in.
+    # It is authored (your solved/drill/safe/watch decisions and drill record)
+    # and may never be dropped by a later migration.
+    # v12 -> v13 added `focus_positions` (the Improve tab), which `_SCHEMA`
+    # creates on the way in. Authored; never drop it.
     set_meta(db, "schema_version", str(SCHEMA_VERSION))
 
 

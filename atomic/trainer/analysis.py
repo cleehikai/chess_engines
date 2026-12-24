@@ -471,6 +471,20 @@ def judge_game(
                 ref_uci = after_lines[0].uci
         assert win_after is not None
 
+        # When the move played is one of the lines the position-before search
+        # already scored, that score counts too, and the player gets the better
+        # of the two readings. Without this, two separate searches disagree
+        # about one move: the search before the move finds a forced mate behind
+        # it (100%), the search after the move doesn't find the mate within its
+        # node budget (+cp, ~76%), and the engine's *own best move* is charged
+        # 24 win% and filed as a "mistake". That one effect was the top
+        # recurring "mistake" in Patterns (Qa4, the best move, x15). A move
+        # only counts as a mistake when both readings agree it is one.
+        if not (is_last and final_terminal):
+            played_line = next((line for line in before if line.uci == move.uci()), None)
+            if played_line is not None:
+                win_after = max(win_after, played_line.win_pct(model))
+
         # Concept rows are derived, cheap and best-effort: a malformed position
         # leaves `concepts` None rather than failing the whole game.
         try:
@@ -501,6 +515,63 @@ def judge_game(
             )
         )
     return judged
+
+
+def rescore_losses(
+    db: sqlite3.Connection,
+    games: Sequence[sqlite3.Row],
+    *,
+    nodes: int = DEFAULT_NODES,
+    multipv: int = DEFAULT_MULTIPV,
+    model: winrate.WinModel | None = None,
+) -> tuple[int, int]:
+    """Re-apply `judge_game`'s scoring to stored plies, from the cache only.
+
+    A full rejudge also rebuilds `ply_concepts`, which costs ~10s a game in
+    pure Python; the scoring itself costs nothing. This updates `win_after`,
+    `loss` and `judgement` in place and leaves everything else alone. Returns
+    (games touched, plies changed).
+    """
+    model = model or winrate.load()
+    touched = changed = 0
+    for game in games:
+        rows = list(db.execute(
+            "SELECT ply, fen, uci, win_before, win_after, loss, judgement "
+            "FROM plies WHERE game_id = ? ORDER BY ply", (game["id"],),
+        ))
+        if not rows:
+            continue
+        last_terminal = False
+        try:
+            board = chess.variant.AtomicBoard()
+            for san in (game["moves"] or "").split():
+                board.push_san(san)
+            last_terminal = board.is_game_over(claim_draw=True)
+        except ValueError:
+            continue
+        final_ply = len((game["moves"] or "").split()) - 1
+        updates = []
+        for row in rows:
+            if last_terminal and row["ply"] == final_ply:
+                continue
+            before = cached_lines(db, row["fen"], nodes, multipv)
+            played = next((line for line in before if line.uci == row["uci"]), None)
+            if played is None:
+                continue
+            win_after = max(row["win_after"], played.win_pct(model))
+            if win_after <= row["win_after"]:
+                continue
+            loss = max(0.0, row["win_before"] - win_after)
+            updates.append((win_after, loss, winrate.classify(loss), game["id"], row["ply"]))
+        if updates:
+            db.executemany(
+                "UPDATE plies SET win_after = ?, loss = ?, judgement = ? "
+                "WHERE game_id = ? AND ply = ?", updates,
+            )
+            changed += len(updates)
+        touched += 1
+    db.commit()
+    return touched, changed
 
 
 def write_plies(db: sqlite3.Connection, game_id: str, judged: Iterable[Judged], nodes: int) -> None:

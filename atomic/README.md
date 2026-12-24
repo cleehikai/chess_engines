@@ -73,7 +73,20 @@ py -3.13 -m trainer.cli puzzles ratings       # the corpus by difficulty, and ho
 py -3.13 -m trainer.cli serve                 # the whole thing in a browser
 ```
 
-`serve` is the front door: puzzles on an analysis board you can rewind with the
+`serve` opens on **Analysis**: your latest game on one board, with one column
+beside it that says who is better, up to three ideas that matter in the position
+(a threat to meet, a weak square, the only move), and what each engine line is
+for. `1` `2` `3` play a line out on the board with a sentence per move, `Space`
+pauses, `Enter` analyses from there, `Esc` goes back, `↓` jumps to your next
+mistake, `G` picks a game. The `⋯` menu lists every key. The sentences come from
+`trainer/insight.py`, which only states what the atomic rules can verify; when
+nothing checkable is there it says the move is quiet.
+
+The lines can also be picked by character: **Attack**, **Defend**, **Tricky**
+(few good replies) and **Simplify**. `trainer/styles.py` chooses them from a wide
+search, never more than 15 win% behind the best move, and shows what each costs.
+
+The rest is one click away: puzzles on an analysis board you can rewind with the
 arrow keys and explore with the engine once they are solved — it answers in
 about a tenth of a second and keeps deepening until you move on — an improvement
 report over your own solve history, game review with replay-from-the-blunder,

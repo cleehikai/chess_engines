@@ -190,7 +190,51 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   touch-action: none;
 }
 .board-sm .board { --sq: min(7vw, 36px); }
-.board-lg .board { --sq: min(11vw, calc((100vw - 46px) / 8), 78px); }
+/* The Play board follows Lichess's rule: size to the viewport, not to a fixed
+   pixel maximum. The height term is what makes the same page usable in a short
+   window and in fullscreen; the width term reserves the analysis column + eval
+   bar when there is room for it. */
+.board-lg .board {
+  --sq: min(
+    max(30px, calc((100vh - 300px) / 8)),
+    calc((100vw - 460px) / 8),
+    104px
+  );
+}
+@media (max-width: 1065px) {
+  /* The side column has wrapped below the board, so only the viewport width
+     and the eval bar have to fit. */
+  .board-lg .board {
+    --sq: min(
+      max(30px, calc((100vh - 300px) / 8)),
+      calc((100vw - 80px) / 8),
+      104px
+    );
+  }
+}
+
+/* Analysis mode is the Lichess layout: drop the explanatory lede and spend the
+   freed height on the board, so the position and the engine lines are both
+   visible in a normal window as well as in fullscreen. */
+.analysis-mode .lede,
+.analysis-mode .view-title { display: none; }
+.analysis-mode .split { justify-content: center; }
+.analysis-mode .board-lg .board {
+  --sq: min(
+    max(30px, calc((100vh - 170px) / 8)),
+    calc((100vw - 460px) / 8),
+    104px
+  );
+}
+@media (max-width: 1065px) {
+  .analysis-mode .board-lg .board {
+    --sq: min(
+      max(30px, calc((100vh - 170px) / 8)),
+      calc((100vw - 80px) / 8),
+      104px
+    );
+  }
+}
 /* Rows exist for the accessibility tree; layout still uses the 8x8 grid. */
 .row-cells { display: contents; }
 
@@ -417,8 +461,10 @@ body.puzzle-view { background: var(--bg); }
 }
 .turnchip.black i { background: #1c1e24; border-color: #55596a; }
 .analysis-line .pv {
-  color: var(--dim); overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap; flex: 1;
+  color: var(--dim); flex: 1; min-width: 0;
+  /* Lichess wraps a long PV rather than hiding the move that explains the
+     evaluation. The panel is narrow next to a full-size board. */
+  white-space: normal; overflow: visible; text-overflow: clip;
 }
 .analysis-line .pv-move { cursor: pointer; padding: 0 2px; border-radius: 2px; }
 .analysis-line .pv-move:hover { background: #33405a; color: var(--text); }
@@ -1009,4 +1055,38 @@ details.lesson .body .mistakes li { color: #d99a92; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
+}
+/* The trainer fills the page under the hub header: no hub title, no second
+   button row, no page scroll around a scrolling frame. */
+body.trainer-full { overflow: hidden; }
+body.trainer-full main { padding: 0; max-width: none; }
+.trainer-wrap { position: relative; }
+body.trainer-full .trainer-frame {
+  display: block;
+  height: calc(100vh - var(--hub-hdr, 49px));
+  height: calc(100dvh - var(--hub-hdr, 49px));
+  min-height: 0;
+  border: 0; border-radius: 0;
+}
+.trainer-corner {
+  position: absolute; left: 6px; bottom: 4px; z-index: 2;
+  display: flex; gap: 6px; align-items: center;
+  opacity: .45; transition: opacity .15s;
+}
+.trainer-corner:hover { opacity: 1; }
+
+/* Lichess keeps the eval bar on a phone, just thinner. The puzzle board hides
+   it because the bar is empty until a puzzle is solved; the Play board uses it
+   for the review panel. */
+/* In play there is no eval, so do not reserve a blank 26px column beside the
+   board. Opening analysis adds the bar exactly where Lichess puts it. */
+.play-board-row > .evalbar { display: none; }
+.play-board-row.has-eval > .evalbar { display: block; }
+
+@media (max-width: 720px) {
+  .play-board-row.has-eval { gap: 4px; }
+  .play-board-row.has-eval > .evalbar {
+    display: block; width: 12px; flex-basis: 12px;
+  }
+  .play-board-row.has-eval > .evalbar .score { font-size: 8px; }
 }

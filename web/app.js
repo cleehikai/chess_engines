@@ -176,6 +176,7 @@ async function route() {
   const { name, query } = parseHash();
   const known = Object.fromEntries(TABS);
   const view = known[name] ? name : "play";
+  document.body.classList.remove("trainer-full");
   renderTabs(view);
   refreshHeader();
   const main = $("view");
@@ -258,7 +259,6 @@ function moveList(history, currentPly = 0, onJump = null) {
       }, entry ? `${entry.san}${entry.tag ? " " + entry.tag : ""}` : ""));
     }
   }
-  list.scrollTop = list.scrollHeight;
   return list;
 }
 
@@ -299,6 +299,12 @@ async function viewPlay() {
   );
 
   const boardHost = el("div", { id: "board-host", class: "board-lg" });
+  const evalFill = el("div", { class: "fill" });
+  const evalScoreEl = el("div", { class: "score" });
+  const evalBar = el("div", { class: "evalbar" },
+    evalFill, el("div", { class: "even" }), evalScoreEl);
+  const boardRow = el("div", { class: "board-row play-board-row" },
+    evalBar, boardHost);
   const playerTop = el("div", { class: "player" });
   const playerBottom = el("div", { class: "player" });
   const status = el("div", { class: "verdict" }, "—");
@@ -326,7 +332,7 @@ async function viewPlay() {
     class: "ghost tiny", title: "Start position (Home)", onClick: () => goToPly(0),
   }, "⏮");
   const prevBtn = el("button", {
-    class: "ghost tiny", title: "Previous move (←)", onClick: () => goToPly(viewPly - 1),
+    class: "ghost tiny", title: "Previous move (←)", onClick: () => stepBack(),
   }, "←");
   const nextBtn = el("button", {
     class: "ghost tiny", title: "Next move (→)", onClick: () => goToPly(viewPly + 1),
@@ -337,6 +343,14 @@ async function viewPlay() {
   const analysisBtn = el("button", {
     class: "ghost tiny", onClick: () => toggleAnalysis(),
   }, "Analyse game");
+  const takebackBtn = el("button", {
+    class: "ghost tiny",
+    title: "Step back and play a different move (T)",
+    onClick: () => toggleTakeback(),
+  }, "Takebacks off");
+  const fullscreenBtn = el("button", {
+    class: "ghost tiny", title: "Toggle fullscreen", onClick: () => toggleFullscreen(),
+  }, "⛶ Fullscreen");
   const analysisStatus = el("div", { class: "sub" });
   const analysisBody = el("div", { class: "analysis" });
   const analysisCard = el("div", { class: "card", hidden: true },
@@ -353,7 +367,10 @@ async function viewPlay() {
   const side = el("div", { class: "side" },
     el("div", { class: "card" },
       el("h2", {}, "Status"),
-      status, statusDetail, counterHost),
+      status, statusDetail, counterHost,
+      el("div", { class: "row", style: "margin-top:10px" },
+        analysisBtn, fullscreenBtn, takebackBtn)),
+    analysisCard,
     el("div", { class: "card" },
       el("h2", {}, "Opponent"),
       eloNote,
@@ -364,7 +381,9 @@ async function viewPlay() {
       openingControls,
       el("div", { class: "row", style: "margin-top:12px" },
         newBtn,
-        el("button", { class: "ghost wide", onClick: () => board.setFlipped(!board.flipped) }, "Flip")),
+        el("button", {
+          class: "ghost wide", title: "Flip board (F)", onClick: () => flipBoard(),
+        }, "Flip")),
       openingHost),
     el("div", { class: "card" },
       el("h2", {}, "Moves"),
@@ -372,9 +391,7 @@ async function viewPlay() {
       el("div", { class: "row tight", style: "margin-top:8px;align-items:center" },
         startBtn, prevBtn, nextBtn, lastBtn, navInfo),
       el("div", { class: "row", style: "margin-top:8px" },
-        copyButton("Copy PGN", () => gamePgn()),
-        analysisBtn)),
-    analysisCard,
+        copyButton("Copy PGN", () => gamePgn()))),
     el("div", { class: "card" },
       el("h2", {}, "Board radar"),
       el("p", { class: "sub", style: "margin-bottom:9px" },
@@ -386,7 +403,7 @@ async function viewPlay() {
 
   wrap.append(el("div", { class: "split" },
     el("div", { class: "wide", style: "flex:0 0 auto" },
-      el("div", { class: "round" }, playerTop, boardHost, playerBottom)),
+      el("div", { class: "round" }, playerTop, boardRow, playerBottom)),
     side));
 
   const board = new Board(boardHost, { onMove: (uci) => humanMove(uci) });
@@ -406,6 +423,9 @@ async function viewPlay() {
   let analysisToken = 0;
   let analysisTimer = null;
   let analysisCache = new Map();
+  let evalWhiteShare = 50;
+  let evalText = "";
+  let takebackOn = localStorage.getItem("takebackMode") === "1";
   let openingMode = meta.variant === "atomic"
     ? (localStorage.getItem("openingMode") === "wolf" ? "wolf" : "standard")
     : "standard";
@@ -421,16 +441,38 @@ async function viewPlay() {
     return !!liveState && viewPly === history.length;
   }
 
+  // Reviewing an earlier position is normally read-only. With takebacks on,
+  // a human-turn position also becomes playable: the move made there replaces
+  // every move after it, so ← can undo a mistake and the board lets you retry.
+  function takebackReady() {
+    return takebackOn && !!liveState && !busy && !generating
+      && !!state && !state.over && viewPly < history.length
+      && state.turn === human;
+  }
+
+  function syncBoardFreeze() {
+    board.setFrozen(busy || generating || (!atLive() && !takebackReady()));
+  }
+
+  function toggleTakeback() {
+    takebackOn = !takebackOn;
+    localStorage.setItem("takebackMode", takebackOn ? "1" : "0");
+    syncBoardFreeze();
+    renderNav();
+    updateStatus();
+  }
+
   function myTurn() {
-    return liveState && !liveState.over && !busy && atLive()
-      && liveState.turn === human;
+    return !!liveState && !busy && !generating
+      && !!state && !state.over && state.turn === human
+      && (atLive() ? !liveState.over : takebackReady());
   }
 
   function windowValue() {
     return Number(windowSelect.value) || 1;
   }
 
-  function analysisScore(line, turn) {
+  function analysisScore(line, turn, digits = 2) {
     const sign = turn === "white" ? 1 : -1;
     if (line.mate !== null && line.mate !== undefined) {
       const mate = sign * line.mate;
@@ -438,7 +480,79 @@ async function viewPlay() {
     }
     if (line.cp === null || line.cp === undefined) return "—";
     const pawns = (sign * line.cp) / 100;
-    return (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(2);
+    return (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(digits);
+  }
+
+  // Older servers did not send `win`, and a missing value must not take the
+  // panel down (or leave the bar stuck at 50%). Recompute the same logistic
+  // from the score when it is absent.
+  function lineWin(line) {
+    const sent = line && line.win !== null && line.win !== undefined
+      ? Number(line.win) : NaN;
+    if (Number.isFinite(sent)) return Math.max(0, Math.min(100, sent));
+    if (line && line.mate !== null && line.mate !== undefined) {
+      return line.mate > 0 ? 100 : 0;
+    }
+    if (line && line.cp !== null && line.cp !== undefined) {
+      const cp = Math.max(-2000, Math.min(2000, Number(line.cp)));
+      return 100 / (1 + Math.exp(-0.00368208 * cp));
+    }
+    return 50;
+  }
+
+  function whiteWinPct(line, turn) {
+    const pov = lineWin(line);
+    return turn === "white" ? pov : 100 - pov;
+  }
+
+  function drawEvalBar() {
+    const on = !!evalText;
+    evalBar.classList.toggle("on", on);
+    boardRow.classList.toggle("has-eval", on);
+    if (!on) return;
+    const share = Number(evalWhiteShare);
+    const clamped = Number.isFinite(share) ? share : 50;
+    const white = Math.max(2, Math.min(98, clamped));
+    evalFill.style.height = `${white}%`;
+    const whiteAhead = clamped >= 50;
+    // The number follows the winning side to whichever end of the bar the
+    // board's orientation put it, exactly like Lichess.
+    const scoreAtTop = board.flipped ? whiteAhead : !whiteAhead;
+    evalScoreEl.textContent = evalText;
+    evalScoreEl.classList.toggle("low", !scoreAtTop);
+    evalScoreEl.classList.toggle("on-fill", whiteAhead);
+  }
+
+  function setEvalBar(whiteShare, text) {
+    evalWhiteShare = whiteShare;
+    evalText = text;
+    drawEvalBar();
+  }
+
+  function clearEvalBar() {
+    evalWhiteShare = 50;
+    evalText = "";
+    drawEvalBar();
+  }
+
+  function setBoardOrientation(flipped) {
+    board.setFlipped(flipped);
+    evalBar.classList.toggle("flipped", flipped);
+    drawEvalBar();
+  }
+
+  function flipBoard() {
+    setBoardOrientation(!board.flipped);
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      const exiting = document.exitFullscreen?.();
+      exiting?.catch?.(() => {});
+    } else {
+      const entering = document.documentElement.requestFullscreen?.();
+      entering?.catch?.(() => {});
+    }
   }
 
   function gamePgn() {
@@ -520,10 +634,17 @@ async function viewPlay() {
     if (generating) {
       status.textContent = "Generating a balanced WolfRandom opening…";
       status.className = "verdict";
+    } else if (busy) {
+      status.textContent = "Engine thinking…";
+      status.className = "verdict";
     } else if (!atLive()) {
-      status.textContent = viewPly === 0
-        ? "Start position."
-        : `Reviewing move ${viewPly} of ${history.length}.`;
+      if (takebackReady()) {
+        status.textContent = "Your move — take back";
+      } else {
+        status.textContent = viewPly === 0
+          ? "Start position."
+          : `Reviewing move ${viewPly} of ${history.length}.`;
+      }
       status.className = "verdict";
     } else if (live.over) {
       if (live.result === "1/2-1/2") status.textContent = "Draw.";
@@ -532,9 +653,6 @@ async function viewPlay() {
         status.textContent = live.result === you ? "You win." : "Engine wins.";
       }
       status.className = "verdict done";
-    } else if (busy) {
-      status.textContent = "Engine thinking…";
-      status.className = "verdict";
     } else {
       status.textContent = (myTurn() ? "Your move" : "Engine to move")
         + (state.check ? " — check" : "");
@@ -542,7 +660,14 @@ async function viewPlay() {
     }
     const detail = [
       state.last ? `Last move: ${state.san || state.last}` : null,
-      !atLive() ? "← → step; End returns to the game" : null,
+      !atLive()
+        ? (takebackReady()
+          ? "Takeback mode — play a move here to rewrite the game"
+          : (takebackOn && viewPly > 0 && liveState
+            && state.turn !== human
+            ? "← once more to reach your move"
+            : "← → step; End returns to the game"))
+        : (takebackOn ? "← reopens your last move" : null),
     ].filter(Boolean);
     statusDetail.textContent = detail.join(" · ") || "Start position.";
     counterHost.textContent = "";
@@ -568,14 +693,31 @@ async function viewPlay() {
     analysisBtn.textContent = analysisOn ? "Analysis on" : "Analyse game";
     analysisBtn.classList.toggle("on", analysisOn);
     analysisBtn.title = canAnalyse
-      ? "Analyse this game with Fairy-Stockfish"
+      ? "Analyse this game with Fairy-Stockfish (A)"
       : "Finish the game to unlock analysis";
+    takebackBtn.textContent = takebackOn ? "Takebacks on" : "Takebacks off";
+    takebackBtn.classList.toggle("on", takebackOn);
+    takebackBtn.title = takebackOn
+      ? "Step back and play a move to rewrite the game (T)"
+      : "Allow stepping back and replaying a move (T)";
   }
 
   function renderMoves() {
     movesHost.textContent = "";
-    movesHost.append(moveList(history, viewPly, (ply) => goToPly(ply)));
+    const list = moveList(history, viewPly, (ply) => goToPly(ply));
+    movesHost.append(list);
     renderNav();
+    // Keep the move being viewed visible without scrolling the whole page.
+    requestAnimationFrame(() => {
+      const current = list.querySelector(".mv.current");
+      if (!current) { list.scrollTop = 0; return; }
+      const top = current.offsetTop - list.offsetTop;
+      if (top < list.scrollTop) {
+        list.scrollTop = top;
+      } else if (top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = top + current.offsetHeight - list.clientHeight;
+      }
+    });
   }
 
   function record(next) {
@@ -585,6 +727,22 @@ async function viewPlay() {
       tag: moveTag(VARIANT, next),
       uci: next.last,
     });
+  }
+
+  // In takeback mode, ← from the live position lands on the human's last
+  // decision point, not on the engine-to-move position in between, so the
+  // board is immediately playable again. Works for a finished game too.
+  function stepBack() {
+    if (!liveState || busy || generating) return;
+    if (takebackOn && atLive() && history.length) {
+      const plies = state && state.turn === human ? 2 : 1;
+      const target = Math.max(0, history.length - plies);
+      if (target !== viewPly) {
+        goToPly(target);
+        return;
+      }
+    }
+    goToPly(viewPly - 1);
   }
 
   async function goToPly(target) {
@@ -616,7 +774,7 @@ async function viewPlay() {
         });
       } catch (error) {
         if (token !== navToken) return;
-        board.setFrozen(false);
+        syncBoardFreeze();
         status.textContent = `Could not load that move: ${error.message}`;
         status.className = "verdict wrong";
         return;
@@ -626,8 +784,8 @@ async function viewPlay() {
     }
     viewPly = ply;
     state = next;
-    board.setFrozen(true);
     board.setState(state);
+    syncBoardFreeze();
     renderMoves();
     updateStatus();
     if (analysisOn) scheduleAnalysis();
@@ -644,6 +802,7 @@ async function viewPlay() {
   function toggleAnalysis() {
     if (!liveState || !liveState.over) return;
     analysisOn = !analysisOn;
+    wrap.classList.toggle("analysis-mode", analysisOn);
     analysisCard.hidden = !analysisOn;
     renderNav();
     if (analysisOn) {
@@ -655,6 +814,7 @@ async function viewPlay() {
       analysisBody.classList.remove("thinking");
       analysisBody.textContent = "";
       analysisStatus.textContent = "";
+      clearEvalBar();
       board.clearMarks();
     }
   }
@@ -664,6 +824,10 @@ async function viewPlay() {
     analysisBody.textContent = "";
     if (data.over) {
       analysisStatus.textContent = "";
+      const white = data.result === "1-0" ? 100 : data.result === "0-1" ? 0 : 50;
+      const text = data.result === "1-0" ? "1−0"
+        : data.result === "0-1" ? "0−1" : "½";
+      setEvalBar(white, text);
       analysisBody.append(el("div", { class: "sub" },
         `The game ends here — ${data.result}. Use ← to step back through it.`));
       board.clearMarks();
@@ -673,15 +837,21 @@ async function viewPlay() {
       + (data.depth ? ` · depth ${data.depth}` : "");
     if (!data.lines || !data.lines.length) {
       analysisBody.append(el("div", { class: "sub" }, "No engine lines."));
+      clearEvalBar();
       board.clearMarks();
       return;
     }
+    const best = data.lines[0];
+    const whiteWin = whiteWinPct(best, data.turn);
+    setEvalBar(whiteWin, analysisScore(best, data.turn, 1));
     analysisBody.append(el("div", { class: "sub", style: "margin-bottom:4px" },
       `${titleCase(data.turn)} to move · score shown for White`));
     for (const [rank, line] of data.lines.entries()) {
+      const lineWhite = whiteWinPct(line, data.turn);
       analysisBody.append(el("div", { class: "analysis-line" },
         el("span", { class: "score" + (rank ? " alt" : "") },
           analysisScore(line, data.turn)),
+        el("span", { class: "win" }, `${lineWhite.toFixed(0)}%`),
         el("span", { class: "pv" },
           (line.pv && line.pv.length ? line.pv : [line.san]).join(" "))));
     }
@@ -720,6 +890,7 @@ async function viewPlay() {
       analysisBody.append(el("div", { class: "sub" },
         `Analysis failed: ${error.message}`));
       analysisStatus.textContent = "";
+      clearEvalBar();
     }
   }
 
@@ -730,7 +901,7 @@ async function viewPlay() {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      goToPly(viewPly - 1);
+      stepBack();
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
       goToPly(viewPly + 1);
@@ -743,21 +914,54 @@ async function viewPlay() {
     } else if (event.key.toLowerCase() === "a" && liveState && liveState.over) {
       event.preventDefault();
       toggleAnalysis();
+    } else if (event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      flipBoard();
+    } else if (event.key.toLowerCase() === "t") {
+      event.preventDefault();
+      toggleTakeback();
     }
   }
 
   async function humanMove(uci) {
     if (!myTurn()) return;
     const gen = generation;
+    const takeback = !atLive();
+    const branchPly = viewPly;
+    const fromFen = (takeback ? state : liveState).fen;
     let failed = false;
     busy = true;
     board.setFrozen(true);
     updateStatus();
     try {
       const next = await api("/api/move", {
-        variant: VARIANT, fen: liveState.fen, move: uci,
+        variant: VARIANT, fen: fromFen, move: uci,
       });
       if (gen !== generation) return;
+      if (takeback) {
+        // A move played while reviewing replaces the old continuation. Drop
+        // the abandoned moves and every cached position after the branch.
+        navToken += 1;
+        history = history.slice(0, branchPly);
+        stateCache = new Map(
+          [...stateCache].filter(([ply]) => ply <= branchPly));
+        analysisCache = new Map();
+        analysisToken += 1;
+        if (analysisOn) {
+          // Taking back a move from the review panel makes the game ongoing
+          // again, so the post-game panel no longer applies.
+          analysisOn = false;
+          clearTimeout(analysisTimer);
+          analysisTimer = null;
+          wrap.classList.remove("analysis-mode");
+          analysisCard.hidden = true;
+          analysisBody.classList.remove("thinking");
+          analysisBody.textContent = "";
+          analysisStatus.textContent = "";
+          clearEvalBar();
+          board.clearMarks();
+        }
+      }
       record(next);
       liveState = next;
       viewPly = history.length;
@@ -778,7 +982,7 @@ async function viewPlay() {
     } finally {
       if (gen === generation) {
         busy = false;
-        board.setFrozen(false);
+        syncBoardFreeze();
         if (!failed) updateStatus();
       }
     }
@@ -834,6 +1038,8 @@ async function viewPlay() {
     clearTimeout(analysisTimer);
     analysisTimer = null;
     analysisCache = new Map();
+    clearEvalBar();
+    wrap.classList.remove("analysis-mode");
     analysisCard.hidden = true;
     analysisBody.classList.remove("thinking");
     analysisBody.textContent = "";
@@ -862,7 +1068,7 @@ async function viewPlay() {
       stateCache.set(viewPly, state);
       renderMoves();
       renderOpening();
-      board.setFlipped(human === "black");
+      setBoardOrientation(human === "black");
       board.setState(state);
       if (!liveState.over && liveState.turn !== human) {
         generating = false;
@@ -902,6 +1108,8 @@ async function viewPlay() {
     clearTimeout(analysisTimer);
     analysisTimer = null;
     analysisCache = new Map();
+    clearEvalBar();
+    wrap.classList.remove("analysis-mode");
     analysisCard.hidden = true;
     analysisBody.classList.remove("thinking");
     analysisBody.textContent = "";
@@ -920,7 +1128,7 @@ async function viewPlay() {
       if (gen !== generation) return;
       state = liveState;
       stateCache.set(0, state);
-      board.setFlipped(human === "black");
+      setBoardOrientation(human === "black");
       board.setState(state);
       renderMoves();
       if (!liveState.over && liveState.turn !== human) {
@@ -1448,38 +1656,29 @@ async function viewTrainer() {
           : "Run `python -m threecheck.lab.build_core` once, then reload this tab.")));
     return wrap;
   }
-  // Jump straight to a trainer view. The trainers use hash routing, so the
-  // hub can name the feature instead of hiding it behind a scroll through
-  // someone else's tab bar.
-  const routes = VARIANTS[VARIANT].name === "Atomic"
-    ? [
-        ["Overview", "dashboard"], ["Improvement", "improve"],
-        ["Games", "games"], ["Review", "review"], ["Patterns", "patterns"],
-        ["Openings", "book"], ["Traps", "traps"], ["Repertoire", "repertoire"],
-      ]
-    : [
-        ["Overview", "overview"], ["Improvement", "improvement"],
-        ["Games", "games"], ["Openings", "openings"], ["Traps", "traps"],
-        ["Repertoire", "repertoire"], ["Patterns", "patterns"],
-        ["Analysis", "analysis"],
-      ];
+  // Success: the trainer takes the whole page under the hub's header. It has
+  // its own tab bar, so the hub adds nothing above it — one nav, one scroll.
+  document.body.classList.add("trainer-full");
+  const header = document.querySelector("header");
+  if (header) {
+    document.documentElement.style.setProperty("--hub-hdr", `${header.offsetHeight}px`);
+  }
   const frame = el("iframe", {
     src: data.url,
     class: "trainer-frame",
     title: `${VARIANTS[VARIANT].name} trainer`,
   });
-  wrap.append(
-    el("div", { class: "row", style: "margin-bottom:10px;flex-wrap:wrap" },
-      ...routes.map(([label, key]) => el("button", {
-        class: "ghost",
-        onClick: () => { frame.src = `${data.url}#/${key}`; },
-      }, label)),
-      el("button", {
-        class: "ghost",
-        onClick: () => { frame.src = `${data.url}?t=${Date.now()}`; },
-      }, "Reload")),
+  return el("div", { class: "trainer-wrap" },
     frame,
-  );
+    el("div", { class: "trainer-corner" },
+      el("button", {
+        class: "ghost tiny", title: "reload the trainer",
+        onClick: () => { frame.src = `${data.url}?t=${Date.now()}`; },
+      }, "↻"),
+      el("a", {
+        href: data.url, target: "_blank", rel: "noopener",
+        class: "tiny", title: "open the trainer in its own tab",
+      }, "↗")));
   return wrap;
 }
 

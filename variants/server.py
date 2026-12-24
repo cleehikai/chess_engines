@@ -31,7 +31,7 @@ WEB = ROOT / "web"
 
 #: Bumped whenever the hub gains a view or changes enough that an old page
 #: would be misleading. Shown in the header so a stale tab is obvious.
-HUB_VERSION = "2026-12-03+review"
+HUB_VERSION = "2026-12-04+takebacks"
 
 
 def ui_build() -> str:

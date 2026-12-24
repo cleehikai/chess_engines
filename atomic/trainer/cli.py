@@ -149,6 +149,16 @@ def cmd_analyse(args: argparse.Namespace) -> int:
             what = "analysing"
         if args.limit:
             games = games[: args.limit]
+        if args.rejudge and getattr(args, "losses_only", False):
+            started = time.time()
+            touched, changed = analysis.rescore_losses(
+                db, games, nodes=args.nodes, multipv=args.multipv, model=model
+            )
+            print(
+                f"re-scored {touched} games from cache: {changed} plies changed "
+                f"in {time.time() - started:.0f}s (concept rows left as they were)"
+            )
+            return 0
         if not games:
             counts = analysis.pool_counts(db, args.nodes, args.account)
             if counts["games"] == 0:
@@ -1317,6 +1327,12 @@ def main(argv: list[str] | None = None) -> int:
     p_re.add_argument("--workers", type=int, default=None)
     p_re.add_argument("--limit", type=int)
     p_re.add_argument("--account")
+    p_re.add_argument(
+        "--losses-only",
+        action="store_true",
+        help="only re-score win%/loss/judgement (seconds, not hours); "
+        "leaves the per-move concept rows alone",
+    )
     p_re.set_defaults(func=cmd_analyse, rejudge=True)
 
     p_games = sub.add_parser("games", help="list imported games")

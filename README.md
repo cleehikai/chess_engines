@@ -24,7 +24,7 @@ analyse them with Fairy-Stockfish, review, count a book, scan traps, derive a
 repertoire, and see repeated mistake patterns. Both run on their own loopback
 port and are started lazily by the hub.
 
-The header shows the build (`2026-12-03+review`). If it shows anything older,
+The header shows the build (`2026-12-04+takebacks`). If it shows anything older,
 you are looking at an old process or a cached page:
 
 - stop every `python run_ui.py`, then start it once. On Windows the server now
@@ -41,9 +41,14 @@ variant for one load. There are five views:
 - **Play** — a perft-checked board, node-budget difficulty levels, move list,
   check counters (3-check) or explosion marks (atomic), and a board radar.
   Arrow keys step back and forward through the game at any time (Home/End jump
-  to the ends), and clicking a move jumps to it. Once the game is over,
-  **Analyse game** opens a Fairy-Stockfish analysis panel with MultiPV lines
-  for whichever position is on the board. Atomic also has **WolfRandom**:
+  to the ends), and clicking a move jumps to it. **Takebacks** (the button or
+  `T`) makes an earlier human-turn position playable: step back with ←, make a
+  different move, and the rest of the old line is replaced. `F` flips the board
+  and the evaluation bar, and the fullscreen button expands the same layout to
+  the viewport. Once the game is over, **Analyse game** opens a Lichess-style
+  Fairy-Stockfish panel: eval bar, MultiPV lines with win%, principal
+  variations, and board arrows for whichever position is on the board. Atomic
+  also has **WolfRandom**:
   three random moves for each side, rejected unless the atomic engine scores
   the resulting position inside a chosen window, then a normal game. The
   opening panel shows that starting score and whether it is inside the window.

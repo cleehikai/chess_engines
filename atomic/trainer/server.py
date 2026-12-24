@@ -55,8 +55,11 @@ from . import (
     book,
     concepts,
     difficulty,
+    drill,
     explain,
+    focus,
     generate,
+    insight,
     jobs,
     mine,
     openings,
@@ -64,6 +67,7 @@ from . import (
     repertoire,
     review,
     store,
+    styles,
     themes,
     top,
     traps,
@@ -75,6 +79,17 @@ from . import (
 #: waiting, and its answer goes into the same cache the deep passes read.
 FEEDBACK_NODES = 200_000
 FEEDBACK_MULTIPV = 3
+
+#: How long a line on the analysis page should be, in plies, and what each
+#: search that lengthens a short one may spend.
+LINE_LENGTH = 8
+EXTEND_NODES = 60_000
+
+#: The wide search a style chooses from, and the look at each move's replies
+#: that "tricky" needs.
+STYLE_NODES = 800_000
+STYLE_MULTIPV = 12
+REPLY_NODES = 60_000
 
 #: Fairy-Stockfish as an *opponent*, in seconds per move. Time rather than
 #: nodes, which is the reverse of every other engine setting in this project
@@ -713,6 +728,41 @@ class Api:
             except ValueError:
                 return None
 
+        marks = drill.all_marks(db)
+
+        def card(row: sqlite3.Row) -> dict[str, Any]:
+            return {
+                "fen": row["fen"],
+                "best_uci": row["best_uci"],
+                "best_san": row["best_san"],
+                "played_san": row["san"],
+                "played_uci": row["uci"],
+                "game_id": row["gid"],
+                "ply": row["ply"],
+                "state": state_for(row["fen"]),
+            }
+
+        def marked(item: dict[str, Any], kind: str, key: str,
+                   rows: list[sqlite3.Row]) -> dict[str, Any]:
+            """Attach the pattern's mark, and bring a watched one back."""
+            mark = marks.get(key)
+            repeats = drill.repeats_since(rows, mark)
+            came_back = False
+            if mark and mark["status"] == "watch" and repeats >= drill.WATCH_REPEATS:
+                mark = marks[key] = drill.resurface(db, key)
+                came_back = True
+            item["key"] = key
+            item["mark"] = mark
+            item["repeats_since_mark"] = repeats
+            item["came_back"] = came_back
+            if mark and mark["status"] == "drill":
+                seen: dict[str, dict[str, Any]] = {}
+                for row in rows:
+                    if row["best_uci"] and row["fen"] not in seen:
+                        seen[row["fen"]] = card(row)
+                item["cards"] = list(seen.values())
+            return item
+
         positions = []
         for cluster in review.recurring_positions(
             db, max_ply=max_ply, min_count=min_count, pool=pool
@@ -722,7 +772,7 @@ class Api:
                 (row for row in cluster.rows if row["best_san"]),
                 cluster.rows[0],
             )
-            positions.append({
+            positions.append(marked({
                 "fen": cluster.fen,
                 "ply": cluster.ply,
                 "count": cluster.count,
@@ -740,7 +790,9 @@ class Api:
                     san: with_book(cluster.fen, san, cluster.best_san)
                     for san in cluster.played
                 },
-            })
+            }, "theory", drill.key_for(
+                "theory", fen=cluster.fen, san=next(iter(cluster.played))
+            ), cluster.rows))
 
         moves = []
         for cluster in review.repeated_moves(
@@ -752,7 +804,7 @@ class Api:
             answer = next(
                 (row for row in cluster.rows if row["best_san"]), cluster.rows[0]
             )
-            moves.append({
+            moves.append(marked({
                 "san": cluster.san,
                 "ply": cluster.ply,
                 "count": cluster.count,
@@ -768,7 +820,7 @@ class Api:
                 "pool": here["pool"],
                 "account": here["account"],
                 "state": state_for(cluster.rows[0]["fen"]),
-            })
+            }, "move", drill.key_for("move", san=cluster.san), cluster.rows))
 
         punished = []
         for cluster in review.punished_by(
@@ -778,7 +830,7 @@ class Api:
             answer = next(
                 (row for row in cluster.rows if row["best_san"]), cluster.rows[0]
             )
-            punished.append({
+            punished.append(marked({
                 "san": cluster.san,
                 "uci": cluster.uci,
                 "count": cluster.count,
@@ -794,7 +846,7 @@ class Api:
                 "account": here["account"],
                 "state": state_for(cluster.rows[0]["fen"]),
                 "fens": sorted({row["fen"] for row in cluster.rows}),
-            })
+            }, "punished", drill.key_for("punished", san=cluster.san), cluster.rows))
 
         return {
             "pool": asked,
@@ -802,6 +854,75 @@ class Api:
             "moves": moves,
             "punished_by": punished,
         }
+
+    def pattern_mark(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Mark a pattern solved / drill / safe / watch, or clear it (null)."""
+        status = payload.get("status")
+        mark = drill.set_mark(
+            db, str(payload["key"]), str(payload["kind"]),
+            None if status in (None, "") else str(status),
+            payload.get("label"),
+        )
+        return {"key": payload["key"], "mark": mark}
+
+    def pattern_drill(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Judge one flashcard answer against the stored deep analysis."""
+        key = str(payload["key"])
+        fen = str(payload["fen"])
+        uci = str(payload["uci"])
+        board = chess.variant.AtomicBoard(fen)
+        move = chess.Move.from_uci(uci)
+        if move not in board.legal_moves:
+            raise ValueError(f"illegal move {uci}")
+        accepted = drill.accepted_moves(db, fen, payload.get("best_uci"))
+        correct = uci in accepted
+        mark = drill.record_answer(db, key, correct) if payload.get("record", True) else drill.get(db, key)
+        return {
+            "correct": correct,
+            "san": board.san(move),
+            "accepted": [
+                {"uci": u, "san": board.san(chess.Move.from_uci(u))}
+                for u in accepted
+                if chess.Move.from_uci(u) in board.legal_moves
+            ],
+            "mark": mark,
+        }
+
+    # -- improvement positions ---------------------------------------------
+
+    def focus_list(self, db: sqlite3.Connection) -> dict:
+        rows = focus.all_positions(db)
+        for row in rows:
+            row["state"] = _state(chess.variant.AtomicBoard(row["fen"]))
+        return {"positions": rows}
+
+    def focus_add(self, db: sqlite3.Connection, payload: dict) -> dict:
+        ply = payload.get("ply")
+        return {"position": focus.add(
+            db, str(payload["fen"]),
+            label=payload.get("label"), source=payload.get("source"),
+            side=payload.get("side"), ply=None if ply is None else int(ply),
+        )}
+
+    def focus_update(self, db: sqlite3.Connection, payload: dict) -> dict:
+        key = focus.key_of(str(payload["key"]))
+        if payload.get("remove"):
+            focus.remove(db, key)
+            return {"position": None}
+        fields = {k: payload[k] for k in ("note", "label", "side", "status") if k in payload}
+        found = focus.update(db, key, **fields)
+        if found is None:
+            raise KeyError("not marked for improvement")
+        return {"position": found}
+
+    def focus_result(self, db: sqlite3.Connection, payload: dict) -> dict:
+        found = focus.record_result(db, focus.key_of(str(payload["key"])), str(payload["outcome"]))
+        if found is None:
+            raise KeyError("not marked for improvement")
+        return {"position": found}
+
+    def focus_explore(self, db: sqlite3.Connection, payload: dict) -> dict:
+        return focus.explore(db, str(payload["fen"]))
 
     def explain(self, db: sqlite3.Connection, query: dict[str, list[str]]) -> dict:
         """The explanation contract plus the board overlay for one ply.
@@ -1142,9 +1263,24 @@ class Api:
                 "turn": "white" if board.turn == chess.WHITE else "black",
                 "result": board.result(claim_draw=True),
             }
+        return {
+            "over": False,
+            "fen": fen,
+            "nodes": nodes,
+            "turn": "white" if board.turn == chess.WHITE else "black",
+            "lines": self._engine_lines(db, board, nodes, multipv),
+        }
+
+    def _engine_lines(
+        self, db: sqlite3.Connection, board: chess.variant.AtomicBoard,
+        nodes: int, multipv: int,
+    ) -> list[dict[str, Any]]:
+        """The engine's lines for `board`, best first, as the page wants them."""
         model = winrate.load()
         out = []
-        for line in analysis.evaluate_now(db, fen, nodes=nodes, multipv=multipv):
+        for line in analysis.evaluate_now(
+            db, board.fen(), nodes=nodes, multipv=multipv
+        ):
             move = chess.Move.from_uci(line.uci)
             if move not in board.legal_moves:
                 continue
@@ -1159,13 +1295,79 @@ class Api:
                     **self._variation(board, line.pv),
                 }
             )
+        return out
+
+    def style(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Moves with a chosen character instead of the engine's favourites."""
+        board = chess.variant.AtomicBoard(str(payload["fen"]))
+        fen, name = board.fen(), str(payload.get("style", ""))
+        if name not in styles.STYLES:
+            raise ValueError(f"unknown style {name!r}")
+        turn = "white" if board.turn == chess.WHITE else "black"
+        if board.is_game_over(claim_draw=True):
+            return {"fen": fen, "style": name, "turn": turn, "lines": []}
+
+        def replies(after: str, count: int) -> list[dict[str, Any]]:
+            return self._engine_lines(
+                db, chess.variant.AtomicBoard(after), REPLY_NODES, count
+            )
+
+        chosen = styles.pick(
+            fen, name, self._engine_lines(db, board, STYLE_NODES, STYLE_MULTIPV), replies
+        )
+        for line in chosen:
+            self._extend(db, fen, line)
         return {
-            "over": False,
-            "fen": fen,
-            "nodes": nodes,
-            "turn": "white" if board.turn == chess.WHITE else "black",
-            "lines": out,
+            "fen": fen, "style": name, "turn": turn,
+            "lines": [
+                {**insight.describe(fen, line), "cost": line["cost"], "why": line["why"]}
+                for line in chosen
+            ],
         }
+
+    def insight(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """`evaluate`, plus what the position and each line are *about*.
+
+        The analysis page's one request per position: the referee's state, so
+        the board is playable at once, and the engine's lines with a sentence
+        and a playable list of positions each. See `insight.py` for what the
+        sentences may and may not claim.
+        """
+        result = self.evaluate(db, payload)
+        if payload.get("extend"):
+            for line in result["lines"]:
+                self._extend(db, result["fen"], line)
+        out = {**result, **insight.analyse(result["fen"], result["lines"])}
+        out["state"] = _state(chess.variant.AtomicBoard(result["fen"]))
+        return out
+
+    @staticmethod
+    def _extend(db: sqlite3.Connection, fen: str, line: dict[str, Any]) -> None:
+        """Lengthen a variation the search cut short, so it can be played out.
+
+        MultiPV lines often come back two moves long because the rest sat in
+        the hash table. A few cheap searches from the end of the line finish
+        it; its score is still the deep search's.
+        """
+        board = chess.variant.AtomicBoard(fen)
+        moves = list(line["pv_uci"] or [line["uci"]])
+        for uci in moves:
+            board.push_uci(uci)
+        for _ in range(3):
+            if len(moves) >= LINE_LENGTH or board.is_game_over():
+                break
+            more = analysis.evaluate_now(
+                db, board.fen(), nodes=EXTEND_NODES, multipv=1
+            )
+            if not more:
+                break
+            for uci in more[0].pv or [more[0].uci]:
+                move = chess.Move.from_uci(uci)
+                if move not in board.legal_moves:
+                    break
+                board.push(move)
+                moves.append(uci)
+        line["pv_uci"] = moves
 
     @staticmethod
     def _variation(
@@ -1302,6 +1504,8 @@ class Handler(BaseHTTPRequestHandler):
                 return api.game(db, route.rsplit("/", 1)[-1])
             if route == "/api/patterns":
                 return api.patterns(db, query)
+            if route == "/api/focus":
+                return api.focus_list(db)
             if route == "/api/book":
                 return api.book_line(db, query)
             if route == "/api/openings":
@@ -1385,8 +1589,24 @@ class Handler(BaseHTTPRequestHandler):
                 return api.puzzle_rating_reset(db)
             if route == "/api/evaluate":
                 return api.evaluate(db, payload)
+            if route == "/api/style":
+                return api.style(db, payload)
+            if route == "/api/insight":
+                return api.insight(db, payload)
             if route == "/api/opening/name":
                 return api.opening_name(db, payload)
+            if route == "/api/patterns/mark":
+                return api.pattern_mark(db, payload)
+            if route == "/api/patterns/drill":
+                return api.pattern_drill(db, payload)
+            if route == "/api/focus/add":
+                return api.focus_add(db, payload)
+            if route == "/api/focus/update":
+                return api.focus_update(db, payload)
+            if route == "/api/focus/result":
+                return api.focus_result(db, payload)
+            if route == "/api/focus/explore":
+                return api.focus_explore(db, payload)
         raise KeyError("not found")
 
     @staticmethod
@@ -1401,6 +1621,11 @@ class _Server(ThreadingHTTPServer):
     #: process already owns; the old one keeps the connections and the restart
     #: silently serves stale code. Refuse the second bind instead.
     allow_reuse_address = os.name != "nt"
+    #: The listen backlog. The default of 5 is too small: a page load asks for a
+    #: dozen piece images at once, and while a slow request (the pattern scan)
+    #: holds the GIL the accept loop falls behind, so Windows refuses the rest
+    #: and the board draws with pieces missing.
+    request_queue_size = 128
 
 
 def serve(host: str = "127.0.0.1", port: int = 8771, open_browser: bool = True) -> int:

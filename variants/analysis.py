@@ -15,13 +15,20 @@ make the panel feel worse than the engine actually is.
 
 from __future__ import annotations
 
+import json
+import math
 import threading
+from functools import lru_cache
+from pathlib import Path
 
 import chess
 import chess.engine
 import chess.variant
 
 from . import puzzles
+
+ROOT = Path(__file__).resolve().parent.parent
+ATOMIC_WINRATE = ROOT / "atomic" / "data" / "winrate_atomic.json"
 
 DEFAULT_NODES = 120_000
 DEFAULT_MULTIPV = 3
@@ -30,6 +37,34 @@ MAX_NODES = 2_000_000
 
 class AnalysisError(ValueError):
     """The position could not be analysed."""
+
+
+@lru_cache(maxsize=2)
+def _win_model(variant: str) -> tuple[float, float]:
+    """`(a, k)` for win% = 100 / (1 + exp(-(a + k*cp))).
+
+    Atomic uses the fitted model in `atomic/data/winrate_atomic.json`. There is
+    no fitted 3-check model in the repository, so that variant falls back to
+    Lichess's standard-chess slope and the panel says "win%" without pretending
+    it is a different calibration.
+    """
+    if variant == "atomic":
+        try:
+            raw = json.loads(ATOMIC_WINRATE.read_text(encoding="utf-8"))
+            return float(raw["a"]), float(raw["k"])
+        except (OSError, ValueError, KeyError):
+            pass
+    return 0.0, 0.00368208
+
+
+def _win_pct(cp: int | None, mate: int | None, model: tuple[float, float]) -> float:
+    if mate is not None:
+        return 100.0 if mate > 0 else 0.0
+    if cp is None:
+        return 50.0
+    a, k = model
+    cp = max(-2_000, min(2_000, cp))
+    return 100.0 / (1.0 + math.exp(-(a + k * cp)))
 
 
 def _engine_paths(variant: str):
@@ -119,6 +154,7 @@ class _Analyzer:
         if isinstance(infos, dict):
             infos = [infos]
 
+        model = _win_model(variant)
         lines = []
         depth = 0
         for info in infos:
@@ -138,6 +174,7 @@ class _Analyzer:
                 "san": sans[0],
                 "cp": cp,
                 "mate": mate,
+                "win": round(_win_pct(cp, mate, model), 1),
                 "depth": info.get("depth"),
                 "pv": sans,
                 "pv_uci": ucis,

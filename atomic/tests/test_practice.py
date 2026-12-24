@@ -132,10 +132,10 @@ def _sig_row(row_id, ply, *, fuse=0, latent=0, intruders=0, shared=0,
 # -- schema ----------------------------------------------------------------
 
 
-def test_schema_is_v11_and_creates_practice_items(tmp_path):
-    assert store.SCHEMA_VERSION == 11
+def test_schema_is_v13_and_creates_practice_items(tmp_path):
+    assert store.SCHEMA_VERSION == 13
     with store.open_db(tmp_path / "t.sqlite") as db:
-        assert store.get_meta(db, "schema_version") == "11"
+        assert store.get_meta(db, "schema_version") == "13"
         assert db.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' "
             "AND name = 'practice_items'"

@@ -63,10 +63,10 @@ def _tiny_game(db, game_id="g1"):
 # -- schema ----------------------------------------------------------------
 
 
-def test_schema_is_v11_and_creates_ply_concepts(tmp_path):
-    assert store.SCHEMA_VERSION == 11
+def test_schema_is_v13_and_creates_ply_concepts(tmp_path):
+    assert store.SCHEMA_VERSION == 13
     with store.open_db(tmp_path / "t.sqlite") as db:
-        assert store.get_meta(db, "schema_version") == "11"
+        assert store.get_meta(db, "schema_version") == "13"
         row = db.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ply_concepts'"
         ).fetchone()
@@ -90,7 +90,7 @@ def test_the_v8_migration_adds_the_table_without_touching_positions(tmp_path):
         store.set_meta(db, "schema_version", "8")
 
     with store.open_db(path) as db:
-        assert store.get_meta(db, "schema_version") == "11"
+        assert store.get_meta(db, "schema_version") == "13"
         assert store.cached_analysis(db, "FEN", 1000, 2, "e") == [{"uci": "a1a2"}]
         assert db.execute(
             "SELECT 1 FROM sqlite_master WHERE name = 'ply_concepts'"
