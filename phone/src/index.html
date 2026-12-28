@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atomic and 3-check puzzles</title>
+<meta name="claude:search" content="A phone-first chess puzzle trainer for two variants, atomic and three-check. Tap or drag pieces to find the best move, gain or lose puzzle rating, take hints, see the solution and retry missed puzzles. A full-width board under a coloured rating bar, similar to Lichess puzzles.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Puzzles">
+<meta name="theme-color" content="#b5301c">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Variant">
+      <button id="tab-atomic" data-variant="atomic">Atomic</button>
+      <button id="tab-3check" data-variant="3check">3-check</button>
+      <button id="tab-analysis">Analysis</button>
+    </div>
+    <div class="score" id="score"><span id="rating">1500</span><span id="delta" aria-live="polite"></span></div>
+  </div>
+</header>
+<main>
+  <div id="board"></div>
+  <section class="panel" id="analysis" hidden>
+    <div class="track" aria-hidden="true"><i id="a-bar"></i></div>
+    <div class="eval"><strong id="a-score"></strong><span id="a-depth" class="dim"></span>
+      <label class="check"><input type="checkbox" id="a-engine"> Engine</label></div>
+    <div id="a-lines"></div>
+    <div id="a-checks" hidden></div>
+    <div class="nav">
+      <button id="a-first" aria-label="First move">⏮</button>
+      <button id="a-back" aria-label="Previous move">◀</button>
+      <button id="a-forward" aria-label="Next move">▶</button>
+      <button id="a-last" aria-label="Last move">⏭</button>
+    </div>
+    <div id="a-moves"></div>
+    <div class="options">
+      <select id="a-variant" aria-label="Rules">
+        <option value="atomic">Atomic</option><option value="3check">3-check</option>
+        <option value="chess">Standard</option>
+      </select>
+      <button id="a-new">New board</button>
+      <button id="a-flip">Flip</button>
+    </div>
+    <button id="a-return" hidden>Back to the puzzle</button>
+    <details>
+      <summary>Load a position or game</summary>
+      <textarea id="a-text" rows="3" aria-label="FEN or PGN" placeholder="Paste a FEN or PGN" autocomplete="off" spellcheck="false"></textarea>
+      <button id="a-load">Load</button>
+      <p id="a-said" class="dim" aria-live="polite"></p>
+    </details>
+    <p class="dim small"><a id="a-lichess" target="_blank" rel="noopener">Open in Lichess</a>
+      Engine: <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noopener">Fairy-Stockfish 14</a>, free software (GPL).</p>
+  </section>
+  <section class="panel" id="puzzle">
+    <div id="checks" hidden></div>
+    <div class="say" aria-live="polite">
+      <strong id="verdict">Loading puzzles</strong>
+      <span id="note"></span>
+    </div>
+    <div class="actions">
+      <button id="hint">Hint</button>
+      <button id="solution">Solution</button>
+      <button id="next" class="primary">Next</button>
+    </div>
+    <div class="steps" id="steps" hidden>
+      <button id="back" aria-label="Previous move">◀</button>
+      <span id="line"></span>
+      <button id="forward" aria-label="Next move">▶</button>
+    </div>
+    <p id="about" hidden></p>
+    <button id="analyse" hidden>Analyse with the engine</button>
+    <div id="streak" aria-label="Recent results"></div>
+    <div class="options">
+      <label for="set">Puzzles</label>
+      <select id="set"></select>
+      <label class="check"><input type="checkbox" id="rated"> Rated</label>
+    </div>
+    <p id="status" class="dim"></p>
+    <details id="keep" hidden>
+      <summary>Back up or restore</summary>
+      <p class="dim">Copy your progress and paste it in a note. Paste it back here to restore it.</p>
+      <textarea id="backup" rows="3" aria-label="Backup text" autocomplete="off" spellcheck="false"></textarea>
+      <div class="pair"><button id="copy">Copy backup</button><button id="restore">Restore</button></div>
+      <p id="kept" class="dim" aria-live="polite"></p>
+    </details>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
