@@ -1,5 +1,6 @@
 /* The phone page. Scoring follows Lichess: the first wrong move, or asking for
  * the solution, is a loss; a hint before any mistake makes the go casual. */
+import { Analysis } from "./analysis.js";
 import { Board } from "./board.js";
 import { memory, Progress, VARIANTS } from "./progress.js";
 import { play, position, view } from "./rules.js";
@@ -18,7 +19,10 @@ const save = () => memory.write("variant-puzzles.prefs", prefs);
 let all = [], puzzle = null, go = null, loads = 0;
 const session = { atomic: [], "3check": [] };
 
-const board = new Board($("board"), { onMove: (uci) => tryMove(uci) });
+const board = new Board($("board"), {
+  onMove: (uci) => (analysis.open ? analysis.move(uci) : tryMove(uci)),
+});
+const analysis = new Analysis(board);
 const progress = new Progress(() => draw());
 
 /* ---- choosing ---- */
@@ -102,7 +106,7 @@ function settle(won) {
 
 function push(made) {
   go.pos = made.pos;
-  go.frames.push({ san: made.san, view: made.view });
+  go.frames.push({ san: made.san, uci: made.view.last, view: made.view });
   go.at = go.frames.length - 1;
   board.setState(made.view);
 }
@@ -195,9 +199,13 @@ function say(title, note, tone = "") {
 const signed = (n) => (n < 0 ? `−${-n}` : `+${n}`);
 
 function draw() {
-  const variant = prefs.variant, state = progress.state(variant);
-  document.body.dataset.variant = variant;
-  for (const v of VARIANTS) $(`tab-${v}`).setAttribute("aria-pressed", v === variant);
+  const variant = prefs.variant, state = progress.state(variant), studying = analysis.open;
+  if (!studying) document.body.dataset.variant = variant;
+  for (const v of VARIANTS) $(`tab-${v}`).setAttribute("aria-pressed", !studying && v === variant);
+  $("tab-analysis").setAttribute("aria-pressed", studying);
+  $("analysis").hidden = !studying;
+  $("puzzle").hidden = $("score").hidden = studying;
+  $("a-return").hidden = !go?.over;
   $("rating").textContent = Math.round(state.rating) + (state.rd > 110 ? "?" : "");
   $("delta").textContent = go?.settled && go.change !== null ? signed(go.change) : "";
   const over = !!go?.over;
@@ -212,21 +220,14 @@ function draw() {
     $("checks").textContent = `White needs ${n(left.white)}, Black needs ${n(left.black)} to win.`;
   }
 
-  $("steps").hidden = $("about").hidden = !over;
+  $("steps").hidden = $("about").hidden = $("analyse").hidden = !over;
   if (over) {
     $("line").textContent = go.frames.slice(1).map((f, i) =>
       (i + 1 === go.at ? `[${f.san}]` : f.san)).join("  ");
     $("back").disabled = go.at === 0;
     $("forward").disabled = go.at === go.frames.length - 1;
-    const link = document.createElement("a");
-    const key = variant === "atomic" ? "atomic" : "threeCheck";
-    link.href = `https://lichess.org/analysis/${key}/${puzzle.fen.replaceAll(" ", "_")}`;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = "Analyse on Lichess";
-    $("about").replaceChildren(
-      `Puzzle ${puzzle.elo}${variant === "3check" ? " (estimated)" : ""}. `
-      + `${cap(puzzle.themes.map(words).join(", ") || "no theme")}. `, link);
+    $("about").textContent = `Puzzle ${puzzle.elo}${variant === "3check" ? " (estimated)" : ""}. `
+      + `${cap(puzzle.themes.map(words).join(", ") || "no theme")}.`;
   }
 
   $("streak").replaceChildren(...session[variant].slice(-12).map(({ won, change }) => {
@@ -260,6 +261,29 @@ function drawSets({ done }) {
     $("set").replaceChildren(...options.map(([key, label]) => new Option(label, key)));
   }
   $("set").value = chosen;
+}
+
+/* ---- analysis ---- */
+
+function study() {
+  loads += 1;    // drop any puzzle animation still waiting
+  memory.write("variant-puzzles.studying", true);
+  analysis.enter();
+  draw();
+}
+
+/** Back from analysis. A puzzle left half-way starts again from its position. */
+function leaveStudy() {
+  memory.write("variant-puzzles.studying", false);
+  analysis.leave();
+  board.flipped = false;
+}
+
+function backToPuzzle() {
+  leaveStudy();
+  if (!go?.over) { open(); return; }
+  board.flipped = go.frames[0].view.turn === "black";
+  show(go.at);
 }
 
 /* ---- start ---- */
@@ -304,12 +328,20 @@ $("restore").onclick = () => {
 };
 for (const v of VARIANTS) {
   $(`tab-${v}`).onclick = () => {
-    if (v === prefs.variant) return;
+    if (v === prefs.variant) { if (analysis.open) backToPuzzle(); return; }
+    if (analysis.open) leaveStudy();
     prefs.variant = v;
     save();
     open();
   };
 }
+$("tab-analysis").onclick = () => { if (!analysis.open) study(); };
+$("a-return").onclick = backToPuzzle;
+$("analyse").onclick = () => {
+  analysis.set(puzzle.v, puzzle.fen, go.frames.slice(1).map((f) => f.uci), go.at,
+    go.frames[0].view.turn === "black");
+  study();
+};
 board.setState({ fen: "8/8/8/8/8/8/8/8 w - - 0 1", turn: "white", legal: {}, last: null, blast: [] });
 draw();
 try {
@@ -320,7 +352,7 @@ try {
   all = data;
   $("keep").hidden = !progress.standalone;
   if (progress.standalone) navigator.serviceWorker?.register("sw.js").catch(() => {});
-  open();
+  if (memory.read("variant-puzzles.studying", false)) study(); else open();
 } catch {
   say("The puzzles did not load", "Check your connection and open the page again.");
 }

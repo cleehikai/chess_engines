@@ -2148,12 +2148,72 @@ var makeSanAndPlay = (pos, move) => {
   return san;
 };
 var makeSan = (pos, move) => makeSanAndPlay(pos.clone(), move);
+var parseSan = (pos, san) => {
+  const ctx = pos.ctx();
+  const match = san.match(/^([NBRQK])?([a-h])?([1-8])?[-x]?([a-h][1-8])(?:=?([nbrqkNBRQK]))?[+#]?$/);
+  if (!match) {
+    let castlingSide2;
+    if (san === "O-O" || san === "O-O+" || san === "O-O#")
+      castlingSide2 = "h";
+    else if (san === "O-O-O" || san === "O-O-O+" || san === "O-O-O#")
+      castlingSide2 = "a";
+    if (castlingSide2) {
+      const rook = pos.castles.rook[pos.turn][castlingSide2];
+      if (!defined(ctx.king) || !defined(rook) || !pos.dests(ctx.king, ctx).has(rook))
+        return;
+      return {
+        from: ctx.king,
+        to: rook
+      };
+    }
+    const match2 = san.match(/^([pnbrqkPNBRQK])?@([a-h][1-8])[+#]?$/);
+    if (!match2)
+      return;
+    const move = {
+      role: match2[1] ? charToRole(match2[1]) : "pawn",
+      to: parseSquare(match2[2])
+    };
+    return pos.isLegal(move, ctx) ? move : void 0;
+  }
+  const role = match[1] ? charToRole(match[1]) : "pawn";
+  const to = parseSquare(match[4]);
+  const promotion = match[5] ? charToRole(match[5]) : void 0;
+  if (!!promotion !== (role === "pawn" && SquareSet.backranks().has(to)))
+    return;
+  if (promotion === "king" && pos.rules !== "antichess")
+    return;
+  let candidates = pos.board.pieces(pos.turn, role);
+  if (role === "pawn" && !match[2])
+    candidates = candidates.intersect(SquareSet.fromFile(squareFile(to)));
+  else if (match[2])
+    candidates = candidates.intersect(SquareSet.fromFile(match[2].charCodeAt(0) - "a".charCodeAt(0)));
+  if (match[3])
+    candidates = candidates.intersect(SquareSet.fromRank(match[3].charCodeAt(0) - "1".charCodeAt(0)));
+  const pawnAdvance = role === "pawn" ? SquareSet.fromFile(squareFile(to)) : SquareSet.empty();
+  candidates = candidates.intersect(pawnAdvance.union(attacks({ color: opposite(pos.turn), role }, to, pos.board.occupied)));
+  let from;
+  for (const candidate of candidates) {
+    if (pos.dests(candidate, ctx).has(to)) {
+      if (defined(from))
+        return;
+      from = candidate;
+    }
+  }
+  if (!defined(from))
+    return;
+  return {
+    from,
+    to,
+    promotion
+  };
+};
 export {
   makeFen,
   makeSan,
   makeSquare,
   normalizeMove,
   parseFen,
+  parseSan,
   parseSquare,
   parseUci,
   setupPosition

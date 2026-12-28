@@ -1,10 +1,42 @@
-/* Atomic and 3-check rules, from chessops, in the shape board.js wants. */
+/* Atomic, 3-check and standard rules, from chessops, in the shape board.js wants. */
 import {
-  makeFen, makeSan, makeSquare, normalizeMove, parseFen, parseUci, setupPosition,
+  makeFen, makeSan, makeSquare, normalizeMove, parseFen, parseSan, parseUci, setupPosition,
 } from "./vendor/chessops.js";
 
 export const position = (variant, fen) =>
   setupPosition(variant, parseFen(fen).unwrap()).unwrap();
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+export const startFen = (variant) => `${START}${variant === "3check" ? " 3+3" : ""} 0 1`;
+
+/** A pasted FEN, PGN or list of moves, as {variant, fen, moves}. */
+export function readGame(text, variant) {
+  const tags = Object.fromEntries(
+    [...text.matchAll(/\[(\w+)\s+"([^"]*)"\]/g)].map((m) => [m[1].toLowerCase(), m[2]]));
+  const named = (tags.variant || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const known = { atomic: "atomic", threecheck: "3check", "3check": "3check", standard: "chess", chess: "chess" };
+  if (named) variant = known[named];
+  let body = text.replace(/\[\w+\s+"[^"]*"\]/g, " ").replace(/\{[^}]*\}|;[^\n]*/g, " ").trim();
+  let fen = tags.fen || startFen(variant);
+  if (/^([1-8pnbrqkPNBRQK]+\/){7}/.test(body)) { fen = body; body = ""; }
+  while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, " ");
+  let pos = position(variant, fen);
+  const moves = [];
+  for (const raw of body.split(/\s+/)) {
+    const token = raw.replace(/^\d+\.+/, "").replace(/[!?]+$/, "");
+    if (!token || /^(\$\d+|1-0|0-1|1\/2-1\/2|\*)$/.test(token)) continue;
+    const all = Object.values(legal(pos)).flat();
+    const uci = all.includes(token) ? token : all.find((candidate) => {
+      const want = parseSan(pos, token), have = normalizeMove(pos, parseUci(candidate));
+      return want && want.from === have.from && want.to === have.to && want.promotion === have.promotion;
+    });
+    if (!uci) throw new Error(`cannot read ${token}`);
+    moves.push(uci);
+    pos = play(pos, uci).pos;
+  }
+  if (!text.trim()) throw new Error("nothing pasted");
+  return { variant, fen, moves };
+}
 
 /** {square: [uci]}. Castling is the king's two-square move, as in the corpus. */
 export function legal(pos) {
