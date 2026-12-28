@@ -13,6 +13,8 @@
 
 import { Board, staticState } from "/board.js";
 import { viewAnalysis } from "/analysis.js";
+import { viewXray } from "/xray.js";
+import { viewGym } from "/gym.js";
 
 /* ---------- plumbing ---------- */
 
@@ -91,6 +93,8 @@ const ROUTES = [
   ["analysis", "Analysis", (q) => viewAnalysis(q, {
     el, api, go, toast, evalGraph, improveButton, onLeave: (fn) => { teardown = fn; },
   })],
+  ["train", "Training", (q) => viewGym(q, { el, api, go, toast, onLeave: (fn) => { teardown = fn; } })],
+  ["xray", "X-ray", (q) => viewXray(q, { el, api, go, toast, onLeave: (fn) => { teardown = fn; } })],
   ["dashboard", "Overview", () => viewDashboard()],
   ["puzzles", "Puzzles", (q) => viewPuzzles(q)],
   ["improve", "Improvement", () => viewImprove()],
@@ -107,7 +111,7 @@ const ROUTES = [
 ];
 
 //: What the bar shows. Everything else is one click away under "More".
-const PRIMARY = ["analysis", "games", "puzzles", "patterns", "book"];
+const PRIMARY = ["analysis", "train", "xray", "games", "puzzles", "patterns", "book"];
 
 let SUMMARY = null;
 let teardown = null;
@@ -710,7 +714,6 @@ class PuzzleSession {
     this.results = [];
     this.puzzle = null;
     this.rated = !!filters.rated;
-    this.ratedIds = new Set();     // one rating result per puzzle per sitting
     this.finishedIds = new Set();  // so going back and forward is not a new attempt
 
     this.nodes = [];        // {fen, san, uci, blast, state?, kind}
@@ -939,6 +942,7 @@ class PuzzleSession {
     this.hints = 0;
     this.hintLevel = 0;
     this.wrong = 0;
+    this.attempt = null;    // the logged go: a promise of its row id
     this.finished = false;
     this.analysisOn = false;
     this.analysisCard.hidden = true;
@@ -1236,8 +1240,17 @@ class PuzzleSession {
       const result = await api("/api/puzzle/move", {
         id: this.puzzle.id, index: this.moveIndex, move: uci,
       });
+      if (result.also_good) {
+        this.verdict.className = "verdict";
+        this.verdict.textContent = `${result.played.san} works too.`;
+        this.instruction.textContent =
+          "It costs nothing, but this puzzle wants another move.";
+        return;
+      }
       if (!result.correct) {
         this.wrong += 1;
+        // The first mistake is the result, as on Lichess. Keep trying after it.
+        this.settle(false);
         rerender = false;
         const played = result.played;
         this.verdict.className = "verdict wrong";
@@ -1362,14 +1375,8 @@ class PuzzleSession {
     if (this.finished) return;
     this.finished = true;
     const clean = solved && this.wrong === 0 && this.hints === 0;
-    // Revisiting a puzzle with Back is not a second result. The streak, the
-    // attempt log and the rating all take the first go only.
-    const fresh = !this.finishedIds.has(this.puzzle.id);
-    this.finishedIds.add(this.puzzle.id);
-    if (fresh) {
-      this.results.push(clean ? "hit" : "miss");
-      this.renderStreak();
-    }
+    this.settle(clean);
+    this.closeAttempt();
     this.verdict.className = "verdict " + (clean ? "right" : "done");
     this.verdict.textContent = clean
       ? "Solved."
@@ -1383,7 +1390,31 @@ class PuzzleSession {
     this.renderControls();
     this.renderMeta();     // the difficulty profile, now that it gives nothing away
     this.render();
-    if (fresh) this.recordAttempt({ solved: clean, won: solved });
+  }
+
+  /** Decide this puzzle's result, once.
+   *
+   * Revisiting a puzzle with Back is not a second result: the streak, the
+   * attempt log and the rating all take the first go only.
+   */
+  settle(solved) {
+    if (this.finishedIds.has(this.puzzle.id)) return;
+    this.finishedIds.add(this.puzzle.id);
+    this.results.push(solved ? "hit" : "miss");
+    this.renderStreak();
+    this.recordAttempt(solved);
+  }
+
+  /** The hints, tries and time spent after the first mistake was logged. */
+  closeAttempt() {
+    if (!this.attempt || !this.wrong) return;
+    const totals = {
+      id: this.puzzle.id, hints: this.hints, wrong: this.wrong,
+      ms: Date.now() - this.startedAt,
+    };
+    this.attempt.then((attempt) => attempt
+      && api("/api/puzzle/attempt", { ...totals, attempt })).catch(() => {});
+    this.attempt = null;
   }
 
   renderStreak() {
@@ -1397,11 +1428,9 @@ class PuzzleSession {
   }
 
   next() {
-    if (!this.finished && this.puzzle && !this.finishedIds.has(this.puzzle.id)) {
-      this.results.push("miss");
-      this.finishedIds.add(this.puzzle.id);
-      this.renderStreak();
-      this.recordAttempt({ solved: false, won: false });
+    if (!this.finished && this.puzzle) {
+      this.settle(false);
+      this.closeAttempt();
     }
     this.index += 1;
     this.load().catch((error) => toast(error.message));
@@ -1415,27 +1444,23 @@ class PuzzleSession {
   }
 
   /** Log an attempt and, when this is a rated sitting, update the rating. */
-  recordAttempt({ solved, won }) {
+  recordAttempt(solved) {
     const id = this.puzzle.id;
-    const rated = this.rated && !this.ratedIds.has(id);
-    if (rated) this.ratedIds.add(id);
-    api("/api/puzzle/attempt", {
+    this.attempt = api("/api/puzzle/attempt", {
       id,
       solved,
-      won,
-      rated,
+      rated: this.rated,
       hints: this.hints,
       wrong: this.wrong,
       ms: Date.now() - this.startedAt,
     }).then((result) => {
       const stillHere = this.puzzle?.id === id;
       if (result.profile) this.showProfile(result.profile, result.change, stillHere);
-      if (stillHere && rated && !result.change) {
-        this.ratingLine.textContent = this.hints > 0
-          ? "No rating change — a hint was used."
-          : "No rating change — this puzzle has no measured rating.";
+      if (stillHere && result.reason) {
+        this.ratingLine.textContent = `No rating change — ${result.reason}.`;
         this.ratingLine.className = "sub tiny rating-change";
       }
+      return result.attempt;
     }).catch(() => { /* a lost attempt log is not worth interrupting for */ });
   }
 

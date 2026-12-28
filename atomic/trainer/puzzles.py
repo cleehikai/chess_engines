@@ -26,17 +26,20 @@ answer will leak it, through the DOM if not through the network tab.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import sqlite3
 import time
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Any
 
 import chess
 import chess.variant
 
+from . import glicko, saves
 from . import themes as themes_mod
 
 #: Where a puzzle came from. `game` is one of *your* imported games, `dump` is
@@ -395,6 +398,10 @@ class Filter:
     #: new material, so the two are separate flags and the page picks.
     unseen: bool = False
     failed: bool = False
+    #: Puzzles you set aside yourself: a kind from `saves.KINDS`, optionally
+    #: narrowed to one of your unfamiliar types.
+    saved: str | None = None
+    saved_type: str | None = None
     #: Measured difficulty, in the Elo units of `difficulty.py`. `rated` is
     #: tri-state: None means "do not care", True only rated puzzles, False only
     #: the ones still waiting for the ladder — which is what the rating job
@@ -426,7 +433,10 @@ class Filter:
             clauses.append("p.mine = 1")
         # Reference material is opt-in. An explicit `source = 'reference'`
         # already names what it wants, so the default exclusion stands aside.
-        if not self.include_reference and self.source != "reference":
+        # So do the queues built from what you did: a puzzle you missed or
+        # saved is yours to train wherever it came from.
+        if not (self.include_reference or self.source == "reference"
+                or self.failed or self.saved):
             clauses.append("p.source != 'reference'")
         if self.unsolved:
             # Never solved cleanly. A puzzle failed three times is still
@@ -449,6 +459,13 @@ class Filter:
                 "AND NOT EXISTS (SELECT 1 FROM puzzle_attempts a "
                 "WHERE a.puzzle_id = p.id AND a.solved = 1)"
             )
+        if self.saved:
+            clause = "p.id IN (SELECT puzzle_id FROM puzzle_saves WHERE kind = ?"
+            params.append(self.saved)
+            if self.saved_type:
+                clause += " AND label = ?"
+                params.append(saves.clean_label(self.saved, self.saved_type))
+            clauses.append(clause + ")")
         if self.rated is not None:
             clauses.append("r.elo IS NOT NULL" if self.rated else "r.elo IS NULL")
         # A rating band never matches an unrated puzzle. "I have not measured
@@ -467,6 +484,8 @@ class Filter:
 _ORDERS = {
     "recent": "p.created_at DESC",
     "random": "RANDOM()",
+    # Longest since you last tried it; what a review queue wants.
+    "stale": "(SELECT MAX(a.at) FROM puzzle_attempts a WHERE a.puzzle_id = p.id) ASC",
     # Line length, which is not a difficulty and was the only ordering the
     # corpus supported before there were ratings. Kept: "give me the one-movers"
     # is a real request and `easiest` does not answer it.
@@ -563,20 +582,43 @@ def record_attempt(
     hints: int = 0,
     wrong: int = 0,
     ms: int | None = None,
-) -> None:
-    """Log one go at a puzzle.
+) -> int:
+    """Log one go at a puzzle; return its row id.
 
     `solved` means found unaided: no hint taken and no wrong move tried. A
     puzzle you got right on the third guess is not one you can solve, and
     recording it as solved would quietly empty the `unsolved` queue of exactly
     the puzzles that belong in it.
     """
-    db.execute(
+    row = db.execute(
         "INSERT INTO puzzle_attempts (puzzle_id, at, solved, hints, wrong, ms) "
         "VALUES (?, ?, ?, ?, ?, ?)",
         (puzzle_id_, time.time(), int(bool(solved)), hints, wrong, ms),
     )
     db.commit()
+    return int(row.lastrowid)
+
+
+def finish_attempt(
+    db: sqlite3.Connection, attempt_id: int, puzzle_id_: str,
+    *, hints: int, wrong: int, ms: int | None,
+) -> None:
+    """Fill in the totals of a go that was logged at its first mistake.
+
+    `solved` is not touched: the first mistake already decided it.
+    """
+    db.execute(
+        "UPDATE puzzle_attempts SET hints = ?, wrong = ?, ms = ? "
+        "WHERE id = ? AND puzzle_id = ?",
+        (hints, wrong, ms, attempt_id, puzzle_id_),
+    )
+    db.commit()
+
+
+def attempted(db: sqlite3.Connection, puzzle_id_: str) -> bool:
+    return db.execute(
+        "SELECT 1 FROM puzzle_attempts WHERE puzzle_id = ? LIMIT 1", (puzzle_id_,)
+    ).fetchone() is not None
 
 
 def history(db: sqlite3.Connection, puzzle_id_: str) -> list[sqlite3.Row]:
@@ -607,13 +649,15 @@ DEFAULT_PLAYER_RATING = 1500.0
 #: enough that "around my rating" still means something.
 PLAYER_RATING_WINDOW = 200.0
 
-#: Elo K. Twenty-four lets a new rating move on every result without letting one
-#: puzzle swing it by a hundred points.
-PLAYER_RATING_K = 24.0
+#: The deviation given to a rating stored before deviations were. Provisional by
+#: Lichess's standard (over 110), so it can correct itself quickly.
+LEGACY_RD = 150.0
 
 _RATING_KEY = "puzzle_player_rating"
 _GAMES_KEY = "puzzle_player_games"
 _PEAK_KEY = "puzzle_player_peak"
+_RD_KEY = "puzzle_player_rd"
+_VOL_KEY = "puzzle_player_vol"
 
 
 def player_profile(db: sqlite3.Connection) -> dict[str, Any]:
@@ -626,8 +670,13 @@ def player_profile(db: sqlite3.Connection) -> dict[str, Any]:
     rating = float(raw) if raw is not None else DEFAULT_PLAYER_RATING
     played = int(games) if games is not None else 0
     high = float(peak) if peak is not None else rating
+    rd = store.get_meta(db, _RD_KEY)
+    vol = store.get_meta(db, _VOL_KEY)
     return {
         "rating": rating,
+        "rd": float(rd) if rd is not None
+        else LEGACY_RD if played else glicko.START_RD,
+        "vol": float(vol) if vol is not None else glicko.START_VOL,
         "games": played,
         "peak": max(high, rating),
         "default": raw is None,
@@ -638,7 +687,7 @@ def player_profile(db: sqlite3.Connection) -> dict[str, Any]:
 def update_player_rating(
     db: sqlite3.Connection, puzzle: Puzzle, *, won: bool
 ) -> dict[str, Any] | None:
-    """One Elo result against the puzzle's measured rating.
+    """One Glicko-2 result against the puzzle's measured rating.
 
     A puzzle without a measured rating cannot score the player: using a guessed
     number would make the player's rating a guess too. Returns ``None`` in that
@@ -649,21 +698,22 @@ def update_player_rating(
     from . import store
 
     profile = player_profile(db)
-    expected = 1.0 / (1.0 + 10.0 ** ((puzzle.rating - profile["rating"]) / 400.0))
-    delta = PLAYER_RATING_K * ((1.0 if won else 0.0) - expected)
-    after = profile["rating"] + delta
+    before = glicko.Rating(profile["rating"], profile["rd"], profile["vol"])
+    after = glicko.update(before, puzzle.rating, won=won)
+    after = replace(after, rating=round(after.rating, 3))
     games = profile["games"] + 1
-    store.set_meta(db, _RATING_KEY, f"{after:.3f}")
+    store.set_meta(db, _RATING_KEY, f"{after.rating:.3f}")
+    store.set_meta(db, _RD_KEY, f"{after.rd:.3f}")
+    store.set_meta(db, _VOL_KEY, f"{after.vol:.6f}")
     store.set_meta(db, _GAMES_KEY, str(games))
-    store.set_meta(db, _PEAK_KEY, f"{max(profile['peak'], after):.3f}")
+    store.set_meta(db, _PEAK_KEY, f"{max(profile['peak'], after.rating):.3f}")
     return {
-        "before": profile["rating"],
-        "after": after,
-        "delta": delta,
+        "before": before.rating,
+        "after": after.rating,
+        "delta": after.rating - before.rating,
         "games": games,
         "won": won,
         "puzzle_rating": puzzle.rating,
-        "expected": expected,
     }
 
 
@@ -671,6 +721,8 @@ def reset_player_rating(db: sqlite3.Connection) -> dict[str, Any]:
     from . import store
 
     store.set_meta(db, _RATING_KEY, f"{DEFAULT_PLAYER_RATING:.3f}")
+    store.set_meta(db, _RD_KEY, f"{glicko.START_RD:.3f}")
+    store.set_meta(db, _VOL_KEY, f"{glicko.START_VOL:.6f}")
     store.set_meta(db, _GAMES_KEY, "0")
     store.set_meta(db, _PEAK_KEY, f"{DEFAULT_PLAYER_RATING:.3f}")
     return player_profile(db)
@@ -723,6 +775,7 @@ class Skill:
     avg_ms: float | None
     lower: float
     upper: float
+    cleared: int = 0     # of those, found unaided at least once since
 
     @property
     def rate(self) -> float | None:
@@ -743,6 +796,8 @@ class Skill:
             "seen": self.seen,
             "solved": self.solved,
             "rate": self.rate,
+            "cleared": self.cleared,
+            "cleared_rate": 100.0 * self.cleared / self.seen if self.seen else None,
             "lower": self.lower,
             "upper": self.upper,
             "avg_ms": self.avg_ms,
@@ -750,7 +805,7 @@ class Skill:
         }
 
 
-def _first_attempts(db: sqlite3.Connection) -> list[sqlite3.Row]:
+def _first_attempts(db: sqlite3.Connection, since: float = 0.0) -> list[sqlite3.Row]:
     """One row per puzzle ever attempted: the first go at it, with its puzzle.
 
     `MIN(id)` rather than `MIN(at)`: two attempts logged in the same
@@ -760,10 +815,14 @@ def _first_attempts(db: sqlite3.Connection) -> list[sqlite3.Row]:
         db.execute(
             "SELECT a.puzzle_id, a.solved, a.ms, a.at, a.wrong, a.hints, "
             "p.themes, p.phase, p.motive, p.source, p.mine, "
-            "r.elo AS rating_elo, r.bound AS rating_bound "
+            "r.elo AS rating_elo, r.bound AS rating_bound, "
+            "EXISTS (SELECT 1 FROM puzzle_attempts b "
+            " WHERE b.puzzle_id = a.puzzle_id AND b.solved = 1) AS cleared "
             "FROM puzzle_attempts a JOIN puzzles p ON p.id = a.puzzle_id "
             "LEFT JOIN puzzle_ratings r ON r.puzzle_id = p.id "
-            "WHERE a.id IN (SELECT MIN(id) FROM puzzle_attempts GROUP BY puzzle_id)"
+            "WHERE a.id IN (SELECT MIN(id) FROM puzzle_attempts GROUP BY puzzle_id) "
+            "AND a.at >= ?",
+            (since,),
         )
     )
 
@@ -786,15 +845,41 @@ def _tally(rows: Iterable[tuple[str, sqlite3.Row]]) -> list[Skill]:
                 avg_ms=sum(times) / len(times) if times else None,
                 lower=lower,
                 upper=upper,
+                cleared=sum(1 for row in group if row["cleared"]),
             )
         )
     out.sort(key=lambda skill: (-skill.seen, skill.key))
     return out
 
 
-def improvement(db: sqlite3.Connection) -> dict[str, Any]:
-    """The whole report: overall rate, each dimension, and what to redo."""
-    rows = _first_attempts(db)
+def missed(db: sqlite3.Connection) -> dict[str, Any]:
+    """Every puzzle tried and never solved unaided, grouped by theme.
+
+    The same definition as `Filter.failed`, so a count here is the length of
+    the queue its button opens. A clean solve takes a puzzle out.
+    """
+    found = search(db, Filter(failed=True, limit=1_000_000))
+    groups: dict[str, int] = {}
+    for puzzle in found:
+        for theme in puzzle.themes:
+            groups[theme] = groups.get(theme, 0) + 1
+    return {
+        "total": len(found),
+        "themes": [
+            {"key": key, "count": n}
+            for key, n in sorted(groups.items(), key=lambda item: (-item[1], item[0]))
+        ],
+    }
+
+
+def improvement(db: sqlite3.Connection, days: float | None = None) -> dict[str, Any]:
+    """The whole report: overall rate, each dimension, and what to redo.
+
+    `days` narrows the rates to puzzles first tried that recently. What is
+    still missed or saved is a to-do list, so it is never narrowed.
+    """
+    since = time.time() - days * 86_400 if days else 0.0
+    rows = _first_attempts(db, since)
     seen = len(rows)
     solved = sum(1 for row in rows if row["solved"])
     overall = 100.0 * solved / seen if seen else 0.0
@@ -820,13 +905,12 @@ def improvement(db: sqlite3.Connection) -> dict[str, Any]:
         ),
     }
 
-    redo = search(db, Filter(failed=True, limit=40, order="recent"))
     # Every attempt, oldest first, so the page can draw the trend rather than
     # only the total. Cheap: this table has one row per go at a puzzle.
     timeline = [
         {"at": row["at"], "solved": bool(row["solved"])}
         for row in db.execute(
-            "SELECT at, solved FROM puzzle_attempts ORDER BY at"
+            "SELECT at, solved FROM puzzle_attempts WHERE at >= ? ORDER BY at", (since,)
         )
     ]
 
@@ -839,13 +923,15 @@ def improvement(db: sqlite3.Connection) -> dict[str, Any]:
             "upper": upper,
             "attempts": len(timeline),
             "corpus": count(db, Filter()),
+            "untried": count(db, Filter(unseen=True)),
             "min_sample": MIN_SAMPLE,
         },
         **{
             name: [skill.public(overall) for skill in skills]
             for name, skills in dimensions.items()
         },
-        "redo": [puzzle.public() for puzzle in redo],
+        "missed": missed(db),
+        "saved": {"types": saves.types(db), "learned": saves.learned(db)},
         "timeline": timeline,
     }
 
@@ -872,6 +958,24 @@ def recent_attempts(db: sqlite3.Connection, limit: int = 20) -> list[dict[str, A
 
 
 # -- display ---------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=1)
+def _alternatives() -> dict[str, list[dict[str, Any]]]:
+    path = Path(__file__).resolve().parent.parent / "data" / "puzzle_alternatives.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("puzzles", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def also_good(puzzle: Puzzle, index: int, uci: str) -> bool:
+    """Is `uci` a move the engine found as good as the stored answer?"""
+    prefix = [*puzzle.solution[:index], uci]
+    return any(
+        list(line.get("solution", ()))[: index + 1] == prefix
+        for line in _alternatives().get(puzzle.id, ())
+    )
 
 
 def line_san(puzzle: Puzzle) -> str:

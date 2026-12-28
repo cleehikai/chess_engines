@@ -35,6 +35,7 @@ from typing import Any
 
 from . import (
     analysis,
+    atlas,
     difficulty,
     endgames,
     generate,
@@ -57,6 +58,7 @@ KINDS = {
     "endgames": "Tablebase endgames",
     "rate": "Measure puzzle difficulty",
     "traps": "Scan the book for traps",
+    "atlas": "Rebuild the hotspot atlas",
 }
 
 
@@ -520,6 +522,16 @@ def _run_traps(db, job: Job, progress: Progress) -> dict[str, Any]:
     return {"stored": written, "summary": report.line(), **vars(report)}
 
 
+def _run_atlas(db, job: Job, progress: Progress) -> dict[str, Any]:
+    """Recount where best moves land. No engine: it reads verdicts already paid for."""
+    result = atlas.build(db)
+    atlas.save(result)
+    return {
+        "positions": result["positions"], "games": result["games"],
+        "summary": f"{result['positions']:,} positions from {result['games']:,} games",
+    }
+
+
 RUNNERS: dict[str, Callable[[Any, Job, Progress], dict[str, Any]]] = {
     "import": _run_import,
     "analyse": _run_analyse,
@@ -529,6 +541,7 @@ RUNNERS: dict[str, Callable[[Any, Job, Progress], dict[str, Any]]] = {
     "endgames": _run_endgames,
     "rate": _run_rate,
     "traps": _run_traps,
+    "atlas": _run_atlas,
 }
 
 

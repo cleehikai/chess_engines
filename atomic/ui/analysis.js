@@ -640,6 +640,7 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
       onClick: () => { menu.open = false; onClick(); } }, label);
     menuBody.textContent = "";
     menuBody.append(
+      item("X-ray this position", () => go("xray", { fen: now, side: board.flipped ? "black" : "white" })),
       item("Play this against the engine", () => go("play", { fen: now, side })),
       improveButton({ fen: now, side, label: game ? `vs ${opponentOf(game)}` : "Analysis board",
         source: game ? `review:${game.id}:${Math.max(0, cursor - 1)}` : null,

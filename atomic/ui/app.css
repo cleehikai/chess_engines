@@ -1181,3 +1181,83 @@ nav.tabs .menu-body a:hover { background: var(--line); }
   nav.tabs a, nav.tabs .menu > summary { padding: 10px 7px 12px; }
   nav.tabs .menu-body { right: 0; }
 }
+
+/* -- X-ray ----------------------------------------------------------------
+   Blue for "the move needs it", red for "it works against the move": the same
+   diverging pair the atlas uses, so one page has one colour language. */
+.xr-pages { margin-bottom: 14px; }
+.xr-pages .chip { font-size: 13px; padding: 5px 13px; }
+.xr .card h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+.xr .card p { margin: 0 0 8px; }
+.xr-position { display: grid; grid-template-columns: max-content minmax(320px, 1fr); gap: 22px; align-items: start; }
+.xr-board { display: flex; flex-direction: column; gap: 8px; }
+.xr-board .board { --sq: min(11vw, calc((100vh - 270px) / 8), 72px); }
+.xr-board input { flex: 1 1 140px; min-width: 0; }
+.xr-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.xr .xr-headline { font-size: 15px; margin-bottom: 10px; }
+.xr-pieces { margin-top: 12px; }
+.xr-piece { margin-top: 10px; }
+.xr-piece-top { display: flex; justify-content: space-between; gap: 12px; }
+.xr-value { font-variant-numeric: tabular-nums; }
+.xr-bar { height: 6px; margin: 3px 0; background: var(--panel-2); border-radius: 0 4px 4px 0; }
+.xr-bar i { display: block; height: 100%; background: #3987e5; border-radius: 0 4px 4px 0; }
+.xr-bar.against i { background: #e66767; }
+.xr-move { padding: 3px 9px; }
+.sq.mark-heat1::before, .sq.mark-heat2::before, .sq.mark-heat3::before, .sq.mark-against::before {
+  content: ""; position: absolute; inset: 0; background: rgb(28 92 171 / .38);
+}
+.sq.mark-heat2::before { background: rgb(28 92 171 / .62); }
+.sq.mark-heat3::before { background: rgb(28 92 171 / .9); }
+.sq.mark-against::before { background: rgb(208 59 59 / .6); }
+.xr-legend { display: flex; align-items: center; gap: 6px; }
+.xr-key { width: 12px; height: 12px; border-radius: 3px; background: #1c5cab; }
+.xr-key.against { background: #d03b3b; margin-left: 12px; }
+
+.xr-filters { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; }
+.xr-atlas, .xr-net { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.xr-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; }
+.xr-grid .xr-cell {
+  aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 3px; position: relative;
+  color: #fff; font-size: 11px; font-variant-numeric: tabular-nums;
+  display: grid; place-items: center;
+}
+.xr-grid .xr-cell.weak { opacity: .35; }
+.xr-grid .xr-cell.none { background: var(--panel-2); opacity: .5; }
+.xr-grid .xr-cell.king { box-shadow: inset 0 0 0 2px var(--text); opacity: 1; }
+.xr-grid .xr-cell.on { outline: 2px solid var(--text); outline-offset: 1px; z-index: 1; }
+.xr-grid .piece { position: absolute; inset: 0; }
+.xr-scale { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 11px; color: var(--dim); }
+.xr-scale i { flex: 0 1 180px; height: 8px; border-radius: 4px; background: linear-gradient(in oklab to right, #e66767, #383835, #3987e5); }
+.xr-examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; }
+.xr-mini .board { --sq: 22px; }
+.xr-example { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.xr-head { display: flex; align-items: center; gap: 16px; margin: 20px 0 6px; }
+.xr-head h2 { font-size: 15px; margin: 0; font-weight: 600; }
+.xr-net { margin-top: 12px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.xr-list { max-height: 620px; }
+.xr tr.on { background: var(--panel-2); }
+@media (max-width: 900px) {
+  .xr-position, .xr-atlas, .xr-net { grid-template-columns: minmax(0, 1fr); }
+}
+.xr-mini .coord { display: none; }
+
+/* -- training -------------------------------------------------------------- */
+.gym > .card, .gym > .grid { margin-bottom: 14px; }
+.gym-intro { max-width: 68ch; }
+.gym-intro ol { padding-left: 20px; }
+.gym-intro li { margin-bottom: 4px; }
+.gym .gym-lead { font-size: 16px; margin: 0 0 10px; }
+.gym .gym-next .sub { margin-top: 10px; }
+.gym-h { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+.gym-side { min-height: 260px; }
+.gym-side h1 { font-size: 19px; margin: 2px 0 10px; font-weight: 600; }
+.gym-panel p { margin: 0 0 9px; }
+.gym-panel .gym-result { font-size: 16px; }
+.gym-side .row { margin-top: 14px; }
+
+/* Seven tabs and "More" do not fit one phone row, and the strip cannot scroll
+   sideways without clipping the open menu, so it takes a second row. */
+@media (max-width: 480px) {
+  nav.tabs { flex-wrap: wrap; min-width: 0; }
+  nav.tabs .menu-body { left: 0; right: auto; }
+}

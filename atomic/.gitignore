@@ -4,6 +4,9 @@ data/*.nnue
 data/*.pt
 data/*.sqlite
 data/dumps/
+# Built from your own games by trainer.atlas and trainer.netconcepts.
+data/hotspots.json
+data/net_concepts.json
 # Optional Lichess OAuth token; never commit it.
 data/lichess_token
 

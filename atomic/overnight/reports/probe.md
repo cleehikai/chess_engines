@@ -1,5 +1,10 @@
 # NNUE concept probes
 
+> **Withdrawn.** This measured `data/nnue.pt`, a home-made *standard-chess* net
+> that has since been deleted, not Fairy-Stockfish's `atomic.nnue`. Nothing here
+> describes the atomic engine. See [`fsf-probe.md`](fsf-probe.md) for the same
+> question asked of the right net.
+
 Status: exploratory. Probe directions show **decodability**, not that the net uses a concept the way a human does.
 
 ## Provenance

@@ -20,7 +20,17 @@ import chess.variant
 import pytest
 
 from lab import tablebase
-from trainer import difficulty, dump, endgames, generate, mine, puzzles, store, themes
+from trainer import (
+    difficulty,
+    dump,
+    endgames,
+    generate,
+    mine,
+    puzzles,
+    saves,
+    store,
+    themes,
+)
 
 #: Black has just played ...Ne4?? and Qxf7 explodes the king on e8. Used
 #: wherever a test needs a real, legal, one-move atomic win.
@@ -734,3 +744,112 @@ def test_an_unrated_puzzle_cannot_score_the_player(tmp_path):
     with store.open_db(tmp_path / "t.sqlite") as db:
         assert puzzles.update_player_rating(db, _puzzle(), won=True) is None
         assert puzzles.player_profile(db)["games"] == 0
+
+
+# -- puzzles you missed or set aside ---------------------------------------
+
+
+def _three(db):
+    found = [
+        _puzzle(themes=["quiet"]),
+        _puzzle(solution=["a1a8"], solution_san=["Qa8"], themes=["quiet", "long"]),
+        _puzzle(solution=["a1a6"], solution_san=["Qa6"], source="reference"),
+    ]
+    puzzles.save(db, found)
+    return [puzzle.id for puzzle in found]
+
+
+def test_saves_survive_the_corpus_being_cleared_and_rebuilt(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, *_ = _three(db)
+        saves.put(db, one, "learned", "the king may not take")
+        puzzles.clear(db)
+        assert saves.counts(db)["learned"] == 0     # nothing to train just now
+        _three(db)
+        assert saves.of(db, one) == {"learned": "the king may not take"}
+        assert saves.counts(db)["learned"] == 1
+
+
+def test_a_saved_queue_holds_only_that_kind_and_type(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, two, three = _three(db)
+        saves.put(db, one, "unfamiliar", "quiet")
+        saves.put(db, two, "unfamiliar")
+        saves.put(db, three, "learned")
+
+        def queue(**kwargs):
+            return {p.id for p in puzzles.search(db, puzzles.Filter(**kwargs))}
+
+        assert queue(saved="unfamiliar") == {one, two}
+        assert queue(saved="unfamiliar", saved_type="quiet") == {one}
+        assert queue(saved="unfamiliar", saved_type=saves.UNSORTED) == {two}
+        # Reference material is opt-in, and saving it is opting in.
+        assert queue(saved="learned") == {three}
+
+        saves.put(db, two, "unfamiliar", "  my   own type ")
+        assert [row["type"] for row in saves.types(db)] == ["my own type", "quiet"]
+        saves.remove(db, two, "unfamiliar")
+        assert queue(saved="unfamiliar") == {one}
+        with pytest.raises(ValueError):
+            saves.put(db, one, "favourite")
+
+
+def test_a_type_counts_as_solved_only_after_you_saved_it(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, *_ = _three(db)
+        puzzles.record_attempt(db, one, solved=True)
+        saves.put(db, one, "unfamiliar", "quiet")
+        db.execute("UPDATE puzzle_attempts SET at = at - 60")
+        assert saves.types(db) == [{"type": "quiet", "count": 1, "solved": 0}]
+        db.execute("UPDATE puzzle_saves SET saved_at = saved_at - 30")
+        puzzles.record_attempt(db, one, solved=True)
+        assert saves.types(db)[0]["solved"] == 1
+
+
+def test_missed_counts_match_the_queues_they_open(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        for puzzle_id in _three(db):
+            puzzles.record_attempt(db, puzzle_id, solved=False, wrong=1)
+        missed = puzzles.missed(db)
+        assert missed["total"] == puzzles.count(db, puzzles.Filter(failed=True)) == 3
+        for group in missed["themes"]:
+            spec = puzzles.Filter(failed=True, theme=group["key"])
+            assert group["count"] == puzzles.count(db, spec)
+
+
+def test_fixing_a_miss_moves_the_second_ring_and_not_the_first(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, two, _ = _three(db)
+        for puzzle_id in (one, two):
+            puzzles.record_attempt(db, puzzle_id, solved=False, wrong=1)
+        puzzles.record_attempt(db, one, solved=True)
+        report = puzzles.improvement(db)
+        quiet = next(s for s in report["themes"] if s["key"] == "quiet")
+        assert (quiet["rate"], quiet["cleared_rate"]) == (0.0, 50.0)
+        assert report["missed"]["total"] == 1
+
+
+def test_a_period_narrows_the_rates_but_not_the_to_do_list(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, two, _ = _three(db)
+        puzzles.record_attempt(db, one, solved=False, wrong=1)
+        db.execute("UPDATE puzzle_attempts SET at = at - 40 * 86400")
+        # A retry this week does not make an old puzzle a new one.
+        puzzles.record_attempt(db, one, solved=False, wrong=1)
+        puzzles.record_attempt(db, two, solved=True)
+        report = puzzles.improvement(db, days=30)
+        assert (report["overall"]["seen"], report["overall"]["solved"]) == (1, 1)
+        assert report["missed"]["total"] == 1
+
+
+def test_the_review_order_starts_with_what_you_saw_longest_ago(tmp_path):
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        one, two, _ = _three(db)
+        for age, puzzle_id in ((1, one), (9, two)):
+            puzzles.record_attempt(db, puzzle_id, solved=True)
+            saves.put(db, puzzle_id, "learned")
+            db.execute("UPDATE puzzle_attempts SET at = at - ? WHERE puzzle_id = ?",
+                       (age * 86400, puzzle_id))
+        queue = puzzles.search(db, puzzles.Filter(saved="learned", order="stale"))
+        assert [p.id for p in queue] == [two, one]
+        assert [row["id"] for row in saves.learned(db)] == [two, one]

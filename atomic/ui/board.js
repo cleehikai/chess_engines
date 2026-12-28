@@ -244,6 +244,7 @@ export class Board {
       sq.classList.remove(
         "mark-right", "mark-wrong", "mark-hint",
         "mark-fuse", "mark-intruder", "mark-ring", "mark-zone",
+        "mark-heat1", "mark-heat2", "mark-heat3", "mark-against",
       );
       const kind = this.marks[sq.dataset.square];
       if (kind) sq.classList.add("mark-" + kind);

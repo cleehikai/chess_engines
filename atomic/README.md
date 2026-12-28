@@ -69,6 +69,10 @@ py -3.13 -m trainer.cli puzzles mine          # scrape them from rated Lichess g
 py -3.13 -m trainer.cli puzzles endgames      # exact ones, from the atomic tablebase
 py -3.13 -m trainer.cli puzzles themes        # do the theme detectors distinguish anything?
 py -3.13 -m trainer.cli puzzles rate          # measure difficulty on the calibrated ladder
+
+py -3.13 -m trainer.atlas                     # X-ray tab: where best moves land (about 15 s)
+py -3.13 -m trainer.gym_bank                  # Training tab: find positions (about an hour, resumable)
+py -3.13 -m trainer.netconcepts               # X-ray tab: inside the net (about 4 min, needs torch)
 py -3.13 -m trainer.cli puzzles ratings       # the corpus by difficulty, and how you do on it
 py -3.13 -m trainer.cli serve                 # the whole thing in a browser
 ```

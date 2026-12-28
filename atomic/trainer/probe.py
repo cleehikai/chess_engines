@@ -1,5 +1,9 @@
 """Linear probes on the NNUE accumulator for atomic concepts.
 
+Retired: its `--fit` run needs `data/nnue.pt`, a standard-chess net that is no
+longer in the repo and never described the atomic engine. `netconcepts.py` asks
+these questions of `atomic.nnue`. The NumPy helpers here are still used.
+
 This is the exploratory P3.2 layer of `docs/explainability-research.md` §5: does
 the net's 256-wide per-perspective feature-transformer state *encode* atomic
 concepts, and can a probe direction move the evaluation? It answers only those

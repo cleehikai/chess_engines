@@ -1043,6 +1043,48 @@ always have done, since "endgame, tablebase, one move" narrows a search you are
 meant to be doing yourself. What is on screen while you think is a board, a
 goal, and one sentence.
 
+### X-ray: why the engine wants a move
+
+Spec: [`docs/engine-xray-spec.md`](docs/engine-xray-spec.md). `fsfnet.py` reads
+`atomic.nnue` into NumPy and matches the engine's own `eval` table. On top of
+it: piece-removal attribution, free moves and standing ideas, and a
+pattern-or-calculation verdict (`xray.py`); the hotspot atlas (`atlas.py`); and
+probes plus a sparse autoencoder (`netconcepts.py`).
+
+- Hotspots replicate: log-lift over cells correlates 0.92 between two halves of
+  the games for quiet moves, 0.89 for captures, 0.80 for checks (27 cells).
+- The net reads a king-ring fuse at AUC 0.86, against 0.73 for random weights.
+  Game phase reads at 0.99 on both, so that one is not learned.
+- Of 1,024 autoencoder features, 546 recur under a second seed and 18 of those
+  also move the evaluation clearly more than a random edit. None matches a
+  concept we have a name for.
+- The earlier `probe.md` measured a standard-chess net and is withdrawn.
+- python-chess's atomic `status()` does not report the side not to move being
+  in check. `xray._leaves_check` tests it directly.
+
+- The first "weak spots" list was wrong: it counted equally good moves as misses
+  and had no comparison. Against opponents in the same games, on clear chances
+  only, you find 63% of quiet moves and they find 65% (no real difference). No
+  piece or square stands out beyond luck.
+
+### Training: does any of this improve play?
+
+Spec: [`docs/training-spec.md`](docs/training-spec.md). `gym_bank.py` takes
+positions with one clearly best move from strangers' games in the dumps;
+`gym.py` runs checkups and practice; the Training tab shows both. Three of six
+move families, chosen by coin toss, are practised and the other three only
+tested, so general improvement is not credited to the practice.
+
+- The bank holds 973 positions from as many games: eight checkups of 30, the
+  rest for practice. The strangers (1700+) found the best move 71% of the time.
+- Re-searched at 8M nodes, 60 of 60 sampled positions kept the same best move,
+  59 of them still by 5 win% or more.
+- A test caught the checkup dealer giving checkup 1 the spare easy positions
+  from every family, which would have inflated the "before" score.
+- No answers yet, so there is still no evidence either way. The deciding
+  measure needs 150 clear chances per group from new games (roughly 200 to 300
+  games), and would only show a gain of about 16 points or more.
+
 ## Next
 
 1. **M2 — NNUE distilled from FSF.** The 2x2 above makes a falsifiable

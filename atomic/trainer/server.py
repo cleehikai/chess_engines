@@ -52,6 +52,7 @@ from lab.server import UI_DIR, EngineHolder, _board_from, _levels, _state
 
 from . import (
     analysis,
+    atlas,
     book,
     concepts,
     difficulty,
@@ -59,19 +60,24 @@ from . import (
     explain,
     focus,
     generate,
+    gym,
+    gym_bank,
     insight,
     jobs,
     mine,
+    netconcepts,
     openings,
     puzzles,
     repertoire,
     review,
+    saves,
     store,
     styles,
     themes,
     top,
     traps,
     winrate,
+    xray,
 )
 
 #: Evaluation budget for the "why was my move wrong" button. Deliberately much
@@ -308,6 +314,8 @@ class Api:
             unsolved=one("unsolved") == "1",
             unseen=one("unseen") == "1",
             failed=one("failed") == "1",
+            saved=one("saved"),
+            saved_type=one("type"),
             limit=min(int(one("limit") or 60), 500),
             order=one("order") or "recent",
         )
@@ -331,6 +339,7 @@ class Api:
             "total": puzzles.count(db, spec),
             "rated": rated_queue,
             "profile": profile,
+            "shelf": self._shelf(db),
             "puzzles": [
                 {
                     **puzzle.public(),
@@ -340,6 +349,26 @@ class Api:
                 for puzzle in found
             ],
         }
+
+    @staticmethod
+    def _shelf(db: sqlite3.Connection) -> dict[str, Any]:
+        """How many puzzles wait in each of your own queues."""
+        return {
+            "missed": puzzles.count(db, puzzles.Filter(failed=True)),
+            **saves.counts(db),
+            "types": [row["type"] for row in saves.types(db) if row["type"] != saves.UNSORTED],
+        }
+
+    def puzzle_save(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Set a puzzle aside, relabel it, or (`on` false) let it go."""
+        puzzle_id, kind = str(payload["id"]), str(payload.get("kind"))
+        if puzzles.get(db, puzzle_id) is None:
+            raise KeyError(f"no puzzle {puzzle_id}")
+        if payload.get("on", True):
+            saves.put(db, puzzle_id, kind, str(payload.get("label") or ""))
+        else:
+            saves.remove(db, puzzle_id, kind)
+        return {"saves": saves.of(db, puzzle_id), "shelf": self._shelf(db)}
 
     def puzzle(self, db: sqlite3.Connection, puzzle_id: str) -> dict:
         puzzle = puzzles.get(db, puzzle_id)
@@ -361,6 +390,7 @@ class Api:
         payload["attempts"] = len(attempts)
         payload["solved_before"] = any(row["solved"] for row in attempts)
         payload["history"] = self._history(db, puzzle)
+        payload["saves"] = saves.of(db, puzzle_id)
         return payload
 
     @staticmethod
@@ -435,6 +465,13 @@ class Api:
             board.push(chess.Move.from_uci(played))
 
         if uci != puzzle.solution[index]:
+            if self._also_wins(puzzle, board, index, uci):
+                return {
+                    "correct": False,
+                    "also_good": True,
+                    "index": index,
+                    "played": {"uci": uci, "san": board.san(chess.Move.from_uci(uci))},
+                }
             return {
                 "correct": False,
                 "index": index,
@@ -461,6 +498,21 @@ class Api:
         if result["done"]:
             result["solution"] = puzzle.reveal()
         return result
+
+    @staticmethod
+    def _also_wins(
+        puzzle: puzzles.Puzzle, board: chess.variant.AtomicBoard,
+        index: int, uci: str,
+    ) -> bool:
+        """A sound move that is not the stored one must not cost rating."""
+        move = chess.Move.from_uci(uci)
+        if move not in board.legal_moves:
+            return False
+        if puzzles.also_good(puzzle, index, uci):
+            return True
+        after = board.copy(stack=False)
+        after.push(move)
+        return after.is_variant_loss() or after.is_checkmate()
 
     def _wrong_move(
         self,
@@ -549,33 +601,47 @@ class Api:
         return {**puzzle.reveal(), "states": states}
 
     def puzzle_attempt(self, db: sqlite3.Connection, payload: dict) -> dict:
+        """Log a go at a puzzle, scored the way Lichess scores one.
+
+        The page calls this at the *first* mistake, or at a clean solve, so the
+        first mistake is the loss and nothing after it can undo that. A second
+        call carrying `attempt` only fills in the totals. A hint taken before
+        any mistake, or a puzzle tried before, makes the go casual.
+        """
         puzzle_id_ = str(payload["id"])
         solved = bool(payload.get("solved"))
         hints = int(payload.get("hints", 0))
-        puzzles.record_attempt(
-            db,
-            puzzle_id_,
-            solved=solved,
-            hints=hints,
-            wrong=int(payload.get("wrong", 0)),
-            ms=payload.get("ms"),
-        )
-        # A hint makes an attempt practice, not a rating result. `won` is
-        # separate from `solved`: a puzzle solved after a wrong try still counts
-        # as won for rating, while `solved` stays the stricter unaided flag the
-        # corpora and improvement report are built on.
-        change = None
-        if bool(payload.get("rated")) and hints == 0:
+        totals = {
+            "hints": hints, "wrong": int(payload.get("wrong", 0)),
+            "ms": payload.get("ms"),
+        }
+        change = reason = None
+        attempt = payload.get("attempt")
+        if attempt is not None:
+            attempt = int(attempt)
+            puzzles.finish_attempt(db, attempt, puzzle_id_, **totals)
+        else:
             puzzle = puzzles.get(db, puzzle_id_)
             if puzzle is None:
                 raise KeyError(f"no puzzle {puzzle_id_}")
-            change = puzzles.update_player_rating(
-                db, puzzle, won=bool(payload.get("won", solved))
-            )
+            seen = puzzles.attempted(db, puzzle_id_)
+            attempt = puzzles.record_attempt(db, puzzle_id_, solved=solved, **totals)
+            if payload.get("rated"):
+                if hints:
+                    reason = "a hint was used"
+                elif seen:
+                    reason = "you have tried this puzzle before"
+                else:
+                    change = puzzles.update_player_rating(db, puzzle, won=solved)
+                    if change is None:
+                        reason = "this puzzle has no measured rating"
         return {
             "ok": True,
+            "attempt": attempt,
+            "reason": reason,
             "profile": puzzles.player_profile(db),
             "change": change,
+            "shelf": self._shelf(db),
         }
 
     def puzzle_rating_reset(self, db: sqlite3.Connection) -> dict:
@@ -1297,6 +1363,68 @@ class Api:
             )
         return out
 
+    # -- X-ray (docs/engine-xray-spec.md) ----------------------------------
+
+    def xray_why(self, payload: dict) -> dict:
+        """Which pieces a move depends on. Without `uci`, the engine's own move."""
+        board, _ = xray.parse(str(payload["fen"]))
+        uci = str(payload.get("uci") or xray.best_move(board).uci())
+        return xray.why(board.fen(), uci, str(payload.get("layer") or "net"))
+
+    def xray_plans(self, payload: dict) -> dict:
+        return xray.plans(xray.parse(str(payload["fen"]))[0].fen())
+
+    def xray_split(self, payload: dict) -> dict:
+        return xray.split(xray.parse(str(payload["fen"]))[0].fen())
+
+    @staticmethod
+    def atlas(query: dict[str, list[str]]) -> dict:
+        data = atlas.load()
+        if data is None:
+            return {"built": False}
+        chosen = {name: query[name][0] for name in ("kind", "piece", "phase", "shelter")
+                  if query.get(name)}
+        return {"built": True, **atlas.view(data, **chosen),
+                "blind_spots": atlas.blind_spots(data),
+                "families": atlas.families(data), "standing": data["standing"]}
+
+    @staticmethod
+    def concepts() -> dict:
+        data = netconcepts.load()
+        return {"built": False} if data is None else {"built": True, **data}
+
+    # -- training (docs/training-spec.md) ----------------------------------
+
+    @staticmethod
+    def gym_overview(db: sqlite3.Connection) -> dict:
+        with gym_bank.open_gym() as own:
+            return gym.overview(own, db)
+
+    @staticmethod
+    def gym_misses() -> dict:
+        with gym_bank.open_gym() as own:
+            return {"items": gym.misses(own)}
+
+    @staticmethod
+    def gym_begin() -> dict:
+        with gym_bank.open_gym() as own:
+            gym.begin(own)
+        return {"started": True}
+
+    @staticmethod
+    def gym_next(payload: dict) -> dict:
+        with gym_bank.open_gym() as own:
+            item = gym.next_item(own, str(payload.get("mode")))
+        if not item["done"]:
+            item["state"] = _state(chess.variant.AtomicBoard(item["fen"]))
+        return item
+
+    @staticmethod
+    def gym_answer(payload: dict) -> dict:
+        with gym_bank.open_gym() as own:
+            return gym.answer(own, str(payload.get("mode")), str(payload.get("id")),
+                              payload.get("uci") or None, payload.get("ms"))
+
     def style(self, db: sqlite3.Connection, payload: dict) -> dict:
         """Moves with a chosen character instead of the engine's favourites."""
         board = chess.variant.AtomicBoard(str(payload["fen"]))
@@ -1401,8 +1529,8 @@ class Api:
 
     # -- improvement -------------------------------------------------------
 
-    def improvement(self, db: sqlite3.Connection) -> dict:
-        report = puzzles.improvement(db)
+    def improvement(self, db: sqlite3.Connection, query: dict[str, list[str]]) -> dict:
+        report = puzzles.improvement(db, float((query.get("days") or ["0"])[0]))
         report["catalog"] = themes.CATALOG
         return report
 
@@ -1489,7 +1617,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, route: str, query: dict[str, list[str]]) -> Any:
         api = self.api
+        if route == "/api/atlas":
+            return api.atlas(query)
+        if route == "/api/concepts":
+            return api.concepts()
+        if route == "/api/gym/misses":
+            return api.gym_misses()
         with store.open_db() as db:
+            if route == "/api/gym":
+                return api.gym_overview(db)
             if route == "/api/summary":
                 return api.summary(db)
             if route == "/api/puzzles":
@@ -1520,7 +1656,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError(f"no such colour: {color}")
                 return api.repertoire_view(db, color)
             if route == "/api/improvement":
-                return api.improvement(db)
+                return api.improvement(db, query)
             if route == "/api/jobs":
                 return api.job_list(db)
             if route.startswith("/api/job/"):
@@ -1570,6 +1706,18 @@ class Handler(BaseHTTPRequestHandler):
             return api.move(payload)
         if route == "/api/engine":
             return api.engine_move(payload)
+        if route == "/api/gym/begin":
+            return api.gym_begin()
+        if route == "/api/gym/next":
+            return api.gym_next(payload)
+        if route == "/api/gym/answer":
+            return api.gym_answer(payload)
+        if route == "/api/xray":
+            return api.xray_why(payload)
+        if route == "/api/xray/plans":
+            return api.xray_plans(payload)
+        if route == "/api/xray/split":
+            return api.xray_split(payload)
         # Jobs live in the process, not the database.
         if route == "/api/jobs/start":
             return api.job_start(payload)
@@ -1585,6 +1733,8 @@ class Handler(BaseHTTPRequestHandler):
                 return api.puzzle_solution(db, self._id(str(payload["id"])))
             if route == "/api/puzzle/attempt":
                 return api.puzzle_attempt(db, payload)
+            if route == "/api/puzzle/save":
+                return api.puzzle_save(db, payload)
             if route == "/api/puzzle/rating/reset":
                 return api.puzzle_rating_reset(db)
             if route == "/api/evaluate":
@@ -1657,6 +1807,7 @@ def serve(host: str = "127.0.0.1", port: int = 8771, open_browser: bool = True) 
         print("\nstopped")
     finally:
         httpd.server_close()
+        xray.ENGINES.close()
         analysis.LIVE.close()   # or Ctrl-C never returns; see LiveEngines.close
         Handler.api.fsf.close()   # same reason: a live engine holds the exit
     return 0

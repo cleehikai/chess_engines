@@ -33,7 +33,7 @@ from lab import config
 
 DB_PATH: Path = config.DATA / "trainer.sqlite"
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -348,6 +348,17 @@ CREATE TABLE IF NOT EXISTS puzzle_attempts (
 
 CREATE INDEX IF NOT EXISTS puzzle_attempts_puzzle ON puzzle_attempts(puzzle_id, at);
 
+-- Puzzles you set aside yourself (see `saves.py`). Authored, like the solve
+-- history above: regenerating the corpus or a later migration must never drop
+-- it. `label` is the type for 'unfamiliar' and your note for 'learned'.
+CREATE TABLE IF NOT EXISTS puzzle_saves (
+    puzzle_id TEXT NOT NULL,
+    kind      TEXT NOT NULL,      -- unfamiliar / learned
+    label     TEXT NOT NULL DEFAULT '',
+    saved_at  REAL NOT NULL,
+    PRIMARY KEY (puzzle_id, kind)
+);
+
 -- Measured difficulty: the rating of the weakest calibrated engine level that
 -- finds the whole solution line (`difficulty.py`, plan §5).
 --
@@ -586,6 +597,8 @@ def _migrate(db: sqlite3.Connection) -> None:
     # and may never be dropped by a later migration.
     # v12 -> v13 added `focus_positions` (the Improve tab), which `_SCHEMA`
     # creates on the way in. Authored; never drop it.
+    # v13 -> v14 added `puzzle_saves`, which `_SCHEMA` creates on the way in.
+    # Authored; never drop it.
     set_meta(db, "schema_version", str(SCHEMA_VERSION))
 
 
