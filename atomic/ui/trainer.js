@@ -15,6 +15,7 @@ import { Board, staticState } from "/board.js";
 import { viewAnalysis } from "/analysis.js";
 import { viewXray } from "/xray.js";
 import { viewGym } from "/gym.js";
+import { radar } from "/radar.js";
 
 /* ---------- plumbing ---------- */
 
@@ -93,11 +94,11 @@ const ROUTES = [
   ["analysis", "Analysis", (q) => viewAnalysis(q, {
     el, api, go, toast, evalGraph, improveButton, onLeave: (fn) => { teardown = fn; },
   })],
-  ["train", "Training", (q) => viewGym(q, { el, api, go, toast, onLeave: (fn) => { teardown = fn; } })],
+  ["train", "Training", (q) => viewGym(q, { el, api, go, toast, beside: openBeside, onLeave: (fn) => { teardown = fn; } })],
   ["xray", "X-ray", (q) => viewXray(q, { el, api, go, toast, onLeave: (fn) => { teardown = fn; } })],
   ["dashboard", "Overview", () => viewDashboard()],
   ["puzzles", "Puzzles", (q) => viewPuzzles(q)],
-  ["improve", "Improvement", () => viewImprove()],
+  ["improve", "Improvement", (q) => viewImprove(q)],
   ["games", "Games", () => viewGames()],
   ["review", "Review", (q) => viewReview(q)],
   ["play", "Play", (q) => viewPlay(q)],
@@ -170,6 +171,80 @@ async function route() {
     main.textContent = "";
     main.append(empty(`Could not load this view: ${error.message}`));
   }
+}
+
+/* Analysis and X-ray on top of the page you are on, with a way back.
+ *
+ * The page underneath is hidden, not rebuilt, so a round or a puzzle is exactly
+ * where you left it. The browser's own Back button closes it too.
+ * `start` is {fen, side, uci}; `back` is the label of the button. */
+function openBeside(name, start, back) {
+  const main = $("#view");
+  const under = [...main.children];
+  const wore = document.body.className;
+  const scroll = window.scrollY;
+  const leave = teardown;
+  let inner = null, ticket = 0, open = name, at = start.fen;
+
+  const tabs = el("div", { class: "chips" });
+  const reset = el("button", { class: "ghost", onClick: () => show(open, start) }, "Starting position");
+  const slot = el("div", {});
+  const bench = el("div", { class: "beside" },
+    el("div", { class: "beside-bar" },
+      el("button", { class: "primary", onClick: () => history.back() }, `← ${back}`), tabs, reset),
+    slot);
+
+  const paint = () => {
+    reset.hidden = at === start.fen;
+    tabs.replaceChildren(...[["analysis", "Analysis"], ["xray", "X-ray"]].map(([key, label]) => el("button", {
+      class: `chip${key === open ? " on" : ""}`, "aria-pressed": String(key === open),
+      onClick: () => (key === open ? null
+        : show(key, at === start.fen ? start : { fen: at, side: start.side })),
+    }, label)));
+  };
+  const clear = () => { ticket += 1; inner?.(); inner = null; };
+
+  async function show(which, query) {
+    clear();
+    const mine = ticket;
+    open = which;
+    at = query.fen;
+    document.body.className = "";
+    document.body.classList.add("has-beside");
+    paint();
+    slot.replaceChildren(el("div", { class: "spinner" }, "loading…"));
+    const given = new URLSearchParams(Object.entries(query).filter(([, value]) => value));
+    const ctx = {
+      el, api, toast, evalGraph, improveButton, beside: true,
+      onLeave: (fn) => { if (mine === ticket) inner = fn; else fn(); },
+      onPosition: (fen) => { if (mine === ticket && fen !== at) { at = fen; paint(); } },
+      go: (to, next = {}) => (next.fen && (to === "analysis" || to === "xray")
+        ? show(to, { side: start.side, ...next }) : go(to, next)),
+    };
+    try {
+      const node = await (which === "xray" ? viewXray : viewAnalysis)(given, ctx);
+      if (mine === ticket) slot.replaceChildren(node);
+    } catch (error) {
+      if (mine === ticket) slot.replaceChildren(empty(`Could not open this: ${error.message}`));
+    }
+  }
+
+  const close = () => {
+    clear();
+    window.removeEventListener("popstate", close);
+    bench.remove();
+    under.forEach((node) => { node.hidden = false; });
+    document.body.className = wore;
+    teardown = leave;
+    window.scrollTo(0, scroll);
+  };
+  teardown = () => { close(); document.body.className = ""; leave?.(); };
+  history.pushState(null, "", location.href);
+  window.addEventListener("popstate", close);
+  under.forEach((node) => { node.hidden = true; });
+  main.append(bench);
+  window.scrollTo(0, 0);
+  show(name, start);
 }
 
 /* ---------- shared pieces ---------- */
@@ -407,6 +482,7 @@ const FILTERS = [
   ["band", "Difficulty", BANDS],
   ["order", "Order", [["recent", "newest"], ["random", "random"],
                       ["easiest", "easiest first"], ["hardest", "hardest first"],
+                      ["stale", "longest since you tried it"],
                       ["shortest", "shortest first"], ["longest", "longest first"]]],
 ];
 
@@ -424,20 +500,23 @@ async function viewPuzzles(query) {
     // a queue that hands back puzzles you have already sat through is a queue
     // you stop trusting. The redo queue is the `failed` chip, deliberately a
     // separate and explicit request.
-    unseen: query.get("unseen") !== "0" && query.get("failed") !== "1",
+    unseen: query.get("unseen") !== "0" && query.get("failed") !== "1" && !query.get("saved"),
     failed: query.get("failed") === "1",
+    saved: query.get("saved") || "",        // "unfamiliar" or "learned"
+    type: query.get("type") || "",          // one of your unfamiliar types
     game: query.get("game") || "",
     band: query.get("band") || "",
     // The reference pool is opt-in even when the source filter says "any".
     reference: query.get("reference") === "1",
     // The URL wins when it says something; otherwise the last choice sticks
-    // across a trip to another tab or a reload.
+    // across a trip to another tab or a reload. Not for a queue of your own:
+    // a rating band would quietly drop most of what you missed or saved.
     rated: query.get("rated") === null
-      ? localStorage.getItem("atomic.puzzle.rated") === "1"
+      ? !query.get("failed") && !query.get("saved") && localStorage.getItem("atomic.puzzle.rated") === "1"
       : query.get("rated") === "1",
   };
   const params = new URLSearchParams({ limit: "200", order: filters.order });
-  for (const key of ["theme", "source", "phase", "motive", "game"]) {
+  for (const key of ["theme", "source", "phase", "motive", "game", "saved", "type"]) {
     if (filters[key]) params.set(key, filters[key]);
   }
   if (filters.band) {
@@ -453,6 +532,9 @@ async function viewPuzzles(query) {
   if (filters.reference) params.set("reference", "1");
 
   const listing = await api("/api/puzzles?" + params.toString());
+  // Asked for one puzzle by name: it goes first and the queue follows.
+  const first = query.get("puzzle");
+  if (first) listing.puzzles = [{ id: first }, ...listing.puzzles.filter((p) => p.id !== first)];
   const wrap = el("div", {});
 
   /* The filter bar, collapsed.
@@ -521,7 +603,13 @@ async function viewPuzzles(query) {
         // no-repeats default off.
         unseen: filters.failed ? "1" : "0",
       }),
-    }, "failed before"),
+    }, "missed"),
+    filters.saved
+      ? el("span", {
+          class: "chip on",
+          onClick: () => go("puzzles", { ...asQuery(filters), saved: "", type: "", unseen: "" }),
+        }, `${savedLabel(filters)} ✕`)
+      : null,
     filters.theme || filters.game
       ? el("span", { class: "chip on", onClick: () => go("puzzles", { order: filters.order }) },
           `clear ${filters.theme || "game " + filters.game} ✕`)
@@ -556,10 +644,15 @@ async function viewPuzzles(query) {
   if (!listing.puzzles.length) {
     wrap.append(
       puzzleHeader(null, listing),
+      shelfCard(listing.shelf).node,
       controls,
       el("div", { style: "margin-top:14px" },
         empty("No puzzles match these filters.",
-          filters.rated
+          filters.saved
+            ? "Save puzzles from the panel beside the board and they collect here."
+            : filters.failed
+            ? "Nothing missed here is still waiting. Solving one unaided takes it off this list."
+            : filters.rated
             ? "No unseen puzzles are this close to your rating. Turn rated off, "
               + "turn new-only off, or generate more puzzles."
             : filters.unseen
@@ -572,7 +665,7 @@ async function viewPuzzles(query) {
     return wrap;
   }
 
-  const session = new PuzzleSession(listing.puzzles, filters, listing.profile);
+  const session = new PuzzleSession(listing.puzzles, filters, listing.profile, listing.shelf);
   // The queue settings live in the left panel, the way Lichess keeps puzzle
   // information there, rather than in a stack of bars above the board. The
   // board view then owns the viewport instead of sharing it with the filters.
@@ -638,7 +731,8 @@ function describeFilters(filters, listing) {
   if (filters.mine) parts.push("my side only");
   if (filters.unseen) parts.push("new only");
   if (filters.unsolved) parts.push("unsolved only");
-  if (filters.failed) parts.push("failed before");
+  if (filters.failed) parts.push("missed");
+  if (filters.saved) parts.push(savedLabel(filters));
   if (filters.rated) parts.push("rated around you");
   if (filters.reference) parts.push("top players included");
   return parts.join(" · ");
@@ -654,9 +748,33 @@ function asQuery(filters) {
     // round trip through the hash; `go` drops empty values.
     unseen: filters.unseen ? "" : "0",
     failed: filters.failed ? "1" : "",
+    saved: filters.saved, type: filters.type,
     rated: filters.rated ? "1" : "",
     reference: filters.reference ? "1" : "",
   };
+}
+
+function savedLabel(filters) {
+  if (filters.saved === "learned") return "to review";
+  return filters.type ? `unfamiliar: ${filters.type}` : "unfamiliar";
+}
+
+const QUEUES = {
+  missed: { failed: "1", order: "stale" },
+  unfamiliar: { saved: "unfamiliar", order: "stale" },
+  learned: { saved: "learned", order: "stale" },
+};
+
+/* The three queues you make yourself, and the way to the circle. */
+function shelfCard(shelf) {
+  const row = el("div", { class: "chips" });
+  const show = (now) => row.replaceChildren(
+    ...[["missed", "Missed"], ["unfamiliar", "Unfamiliar"], ["learned", "To review"]].map(([key, label]) =>
+      el("button", { class: "chip", disabled: !now[key], onClick: () => go("puzzles", QUEUES[key]) },
+        `${label} ${num(now[key])}`)),
+    el("button", { class: "chip", onClick: () => go("improve") }, "Strengths and weaknesses"));
+  show(shelf);
+  return { node: el("div", { class: "card tight" }, el("h2", {}, "Your puzzles"), row), show };
 }
 
 /* How each calibrated engine level did on this puzzle.
@@ -706,7 +824,7 @@ function difficultyProfile(verdict) {
  * Analysis is off until the puzzle is finished, for the obvious reason.
  */
 class PuzzleSession {
-  constructor(queue, filters, profile) {
+  constructor(queue, filters, profile, shelf) {
     this.queue = queue;
     this.filters = filters;
     this.profile = profile || { rating: 1500, games: 0, peak: 1500, window: 200 };
@@ -824,6 +942,13 @@ class PuzzleSession {
       el("div", { class: "rating-line" }, this.ratingValue, this.ratingReset),
       this.ratingNote,
       el("div", { class: "chips", style: "margin-top:8px" }, this.ratedButton));
+    this.shelf = shelfCard(shelf);
+    this.types = shelf.types;
+    this.saves = {};               // kind -> {on, label}, for this puzzle
+    this.saving = Promise.resolve();
+    this.saveBox = el("div", {});
+    this.saveCard = el("div", { class: "card tight puzzle-save" },
+      el("h2", {}, "Save this puzzle"), this.saveBox);
     this.keyboardCard = el("details", { class: "disclosure quiet" },
       el("summary", {}, "Keyboard"),
       el("p", { class: "sub", style: "margin-top:6px" },
@@ -833,15 +958,19 @@ class PuzzleSession {
         el("span", { class: "kbd" }, "S"), " solution · ",
         el("span", { class: "kbd" }, "N"), " next · ",
         el("span", { class: "kbd" }, "F"), " flip · ",
-        el("span", { class: "kbd" }, "A"), " analysis"));
+        el("span", { class: "kbd" }, "A"), " analysis · ",
+        el("span", { class: "kbd" }, "U"), " unfamiliar type · ",
+        el("span", { class: "kbd" }, "L"), " learned something"));
     this.side = el("aside", { class: "puzzle-side" },
       el("div", { class: "card puzzle-status" },
         el("div", { class: "puzzle-status-head" },
           el("h2", {}, "Puzzle"),
           el("div", { class: "row tight" }, this.backButton, this.counter)),
         this.progress),
-      this.ratingCard,
-      this.metaCard);
+      this.saveCard,
+      this.shelf.node,
+      this.metaCard,
+      this.ratingCard);
 
     this.movesCard = el("div", { class: "card tight puzzle-moves" },
       this.moveList);
@@ -867,6 +996,7 @@ class PuzzleSession {
 
     this.onKey = (event) => {
       if (event.target?.matches?.("input, select, textarea")) return;
+      if (this.node.closest("[hidden]")) return;    // under Analysis or X-ray
       // Held keys autorepeat. Stepping through a line that way is useful;
       // taking four hints because H was held a beat too long is not.
       if (event.repeat && !event.key.startsWith("Arrow")) return;
@@ -881,6 +1011,8 @@ class PuzzleSession {
         else if (key === "n") this.next();
         else if (key === "f") this.flip();
         else if (key === "a") this.toggleAnalysis();
+        else if (key === "u") this.toggleSave("unfamiliar");
+        else if (key === "l") this.toggleSave("learned");
         else return;
       }
       event.preventDefault();
@@ -922,6 +1054,8 @@ class PuzzleSession {
 
   async load() {
     const entry = this.queue[this.index];
+    // Two quick presses of Next start two loads; only the last may draw.
+    const load = this.loading = (this.loading || 0) + 1;
     clearTimeout(this.analysisTimer);
     this.analysisToken += 1;
     if (!entry) {
@@ -929,6 +1063,8 @@ class PuzzleSession {
       this.verdict.textContent = "That is the whole set.";
       this.instruction.textContent = "Change the filters, or generate more.";
       this.controls.textContent = "";
+      this.puzzle = null;
+      this.saveCard.hidden = true;
       this.nodes = [];
       this.board.setState(staticState("8/8/8/8/8/8/8/8 w - - 0 1"));
       this.moveList.textContent = "";
@@ -937,7 +1073,9 @@ class PuzzleSession {
       this.analysisCard.hidden = true;
       return;
     }
-    const puzzle = this.puzzle = await api(`/api/puzzle/${entry.id}`);
+    const puzzle = await api(`/api/puzzle/${entry.id}`);
+    if (load !== this.loading) return;
+    this.puzzle = puzzle;
     this.moveIndex = 0;
     this.hints = 0;
     this.hintLevel = 0;
@@ -965,6 +1103,10 @@ class PuzzleSession {
     this.ratingDelta.className = "rating-delta";
     this.ratingLine.textContent = "";
     this.ratingLine.className = "sub tiny rating-change";
+    this.saveCard.hidden = false;
+    this.saves = Object.fromEntries(Object.entries(puzzle.saves || {})
+      .map(([kind, label]) => [kind, { on: true, label }]));
+    this.renderSave();
     this.renderMeta();
     this.renderControls();
     this.lineBox.textContent = "";
@@ -1005,6 +1147,7 @@ class PuzzleSession {
       this.instruction.textContent =
         `${puzzle.solver === "white" ? "Black" : "White"} plays ${puzzle.setup_san}`;
       await new Promise((resolve) => setTimeout(resolve, 620));
+      if (load !== this.loading) return;
     }
     this.cursor = this.startIndex;
     this.board.setFrozen(false);
@@ -1194,8 +1337,89 @@ class PuzzleSession {
     );
     // `meta.append` is the DOM's, not `el`'s: a null child would be appended
     // as the text "null".
-    const profile = this.finished ? difficultyProfile(p.difficulty) : null;
+    if (!this.finished) return;
+    const profile = difficultyProfile(p.difficulty);
     if (profile) this.meta.append(profile);
+    this.meta.append(el("div", { class: "row", style: "margin-top:12px" },
+      ...[["analysis", "Full analysis"], ["xray", "X-ray"]].map(([name, label]) => el("button", {
+        onClick: () => openBeside(name, { fen: p.fen, side: p.solver }, "Back to the puzzle"),
+      }, label))));
+  }
+
+  /* ---- saving ---- */
+
+  /** Two buttons, and under a pressed one what it is saved as.
+   *
+   * The type and the note wait until the puzzle is over. Both say what the
+   * position is about, which is the very thing being asked.
+   */
+  renderSave() {
+    const button = (kind, label, title) => el("button", {
+      class: "chip" + (this.saves[kind]?.on ? " on" : ""), title,
+      "aria-pressed": String(!!this.saves[kind]?.on), onClick: () => this.toggleSave(kind),
+    }, label);
+    this.saveBox.replaceChildren(el("div", { class: "chips" },
+      button("unfamiliar", "Unfamiliar type", "A kind of position you do not know well yet (U)"),
+      button("learned", "Learned something", "Worth coming back to (L)")));
+    const { unfamiliar, learned } = this.saves;
+    if (!unfamiliar?.on && !learned?.on) return;
+    if (!this.finished) {
+      this.saveBox.append(el("p", { class: "sub" }, "Saved. Finish the puzzle to add the details."));
+      return;
+    }
+    if (unfamiliar?.on) {
+      const choices = [...new Set([...(this.puzzle.themes || []), ...this.types])];
+      const chips = el("div", { class: "chips" }, choices.map((type) => el("button", {
+        class: "chip" + (type === unfamiliar.label ? " on" : ""),
+        title: SUMMARY?.themes?.catalog?.[type] || "",
+        onClick: () => { this.save("unfamiliar", type); this.renderSave(); },
+      }, type)));
+      this.saveBox.append(el("label", { class: "field" }, "What type is it?"), chips,
+        this.saveInput("unfamiliar", "or name your own",
+          choices.includes(unfamiliar.label) ? "" : unfamiliar.label,
+          () => chips.querySelector(".on")?.classList.remove("on")));
+    }
+    if (learned?.on) {
+      this.saveBox.append(el("label", { class: "field" }, "What did you learn?"),
+        this.saveInput("learned", "a note to yourself (optional)", learned.label));
+    }
+  }
+
+  saveInput(kind, placeholder, value, after = () => {}) {
+    const input = el("input", { type: "text", placeholder, maxlength: 300, "aria-label": placeholder });
+    input.value = value;
+    input.addEventListener("change", () => {
+      // An emptied note is a decision; an emptied type box may just be unused.
+      if (kind === "unfamiliar" && !input.value.trim()) return;
+      this.save(kind, input.value.trim());
+      after();
+    });
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+    return input;
+  }
+
+  toggleSave(kind) {
+    if (!this.puzzle) return;
+    const was = this.saves[kind];
+    // The label is kept, so pressing twice by accident loses nothing.
+    this.save(kind, was?.label || "", !was?.on);
+    this.renderSave();
+  }
+
+  /** Remember locally, then tell the server, one save after another. */
+  save(kind, label, on = true) {
+    const id = this.puzzle.id;
+    const before = this.saves[kind];
+    this.saves[kind] = { on, label };
+    this.saving = this.saving.then(() => api("/api/puzzle/save", { id, kind, label, on })).then((result) => {
+      this.types = result.shelf.types;
+      this.shelf.show(result.shelf);
+    }).catch((error) => {
+      toast(`Not saved: ${error.message}`);
+      if (this.puzzle?.id !== id) return;
+      this.saves[kind] = before;
+      this.renderSave();
+    });
   }
 
   renderControls() {
@@ -1236,10 +1460,13 @@ class PuzzleSession {
     // A wrong move leaves the board alone and paints the square it landed on;
     // re-rendering underneath that would wipe the mark before it was seen.
     let rerender = true;
+    const puzzle = this.puzzle;    // Next can be pressed while the server answers
+    const load = this.loading;
     try {
       const result = await api("/api/puzzle/move", {
-        id: this.puzzle.id, index: this.moveIndex, move: uci,
+        id: puzzle.id, index: this.moveIndex, move: uci,
       });
+      if (load !== this.loading) return;
       if (result.also_good) {
         this.verdict.className = "verdict";
         this.verdict.textContent = `${result.played.san} works too.`;
@@ -1259,7 +1486,10 @@ class PuzzleSession {
           ? `That gives up ${played.loss.toFixed(0)} win% against the move that works.`
           : "Try again.";
         this.board.mark(uci.slice(2, 4), "wrong");
-        setTimeout(() => { this.board.clearMarks(); }, 900);
+        setTimeout(() => {
+          // By now the board may show something else, arrows included.
+          if (this.board.marks[uci.slice(2, 4)] === "wrong") this.board.clearMarks();
+        }, 900);
         return;
       }
       this.push({
@@ -1271,6 +1501,7 @@ class PuzzleSession {
       this.verdict.textContent = result.san + (result.done ? " — solved." : " — keep going.");
       if (result.reply) {
         await new Promise((resolve) => setTimeout(resolve, 420));
+        if (load !== this.loading) return;
         this.push({
           fen: result.reply.state.fen, san: result.reply.san, uci: result.reply.uci,
           state: result.reply.state, kind: "solution",
@@ -1286,7 +1517,8 @@ class PuzzleSession {
       toast(error.message);
     } finally {
       this.busy = false;
-      if (rerender) this.render();
+      if (load !== this.loading) { /* another puzzle has the board now */ }
+      else if (rerender) this.render();
       else this.board.setFrozen(false);
     }
   }
@@ -1349,7 +1581,9 @@ class PuzzleSession {
 
   async reveal() {
     if (this.finished) return;
+    const load = this.loading;
     const solution = await api("/api/puzzle/solution", { id: this.puzzle.id });
+    if (load !== this.loading || this.finished) return;
     // Rewind to the puzzle position and replace whatever was played with the
     // real line, one move at a time so the point is visible rather than stated.
     this.cursor = this.startIndex;
@@ -1358,7 +1592,7 @@ class PuzzleSession {
     const states = solution.states;
     let step = 0;
     const play = () => {
-      if (step >= states.length) return;
+      if (step >= states.length || load !== this.loading) return;
       this.push({
         fen: states[step].fen, san: solution.san[step], uci: solution.solution[step],
         state: states[step], kind: "solution",
@@ -1388,6 +1622,7 @@ class PuzzleSession {
     this.analysisCard.hidden = false;
     this.metaCard.hidden = false;   // where it came from, now that it can't narrow the search
     this.renderControls();
+    this.renderSave();     // the type and the note can be shown now
     this.renderMeta();     // the difficulty profile, now that it gives nothing away
     this.render();
   }
@@ -1455,6 +1690,7 @@ class PuzzleSession {
       ms: Date.now() - this.startedAt,
     }).then((result) => {
       const stillHere = this.puzzle?.id === id;
+      if (result.shelf) this.shelf.show(result.shelf);
       if (result.profile) this.showProfile(result.profile, result.change, stillHere);
       if (stillHere && result.reason) {
         this.ratingLine.textContent = `No rating change — ${result.reason}.`;
@@ -1956,97 +2192,118 @@ function skillTable(title, skills, overall, note, onClick) {
     note ? el("p", { class: "sub", style: "margin-top:10px" }, note) : null);
 }
 
-async function viewImprove() {
+const PERIODS = [["", "All time"], ["90", "90 days"], ["30", "30 days"], ["7", "7 days"]];
+const trainTheme = (skill) => go("puzzles", { theme: skill.key, order: "random" });
+
+/* The circle, and in words what stands out. A theme needs a few puzzles behind
+ * it to get a spoke: one lucky solve would otherwise reach the rim. */
+function circleCard(data) {
+  const o = data.overall;
+  const order = Object.keys(data.catalog);
+  const judged = data.themes.filter((skill) => skill.seen >= o.min_sample);
+  const spokes = [...judged].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  const thin = data.themes.length - judged.length;
+  const strong = judged.filter((skill) => skill.verdict === "strong");
+  const weak = judged.filter((skill) => skill.verdict === "weak");
+  const byRate = [...judged].sort((a, b) => a.rate - b.rate);
+  const chips = (list) => el("div", { class: "chips" }, list.map((skill) => el("button", {
+    class: "chip", title: "Train new puzzles of this kind", onClick: () => trainTheme(skill),
+  }, `${skill.key} ${pct(skill.rate, 0)}`)));
+  const group = (label, list) => (list.length ? [el("p", { class: "sub" }, label), chips(list)] : []);
+  return el("div", { class: "card circle" },
+    el("h2", {}, "Strengths and weaknesses"),
+    spokes.length >= 3
+      ? radar(spokes, { el, onPick: trainTheme })
+      : el("p", { class: "sub" }, `The circle needs three themes with ${o.min_sample} puzzles each.`),
+    thin ? el("p", { class: "sub" }, `Left out, with fewer than ${o.min_sample} puzzles so far: ${
+      data.themes.filter((skill) => skill.seen < o.min_sample).map((skill) => skill.key).join(", ")}.`) : null,
+    weak.length || strong.length
+      ? [...group("Clearly weaker than your average:", weak), ...group("Clearly stronger than your average:", strong)]
+      : judged.length >= 4
+        ? [...group("Lowest so far:", byRate.slice(0, 2)), ...group("Highest so far:", byRate.slice(-2).reverse()),
+          el("p", { class: "sub" }, "None of these is far enough from your average to rule out luck yet.")]
+        : null);
+}
+
+function missedCard(missed) {
+  return el("div", { class: "card" },
+    el("h2", {}, "Missed puzzles", el("span", { class: "right tiny muted" }, `${num(missed.total)} to clear`)),
+    missed.total
+      ? [el("p", { class: "sub" }, "Tried, never solved unaided. A clean solve takes one off. "
+          + "A puzzle can sit under several themes."),
+        el("button", { class: "primary", onClick: () => go("puzzles", QUEUES.missed) }, "Train all missed"),
+        el("div", { class: "todo" }, missed.themes.map((theme) => el("button", {
+          class: "ghost", title: SUMMARY.themes.catalog[theme.key] || "",
+          onClick: () => go("puzzles", { ...QUEUES.missed, theme: theme.key }),
+        }, el("span", {}, theme.key), el("span", { class: "mono" }, theme.count))))]
+      : el("p", { class: "sub" }, "None. Every puzzle you have tried, you have solved."));
+}
+
+function unfamiliarCard(types) {
+  return el("div", { class: "card" }, el("h2", {}, "Unfamiliar types"),
+    types.length
+      ? el("table", {}, el("tbody", {}, types.map((row) => el("tr", {},
+          el("td", {}, row.type, el("div", { class: "sub" }, `${row.solved} of ${row.count} solved since saving`)),
+          el("td", { class: "num" }, el("div", { class: "row tight", style: "justify-content:flex-end" },
+            el("button", { onClick: () => go("puzzles", { ...QUEUES.unfamiliar, type: row.type }) }, "Train saved"),
+            SUMMARY.themes.catalog[row.type]
+              ? el("button", { class: "ghost", onClick: () => trainTheme({ key: row.type }) }, "New ones like it")
+              : null))))))
+      : el("p", { class: "sub" }, "Press “Unfamiliar type” beside a puzzle and it is grouped here by type."));
+}
+
+function reviewCard(learned) {
+  return el("div", { class: "card" },
+    el("h2", {}, "To review", el("span", { class: "right tiny muted" }, learned.length ? `${learned.length} saved` : "")),
+    learned.length
+      ? [el("button", { onClick: () => go("puzzles", QUEUES.learned) }, "Review, longest unseen first"),
+        el("div", { class: "todo scroll-y", style: "max-height:260px" }, learned.map((row) => el("button", {
+          class: "ghost", onClick: () => go("puzzles", { ...QUEUES.learned, puzzle: row.id }),
+        }, el("span", {}, row.note || `${titleCase(row.phase)}, ${row.solver} to move`),
+        el("span", { class: "muted tiny nowrap" }, dateOf(1000 * (row.last_tried || row.saved_at))))))]
+      : el("p", { class: "sub" }, "Press “Learned something” beside a puzzle to keep it here, with a note if you like."));
+}
+
+async function viewImprove(query) {
   if (!SUMMARY) SUMMARY = await api("/api/summary");
-  const data = await api("/api/improvement");
+  const days = PERIODS.some(([value]) => value === query.get("days")) ? query.get("days") : "";
+  const data = await api(`/api/improvement?days=${days || 0}`);
   const o = data.overall;
   const wrap = el("div", {});
 
   wrap.append(
     el("div", { class: "view-title" }, el("h1", {}, "Improvement"),
-      el("div", { class: "sub" }, "what you can see, and what you cannot")),
-    el("p", { class: "lede" },
-      "Every rate here counts your first attempt at each puzzle, because "
-      + "the queue brings failures back and a fourth go at a position you have "
-      + "memorised is not evidence about anything. Nothing is called a strength "
-      + "or a weakness unless its interval clears your overall rate — with "
-      + `fewer than ${o.min_sample} attempts a slice gets an interval and no verdict.`),
-  );
+      el("div", { class: "sub" }, "from your own puzzle attempts")),
+    el("div", { class: "chips", style: "margin:10px 0 14px" }, PERIODS.map(([value, label]) => el("button", {
+      class: "chip" + (value === days ? " on" : ""), "aria-pressed": String(value === days),
+      onClick: () => go("improve", { days: value }),
+    }, label))));
 
+  const todo = [missedCard(data.missed), unfamiliarCard(data.saved.types), reviewCard(data.saved.learned)];
   if (!o.seen) {
-    wrap.append(empty("No puzzles attempted yet.",
-      "Solve a few and this fills in — it is built entirely from your own attempts."));
-    wrap.append(el("div", { style: "margin-top:14px" },
-      el("button", { class: "primary", onClick: () => go("puzzles", { unsolved: "1" }) },
-        "Start solving")));
+    wrap.append(empty(days ? "No new puzzles in this period." : "No puzzles attempted yet.",
+      days ? "Pick a longer one." : "Solve a few and this fills in."));
+    if (!days) {
+      wrap.append(el("div", { style: "margin-top:14px" },
+        el("button", { class: "primary", onClick: () => go("puzzles") }, "Start solving")));
+    }
+    wrap.append(el("div", { class: "grid", style: "margin-top:14px" }, todo));
     return wrap;
   }
 
   wrap.append(el("div", { class: "grid" },
     statCard("Solved unaided", pct(o.rate, 0),
-      `${o.solved} of ${o.seen} puzzles, first sight`),
-    statCard("95% interval", `${o.lower.toFixed(0)}–${o.upper.toFixed(0)}%`,
-      "on the rate above"),
-    statCard("Attempts", num(o.attempts), `${o.seen} distinct puzzles`),
-    statCard("Corpus", num(o.corpus), `${o.corpus - o.seen} never tried`),
+      `${o.solved} of ${o.seen} at first sight (likely range ${o.lower.toFixed(0)}–${o.upper.toFixed(0)}%)`),
+    statCard("Attempts", num(o.attempts), "retries included"),
+    statCard("Never tried", num(o.untried), `of ${num(o.corpus)} puzzles`),
   ));
-
-  const strong = [];
-  const weak = [];
-  for (const skill of data.themes) {
-    if (skill.verdict === "strong") strong.push(skill);
-    if (skill.verdict === "weak") weak.push(skill);
-  }
-
-  const headline = el("div", { class: "card" },
-    el("h2", {}, "Strong and weak"),
-    strong.length || weak.length
-      ? el("div", {},
-          weak.length
-            ? el("p", { class: "sub" }, "Weakest — worth drilling: ",
-                ...weak.map((skill) => el("span", {
-                  class: "chip", onClick: () => go("puzzles", { theme: skill.key, order: "random" }),
-                }, `${skill.key} ${pct(skill.rate, 0)}`)))
-            : null,
-          strong.length
-            ? el("p", { class: "sub", style: "margin-top:8px" }, "Strongest: ",
-                ...strong.map((skill) => el("span", { class: "chip static" },
-                  `${skill.key} ${pct(skill.rate, 0)}`)))
-            : null)
-      : el("p", { class: "sub" },
-          "No theme's interval separates from your overall rate yet. That is a "
-          + "statement about how many puzzles you have done, not about how even "
-          + "your play is — keep going and the intervals narrow."));
-
-  const themeNote =
-    "Themes overlap: one puzzle can be a `king-blast` and a `blast-fork` at "
-    + "once, so these rows are not a partition and their counts do not sum to "
-    + "the total.";
-
-  const redo = data.redo.length
-    ? el("div", { class: "card" },
-        el("h2", {}, "Redo these", el("span", { class: "right tiny muted" },
-          `${data.redo.length} failed`)),
-        el("p", { class: "sub", style: "margin-bottom:10px" },
-          "Puzzles you have tried and never solved unaided."),
-        el("div", { class: "row" },
-          el("button", { class: "primary",
-            onClick: () => go("puzzles", { failed: "1", order: "random" }) },
-            "Drill the ones I failed")),
-        el("div", { class: "scroll-y", style: "max-height:260px;margin-top:10px" },
-          el("table", {}, el("tbody", {}, data.redo.slice(0, 20).map((puzzle) =>
-            el("tr", { class: "clickable",
-              onClick: () => go("puzzles", { failed: "1", order: "random" }) },
-              el("td", { class: "mono tiny" }, puzzle.id.slice(0, 8)),
-              el("td", {}, puzzle.phase),
-              el("td", { class: "muted tiny" }, (puzzle.themes || []).join(", "))))))))
-    : null;
 
   wrap.append(el("div", { class: "split", style: "margin-top:14px" },
     el("div", { class: "wide" },
-      headline,
-      skillTable("By theme", data.themes, o.rate, themeNote,
-        (skill) => go("puzzles", { theme: skill.key, order: "random" })),
+      circleCard(data),
+      skillTable("By theme", data.themes, o.rate,
+        "Rates count your first attempt at each puzzle. One puzzle can have several themes, "
+        + "so the rows overlap.", trainTheme),
       skillTable("By phase", data.phases, o.rate,
         "Atomic's phases arrive early — the median game is 30 ply — so "
         + "\"opening\" here means the first few moves, where more than half of "
@@ -2065,7 +2322,7 @@ async function viewImprove() {
         + "axis your rate would fall down this table; where it does not is "
         + "worth more than the ordering itself. `≤` and `>` are the ends of "
         + "the ladder, where a rating is a bound rather than a reading.")),
-    el("div", { class: "side" }, redo,
+    el("div", { class: "side" }, ...todo,
       el("div", { class: "card tight" },
         el("h2", {}, "Recent form"),
         streakStrip(data.timeline)),

@@ -127,3 +127,39 @@ def test_a_tie_still_names_what_the_move_relies_on():
     result = xray.why(fen, "f3g5", "search")
     assert result["thin"]
     assert "black pawn on f7" in result["headline"]
+
+
+def test_every_piece_that_matters_is_given_a_job_or_called_material():
+    result = xray.why(QH3, "h4h3", "search")
+    groups = {row["square"]: row["group"] for row in result["pieces"] if row["matters"]}
+    assert groups["h2"] == "target"
+    assert set(groups.values()) <= {
+        "target", "threat", "helper", "blocker", "stake", "rival", "against", "material"}
+    for row in result["pieces"]:
+        if row["matters"] and row["group"] != "material":
+            assert row["text"].endswith(".") and set(row["arrow"]) == {"from", "to"}
+
+
+def test_a_piece_shielding_its_king_is_pinned_not_just_untested():
+    row = next(r for r in xray.why(QH3, "h4h3", "search")["untested"] if r["square"] == "g3")
+    assert row["group"] == "pinned"
+    assert "black queen on h4" in row["text"]
+
+
+def test_a_piece_that_threatens_the_king_is_a_threat():
+    # Black threatens Bxd1, exploding the king; f3 answers it.
+    fen = "rn1qkbnr/p1p3pp/5p2/1p6/3P2b1/4P3/PPP2PPP/R1BQKB1R w KQkq - 1 8"
+    row = _row(xray.why(fen, "f2f3", "search"), "g4")
+    assert row["group"] == "threat" and "Bxd1" in row["text"]
+
+
+def test_the_captured_piece_is_the_target():
+    row = next(r for r in xray.why(BLAST, "e1e7", "search")["untested"] if r["square"] == "e7")
+    assert row["group"] == "target"
+
+
+def test_a_king_never_attacks_a_target():
+    # Kings may not capture in atomic, so Ke2 does not "attack" the knight on f3.
+    fen = "5r1k/pb1p3p/8/1p6/4P3/1PPP1nP1/P4K1P/5R2 w - - 0 23"
+    row = _row(xray.why(fen, "f2e2", "search"), "f3")
+    assert row.get("group") != "target"

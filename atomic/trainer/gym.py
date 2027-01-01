@@ -45,6 +45,15 @@ CHECKUP_EVERY = 100
 STEPS_DAYS = (1, 3, 7, 21)
 DAY = 86_400.0
 
+#: With best play, from the mover's side: at least this win% is "winning", at
+#: most 100 minus it is "losing", and between them "equal". Within `UNSURE` of
+#: a line either call is accepted, because the engine cannot place it better.
+WINNING = 65.0
+UNSURE = 5.0
+VERDICTS = ("losing", "equal", "winning")
+LISTED = 3                 # moves you name before seeing the answer
+TIE = 1.0                  # win% inside which two moves share a place
+
 #: Chances each group needs since the start before real games are judged.
 ENOUGH_CHANCES = 150
 FIRST_LOOKS = 60
@@ -250,6 +259,41 @@ def _hotspot(board: chess.Board, move: chess.Move) -> str | None:
             f"{cell['lift']:.1f} times as often as chance.")
 
 
+def verdicts_for(win: float) -> list[str]:
+    """Every call that fits this win%, the most fitting first."""
+    def call(value: float) -> str:
+        if value >= WINNING:
+            return "winning"
+        return "losing" if value <= 100 - WINNING else "equal"
+    return list(dict.fromkeys(call(value) for value in (win, win - UNSURE, win + UNSURE)))
+
+
+def _judged(item: sqlite3.Row, verdict: str | None, listed: Sequence[str]) -> dict[str, Any]:
+    """Your call on the position and your moves, beside the engine's."""
+    board = chess.variant.AtomicBoard(item["fen"])
+    wins = json.loads(item["moves"])
+    order = sorted(wins, key=lambda uci: (uci != item["best"], -wins[uci]))
+    top = order[:LISTED]
+    bar = wins[top[-1]] - TIE
+
+    def row(uci: str) -> dict[str, Any]:
+        return {
+            "uci": uci, "san": board.san(chess.Move.from_uci(uci)), "win": wins[uci],
+            # Equal moves share a place: the third and fifth best are often
+            # a tenth of a point apart, which is not a mistake.
+            "place": 1 + sum(wins[other] > wins[uci] + TIE for other in wins),
+            "in_top": wins[uci] >= bar,
+        }
+
+    fits = verdicts_for(wins[item["best"]])
+    return {
+        "win": wins[item["best"]], "verdict": fits[0], "said": verdict,
+        "verdict_right": None if verdict is None else verdict in fits,
+        "borderline": len(fits) > 1, "top": [row(uci) for uci in top],
+        "listed": [row(uci) for uci in listed],
+    }
+
+
 def _feedback(item: sqlite3.Row, uci: str | None, correct: bool, lost: float) -> dict[str, Any]:
     board = chess.variant.AtomicBoard(item["fen"])
     best = chess.Move.from_uci(item["best"])
@@ -275,8 +319,22 @@ def _feedback(item: sqlite3.Row, uci: str | None, correct: bool, lost: float) ->
 def answer(
     gym: sqlite3.Connection, mode: str, item_id: str, uci: str | None,
     ms: int | None = None, now: float | None = None,
+    verdict: str | None = None, listed: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Record one answer. `uci` None means you passed."""
+    """Record one answer. `uci` None means you passed.
+
+    `verdict` and `listed` are the rest of what you say in practice: who is
+    better, and up to three moves with your answer first. Only `uci` decides
+    whether the answer was right, so scores mean what they did before these
+    were asked for. A checkup stays one move for the same reason.
+    """
+    listed = list(listed)
+    if mode == "checkup" and (verdict or listed):
+        raise Refused("a checkup asks for one move only")
+    if verdict not in (None, *VERDICTS):
+        raise Refused(f"no such verdict: {verdict}")
+    if listed and (listed[0] != uci or len(listed) > LISTED or len(set(listed)) < len(listed)):
+        raise Refused("list up to three different moves, your answer first")
     now = time.time() if now is None else now
     gym.execute("BEGIN IMMEDIATE")      # two tabs cannot both answer this one
     try:
@@ -285,17 +343,19 @@ def answer(
             raise Refused("that position has already been answered")
         item, purpose, place = current
         wins = json.loads(item["moves"])
-        if uci is not None and uci not in wins:
-            raise Refused(f"{uci} is not legal here")
+        for move in listed or ([uci] if uci is not None else []):
+            if move not in wins:
+                raise Refused(f"{move} is not legal here")
         correct = uci in json.loads(item["good"])
         top = wins[item["best"]]
         lost = 0.0 if correct else max(0.0, top - (wins[uci] if uci else min(wins.values())))
         if ms is not None:
             ms = min(max(int(ms), 0), 3_600_000)
         gym.execute(
-            "INSERT INTO answers (item, mode, form, uci, correct, lost, ms, at)"
-            " VALUES (?,?,?,?,?,?,?,?)",
-            (item_id, purpose, place.get("form"), uci, int(correct), lost, ms, now),
+            "INSERT INTO answers (item, mode, form, uci, correct, lost, ms, at, verdict, listed)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (item_id, purpose, place.get("form"), uci, int(correct), lost, ms, now,
+             verdict, json.dumps(listed) if listed else None),
         )
         if purpose in ("practice", "review"):
             _schedule(gym, item_id, purpose, correct, now)
@@ -305,7 +365,8 @@ def answer(
         raise
     out: dict[str, Any] = {"recorded": True, "last": place["place"] == place["of"]}
     if purpose in ("practice", "review"):
-        out["feedback"] = _feedback(item, uci, correct, lost)
+        out["feedback"] = {**_feedback(item, uci, correct, lost),
+                           **_judged(item, verdict, listed)}
     return out
 
 
@@ -438,6 +499,31 @@ def game_measure(
         f"started; the smaller group has {least}.")
 
 
+def judging(gym: sqlite3.Connection) -> dict[str, int]:
+    """How your calls and lists have gone, over positions seen the first time."""
+    out = {"calls": 0, "right": 0, "too_hopeful": 0, "too_gloomy": 0,
+           "lists": 0, "best_first": 0, "best_listed": 0}
+    for row in gym.execute(
+        "SELECT a.verdict, a.listed, i.best, i.moves FROM answers a JOIN items i ON i.id = a.item"
+        " WHERE a.mode IN ('practice', 'probe') AND (a.verdict NOT NULL OR a.listed NOT NULL)"
+    ):
+        if row["verdict"]:
+            fits = verdicts_for(json.loads(row["moves"])[row["best"]])
+            out["calls"] += 1
+            if row["verdict"] in fits:
+                out["right"] += 1
+            elif VERDICTS.index(row["verdict"]) > VERDICTS.index(fits[0]):
+                out["too_hopeful"] += 1
+            else:
+                out["too_gloomy"] += 1
+        listed = json.loads(row["listed"] or "[]")
+        if len(listed) == LISTED:
+            out["lists"] += 1
+            out["best_first"] += listed[0] == row["best"]
+            out["best_listed"] += row["best"] in listed
+    return out
+
+
 def overview(gym: sqlite3.Connection, db: sqlite3.Connection, now: float | None = None) -> dict[str, Any]:
     """Everything the training page shows before a session."""
     now = time.time() if now is None else now
@@ -478,7 +564,7 @@ def overview(gym: sqlite3.Connection, db: sqlite3.Connection, now: float | None 
         reviews_due=gym.execute("SELECT COUNT(*) FROM reviews WHERE due_at <= ?",
                                 (now,)).fetchone()[0],
         reviews=gym.execute("SELECT COUNT(*) FROM reviews").fetchone()[0],
-        families=families,
+        families=families, judging=judging(gym),
         evidence=[game_measure(chances, roles, start), checkup_measure(gym, roles),
                   first_look_measure(gym, roles)],
     )

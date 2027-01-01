@@ -45,6 +45,15 @@ moves, though it may still be the practice in general; the page says which.
 
 A correct answer is the best move or one within 5 win% of it.
 
+In practice you also say whether you are winning, equal or losing, and list up
+to three moves, before anything is shown. The first move listed is the answer;
+the call and the other two never change the score. Winning means 65 win% or
+more with best play, losing 35 or less, and within 5 points of either line both
+calls are accepted. Checkups stay one move, so the first (taken on 2026-12-26,
+before this was added) can still be compared with the rest. Comparison
+positions ask the same questions but show nothing, not even the links to
+Analysis and X-ray.
+
 ## What counts as evidence
 
 Three measures. Each compares practice with comparison families, before with

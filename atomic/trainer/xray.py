@@ -35,7 +35,7 @@ import chess.engine
 import chess.variant
 import numpy as np
 
-from . import analysis, fsfnet, winrate
+from . import analysis, fsfnet, insight, winrate
 
 Board = chess.variant.AtomicBoard
 
@@ -191,20 +191,32 @@ def net_edge(board: Board, move: chess.Move) -> float | None:
     return float(scores[at] - np.median(np.delete(scores, at)))
 
 
-def search_pair(
+def search_lines(
     board: Board, move: chess.Move, nodes: int = WHY_NODES
-) -> tuple[float, float] | None:
-    """Win% of `move` and of the best alternative, by search."""
+) -> tuple[analysis.Line, analysis.Line] | None:
+    """The line starting with `move`, and the best line that does not."""
     if move not in board.legal_moves or board.legal_moves.count() < 2:
         return None
-    model = winrate.load()
     lines = _search(board, nodes, multipv=2)
     if len(lines) < 2:
         return None
     if lines[0].uci == move.uci():
-        return lines[0].win_pct(model), lines[1].win_pct(model)
+        return lines[0], lines[1]
     own = _search(board, nodes, only=move)
-    return (own[0].win_pct(model), lines[0].win_pct(model)) if own else None
+    return (own[0], lines[0]) if own else None
+
+
+def search_pair(
+    board: Board, move: chess.Move, nodes: int = WHY_NODES
+) -> tuple[float, float] | None:
+    """Win% of `move` and of the best alternative, by search."""
+    lines = search_lines(board, move, nodes)
+    return lines and _wins(lines)
+
+
+def _wins(lines: tuple[analysis.Line, analysis.Line]) -> tuple[float, float]:
+    model = winrate.load()
+    return lines[0].win_pct(model), lines[1].win_pct(model)
 
 
 def search_edge(board: Board, move: chess.Move) -> float | None:
@@ -257,8 +269,205 @@ def _piece_row(board: Board, square: int) -> dict[str, Any]:
     }
 
 
+# What part a piece plays. The removal says *that* it matters; the group and the
+# sentence say *how*, and both come from the lines the search actually found.
+
+Role = dict[str, Any]
+
+#: Removing it changes the numbers but no line shows it doing anything in
+#: particular. Usually that is only the material balance shifting.
+NO_JOB: Role = {"group": "material", "text": "", "arrow": None}
+
+
+def _role(group: str, text: str, arrow: chess.Move | None = None) -> Role:
+    return {"group": group, "text": text, "arrow": arrow and {
+        "from": chess.square_name(arrow.from_square), "to": chess.square_name(arrow.to_square)}}
+
+
+def _pushed(board: Board, *moves: chess.Move) -> Board:
+    out = board.copy(stack=False)
+    for move in moves:
+        out.push(move)
+    return out
+
+
+def _reply(board: Board, line: analysis.Line) -> chess.Move | None:
+    """The answer to a line's first move. A cut-off line is searched again."""
+    if len(line.pv) > 1:
+        return chess.Move.from_uci(line.pv[1])
+    after = _pushed(board, chess.Move.from_uci(line.uci))
+    if after.is_game_over():
+        return None
+    found = _search(after, WHY_NODES)
+    return chess.Move.from_uci(found[0].uci) if found else None
+
+
+def _blown_up(board: Board, move: chess.Move, square: int) -> bool:
+    return board.is_capture(move) and square in insight.explosion_squares(board, move)
+
+
+def _target_role(board: Board, move: chess.Move, square: int) -> Role | None:
+    """An enemy piece the move destroys, or attacks to threaten the king."""
+    after = _pushed(board, move)
+    side = insight._passed(after, board.turn)
+    if _blown_up(board, move, square):
+        return _role("target", "The move blows it up.", move)
+    for blast in insight.king_blasts(after, board.turn):
+        if blast.to_square == square:
+            san = insight._bare(side.san(blast))
+            return _role("target", f"The threat is {san}: it stands next to the king, so taking "
+                                   "it explodes the king too.", blast)
+    blast, net = insight.best_blast(after, board.turn)
+    if blast and blast.to_square == square and net >= insight.WORTHWHILE:
+        return _role("target", f"The threat is {insight._bare(side.san(blast))}, "
+                               f"{insight._blast_result(side, blast)}.", blast)
+    # A king attacks nothing in atomic: it may never capture.
+    if (after.color_at(move.to_square) == board.turn
+            and after.piece_type_at(move.to_square) != chess.KING
+            and square in after.attacks(move.to_square)):
+        return _role("target", "The moved piece attacks it.",
+                     chess.Move(move.to_square, square))
+    return None
+
+
+def _threat_role(board: Board, square: int) -> Role | None:
+    """An enemy piece that already threatens something, before the move."""
+    enemy = not board.turn
+    if square in board.checkers():
+        return _role("threat", "It is giving check, so the move has to deal with it.",
+                     chess.Move(square, board.king(board.turn)))
+    side = insight._passed(board, enemy)
+    for blast in insight.king_blasts(board, enemy):
+        if blast.from_square == square:
+            return _role("threat", f"It threatens {insight._bare(side.san(blast))}, which would "
+                                   "explode the king.", blast)
+    blast, net = insight.best_blast(board, enemy)
+    if blast and blast.from_square == square and net >= insight.WORTHWHILE:
+        return _role("threat", f"It threatens {insight._bare(side.san(blast))}, "
+                               f"{insight._blast_result(side, blast)}.", blast)
+    return None
+
+
+def _fails_role(
+    board: Board, move: chess.Move, square: int, own: analysis.Line,
+    base: analysis.Line,
+) -> Role:
+    """The move itself gets worse without this piece."""
+    mine = board.color_at(square) == board.turn
+    if not mine and (role := _target_role(board, move, square)):
+        return role
+    if mine:
+        line = board.copy(stack=False)
+        for step, uci in enumerate(base.pv[:5]):
+            later = chess.Move.from_uci(uci)
+            if step in (2, 4) and later.from_square == square:
+                return _role("helper", f"It plays the follow-up {insight._bare(line.san(later))} "
+                                       "in the main line.", later)
+            line.push(later)
+    group = "helper" if mine else "blocker"
+    enemy = _side(not board.turn).capitalize()
+    changed = without(board, square)
+    reply = _reply(changed, own)
+    if reply is None:
+        return NO_JOB
+    san = insight._bare(_pushed(changed, move).san(reply))
+    after = _pushed(board, move)
+    if not after.is_pseudo_legal(reply):
+        return _role(group, f"It stops {enemy} answering {san}." if mine else
+                     f"It blocks its own side: without it, {enemy} could answer {san}.", reply)
+    if not mine and reply.from_square != square and _blown_up(after, reply, square):
+        return _role(group, f"{enemy} would lose it by answering {san}: the blast takes it too.",
+                     reply)
+    if mine and reply.to_square in after.attacks(square):
+        return _role(group, f"It guards {chess.square_name(reply.to_square)}. Without it, "
+                            f"{enemy} has a better answer in {san}.", reply)
+    return NO_JOB
+
+
+def _rival_role(
+    board: Board, move: chess.Move, square: int, rival: analysis.Line,
+    refute: Any,
+) -> Role:
+    """Without this piece some other move becomes as good."""
+    mine = board.color_at(square) == board.turn
+    if not mine and (role := _threat_role(board, square)):
+        return role
+    if not mine and _blown_up(board, move, square):
+        return _role("target", "The move blows it up. Once it is gone, other moves work as well.",
+                     move)
+    other = chess.Move.from_uci(rival.uci)
+    me, enemy = _side(board.turn).capitalize(), _side(not board.turn).capitalize()
+    san = insight._bare(without(board, square).san(other))
+    if other not in board.legal_moves:
+        return _role("rival", f"It rules out {san}, which would otherwise be about as good.",
+                     other)
+    reply = refute(other)
+    if reply is None:
+        return NO_JOB
+    answer = insight._bare(_pushed(board, other).san(reply))
+    if reply.from_square == square:
+        return _role("threat", f"If {me} plays {san} instead, it answers {answer}.", reply)
+    if mine and _blown_up(_pushed(board, other), reply, square):
+        return _role("stake", f"If {me} plays {san} instead, {enemy} plays {answer} and it is lost.",
+                     reply)
+    if not mine and reply.to_square in _pushed(board, other).attacks(square):
+        return _role("rival", f"It backs up {answer}, the answer to {san}.", reply)
+    return NO_JOB
+
+
+def _against_role(
+    board: Board, move: chess.Move, square: int, own_gain: float, rival_gain: float,
+    reply: chess.Move | None,
+) -> Role:
+    """The move stands out more without this piece."""
+    if -rival_gain > own_gain:
+        return NO_JOB      # it props up the alternatives; this move is no better or worse
+    if board.color_at(square) == board.turn:
+        if _blown_up(board, move, square):
+            return _role("against", "The move blows it up as well, which is part of the price.",
+                         move)
+        if reply and _blown_up(_pushed(board, move), reply, square):
+            san = insight._bare(_pushed(board, move).san(reply))
+            return _role("against", f"It is lost to the answer {san}.", reply)
+        return NO_JOB
+    if reply and reply.from_square == square:
+        san = insight._bare(_pushed(board, move).san(reply))
+        return _role("against", f"It gives the best answer to the move: {san}.", reply)
+    return NO_JOB
+
+
+def _untested_role(board: Board, move: chess.Move, square: int) -> Role | None:
+    """Why a piece could not be taken off is often the most useful fact about it."""
+    color = board.color_at(square)
+    if square == move.to_square or (color != board.turn and _blown_up(board, move, square)):
+        return _role("target", "The move blows it up.", move)
+    if board.is_castling(move) and board.piece_type_at(square) == chess.ROOK and color == board.turn:
+        return None
+    bare = board.copy(stack=False)
+    bare.remove_piece_at(square)
+    for king_side in chess.COLORS:
+        king = bare.king(king_side)
+        # Touching kings cancel check, so nothing is being shielded then.
+        if chess.square_distance(king, bare.king(not king_side)) == 1:
+            continue
+        opened = bare.attackers(not king_side, king) - board.attackers(not king_side, king)
+        if not opened:
+            continue
+        line = min(opened)
+        attacker = _piece_row(board, line)["name"]
+        shot = chess.Move(line, king)
+        if color == king_side:
+            return _role("pinned", f"It shields its king from the {attacker}, so it is not free "
+                                   "to move.", shot)
+        return _role("helper", f"It stands between the {attacker} and the king. Moving it gives "
+                               "check.", shot)
+    return None
+
+
 def _headline(san: str, edge: float, unit: str, rows: list[dict], thin: bool) -> str:
     helps = [row for row in rows if row["matters"] and row["drop"] > 0]
+    # A piece with a job we can name explains more than one that is only material.
+    helps = [row for row in helps if row.get("group") != "material"] or helps
     if thin:
         text = f"{san} is not clearly better than the next choice here."
         needs = next((row for row in helps if row.get("effect") == "fails"), None)
@@ -297,7 +506,9 @@ def why(fen: str, uci: str, layer: str = "net") -> dict[str, Any]:
         "fen": board.fen(), "uci": uci, "san": board.san(move), "layer": layer,
         "unit": unit, "edge": None, "thin": False, "pieces": [], "untested": [],
     }
-    edge = measure(board, move)
+    base = search_lines(board, move) if layer == "search" else None
+    before = base and _wins(base)
+    edge = measure(board, move) if layer == "net" else before and before[0] - before[1]
     if edge is None:
         out["headline"] = (
             "The net does not score positions where a king is in check. Use the search test."
@@ -315,12 +526,14 @@ def why(fen: str, uci: str, layer: str = "net") -> dict[str, Any]:
         changed = without(board, square)
         if changed is None or changed.is_game_over() or move not in changed.legal_moves:
             return None
-        return search_pair(changed, move) if layer == "search" else measure(changed, move)
+        return search_lines(changed, move) if layer == "search" else measure(changed, move)
 
     # The net layer is pure Python and NumPy, so threads would only queue.
+    found: dict[int, tuple[analysis.Line, analysis.Line]] = {}
     if layer == "search":
-        before = search_pair(board, move)
-        pairs = _parallel(test, squares)
+        found = {square: lines for square, lines
+                 in zip(squares, _parallel(test, squares), strict=True) if lines}
+        pairs = [_wins(found[square]) if square in found else None for square in squares]
         edges = [pair and pair[0] - pair[1] for pair in pairs]
         effects = [pair and _effect(before, pair) for pair in pairs]
     else:
@@ -329,7 +542,8 @@ def why(fen: str, uci: str, layer: str = "net") -> dict[str, Any]:
     for square, left, effect in zip(squares, edges, effects, strict=True):
         row = _piece_row(board, square)
         if left is None:
-            out["untested"].append(row)
+            role = _untested_role(board, move, square) if layer == "search" else None
+            out["untested"].append({**row, **(role or {"group": None})})
             continue
         drop = edge - left
         rows.append({**row, "drop": drop, "matters": abs(drop) >= limit, "placed": None,
@@ -352,6 +566,32 @@ def why(fen: str, uci: str, layer: str = "net") -> dict[str, Any]:
     verdicts = _parallel(placed, leading) if layer == "search" else map(placed, leading)
     for row, verdict in zip(leading, verdicts, strict=True):
         row["placed"] = verdict
+
+    if layer == "search":
+        replies: dict[str, chess.Move | None] = {}
+
+        def refute(other: chess.Move) -> chess.Move | None:
+            if other.uci() not in replies:
+                after = _pushed(board, other)
+                best = [] if after.is_game_over() else _search(after, WHY_NODES)
+                replies[other.uci()] = chess.Move.from_uci(best[0].uci) if best else None
+            return replies[other.uci()]
+
+        answer = _reply(board, base[0])
+        for row in rows:
+            if not row["matters"]:
+                continue
+            square = chess.parse_square(row["square"])
+            own, rival = found[square]
+            if row["drop"] < 0:
+                now = _wins(found[square])
+                role = _against_role(board, move, square, now[0] - before[0],
+                                     now[1] - before[1], answer)
+            elif row["effect"] == "fails":
+                role = _fails_role(board, move, square, own, base[0])
+            else:
+                role = _rival_role(board, move, square, rival, refute)
+            row.update(role)
 
     thin = edge < (THIN_EDGE if layer == "search" else MATTERS_NET)
     out.update(edge=edge, thin=thin, pieces=rows,

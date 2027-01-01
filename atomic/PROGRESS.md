@@ -1067,6 +1067,9 @@ probes plus a sparse autoencoder (`netconcepts.py`).
   only, you find 63% of quiet moves and they find 65% (no real difference). No
   piece or square stands out beyond luck.
 
+- Pieces are grouped by the job they do, each with the line that shows it.
+  Over half the pieces that "matter" have no such line; they are folded away.
+
 ### Training: does any of this improve play?
 
 Spec: [`docs/training-spec.md`](docs/training-spec.md). `gym_bank.py` takes
@@ -1084,6 +1087,20 @@ tested, so general improvement is not credited to the practice.
 - No answers yet, so there is still no evidence either way. The deciding
   measure needs 150 clear chances per group from new games (roughly 200 to 300
   games), and would only show a gain of about 16 points or more.
+
+### Puzzles you missed or set aside
+
+`trainer/saves.py` keeps puzzles you mark as an unfamiliar type or as worth
+reviewing (`puzzle_saves`, schema v14; authored, so never dropped). The
+Improvement page groups misses by theme and draws the circle (`ui/radar.js`):
+the inner shape is first attempts only, the outer one adds misses since solved,
+so drilling shows as progress without changing the first-attempt rates.
+
+On 2026-12-27: 149 puzzles tried, 60% solved at first sight, 59 still missed. No
+theme is far enough from that average to be called a strength or a weakness.
+
+The queue also offers one puzzle per game, side and answer (`Filter.distinct`):
+an endgame could give three positions a king step apart with the same move.
 
 ## Next
 

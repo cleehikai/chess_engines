@@ -247,6 +247,21 @@ def test_a_solved_puzzle_leaves_the_unsolved_queue(tmp_path):
     assert [p.id for p in unsolved] == [two.id]
 
 
+def test_one_game_and_one_answer_is_offered_once(tmp_path):
+    """An endgame can give several positions a king step apart with one answer."""
+    first = _puzzle(fen="8/8/3p4/3P1pp1/8/k4P1P/8/4K3 w - - 0 1", game_id="g", ply=86)
+    again = _puzzle(fen="8/8/3p4/1k1P1pp1/8/5P1P/8/4K3 w - - 0 1", game_id="g", ply=82)
+    other = _puzzle(fen="8/8/3p4/3P1pp1/1k6/5P1P/8/4K3 w - - 0 1", game_id="h", ply=94)
+    with store.open_db(tmp_path / "t.sqlite") as db:
+        puzzles.save(db, [first, again, other])
+        spec = puzzles.Filter(unseen=True, distinct=True, include_reference=True)
+        assert {p.game_id for p in puzzles.search(db, spec)} == {"g", "h"}
+        assert len(puzzles.search(db, spec)) == puzzles.count(db, spec) == 2
+        puzzles.record_attempt(db, first.id, solved=True, hints=0, wrong=0, ms=None)
+        assert [p.id for p in puzzles.search(db, spec)] == [other.id]
+        assert puzzles.count(db, spec) == 1
+
+
 def test_a_puzzle_you_have_touched_at_all_leaves_the_unseen_queue(tmp_path):
     """The no-repeats default: `unseen` is stricter than `unsolved`.
 

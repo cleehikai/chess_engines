@@ -241,11 +241,7 @@ export class Board {
 
   _paintMarks() {
     for (const sq of this.grid.querySelectorAll(".sq")) {
-      sq.classList.remove(
-        "mark-right", "mark-wrong", "mark-hint",
-        "mark-fuse", "mark-intruder", "mark-ring", "mark-zone",
-        "mark-heat1", "mark-heat2", "mark-heat3", "mark-against",
-      );
+      sq.classList.remove(...[...sq.classList].filter((name) => name.startsWith("mark-")));
       const kind = this.marks[sq.dataset.square];
       if (kind) sq.classList.add("mark-" + kind);
     }
@@ -568,6 +564,17 @@ export class Board {
     node.style.width = node.style.height = `${size}px`;
     document.body.append(node);
     this.drag = { from: square, node };
+    // The held piece lives on <body>, so if the release never reaches the board
+    // (the page changed under it, a menu or another window took the mouse) it
+    // would hang over the page for good. The window sees every way out.
+    const ends = ["pointerup", "pointercancel", "pointermove", "blur"];
+    const end = (ended) => {
+      if (ended.type === "pointermove" && ended.buttons && this.grid.isConnected) return;
+      for (const type of ends) window.removeEventListener(type, end);
+      if (this.drag?.node === node) this._cancelDrag();
+      node.remove();
+    };
+    for (const type of ends) window.addEventListener(type, end);
     this.render();          // the square it left keeps a ghost of it
     this._dragTo(event.clientX, event.clientY);
   }

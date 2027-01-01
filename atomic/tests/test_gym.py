@@ -295,3 +295,77 @@ def test_misses_list_what_was_played(ready):
     practise(ready, 3, "a2a3")
     rows = gym.misses(ready)
     assert rows and rows[0]["played_san"] == "a3" and rows[0]["lost"] == 60.0
+
+
+# -- the call and the three moves ------------------------------------------
+
+
+def say(db, verdict, listed, **kwargs):
+    item = gym.next_item(db, "practice", NOW)
+    return gym.answer(db, "practice", item["id"], listed[0] if listed else None, now=NOW,
+                      verdict=verdict, listed=listed, **kwargs)
+
+
+def test_only_the_first_move_listed_is_scored(ready):
+    told = say(ready, "winning", ["e2e4", "g1f3", "a2a3"])["feedback"]
+    assert not told["correct"] and told["verdict_right"]
+    assert [(m["san"], m["place"], m["in_top"]) for m in told["listed"]] == [
+        ("e4", 3, True), ("Nf3", 1, True), ("a3", 4, False)]
+    assert [m["san"] for m in told["top"]] == ["Nf3", "Nc3", "e4"]
+    assert gym.judging(ready) == {"calls": 1, "right": 1, "too_hopeful": 0, "too_gloomy": 0,
+                                  "lists": 1, "best_first": 0, "best_listed": 1}
+
+
+def test_calls_near_a_line_are_accepted_either_way():
+    assert gym.verdicts_for(80) == ["winning"]
+    assert gym.verdicts_for(50) == ["equal"]
+    assert gym.verdicts_for(10) == ["losing"]
+    assert gym.verdicts_for(67) == ["winning", "equal"]
+    assert gym.verdicts_for(62) == ["equal", "winning"]
+    assert gym.verdicts_for(38) == ["equal", "losing"]
+
+
+def test_a_gloomy_call_is_counted_as_one(ready):
+    assert say(ready, "losing", [])["feedback"]["verdict_right"] is False
+    assert gym.judging(ready)["too_gloomy"] == 1
+
+
+@pytest.mark.parametrize("listed", [
+    ["g1f3", "g1f3"], ["g1f3", "a1a8"], ["g1f3", "b1c3", "e2e4", "a2a3"],
+])
+def test_a_bad_list_is_refused_and_not_recorded(ready, listed):
+    before = gym._practice_count(ready)
+    with pytest.raises(gym.Refused):
+        say(ready, "equal", listed)
+    assert gym._practice_count(ready) == before
+
+
+def test_a_checkup_still_asks_for_one_move(bank):
+    gym.begin(bank, now=NOW, seed=3)
+    item = gym.next_item(bank, "checkup", NOW)
+    with pytest.raises(gym.Refused):
+        gym.answer(bank, "checkup", item["id"], "g1f3", now=NOW, listed=["g1f3"])
+
+
+def test_a_comparison_position_stays_silent_about_the_call_too(ready):
+    for _ in range(20):
+        reply = say(ready, "winning", ["g1f3"])
+        if "feedback" not in reply:
+            assert set(reply) == {"recorded", "last"}
+            return
+    raise AssertionError("no comparison position in a round")
+
+
+def test_answers_from_before_the_questions_are_kept(tmp_path):
+    path = tmp_path / "old.sqlite"
+    with gym_bank.open_gym(path) as db:
+        fill(db, "queen", 1)
+        db.execute("ALTER TABLE answers DROP COLUMN verdict")
+        db.execute("ALTER TABLE answers DROP COLUMN listed")
+        db.execute("INSERT INTO answers (item, mode, uci, correct, lost, at)"
+                   " VALUES ('queen000', 'practice', 'g1f3', 1, 0, 0)")
+        db.commit()
+    with gym_bank.open_gym(path) as db:
+        row = db.execute("SELECT * FROM answers").fetchone()
+        assert row["correct"] == 1 and row["verdict"] is None
+        assert gym.judging(db)["calls"] == 0

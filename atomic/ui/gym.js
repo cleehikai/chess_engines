@@ -41,7 +41,7 @@ async function viewOverview({ el, api, go, toast }) {
         + "A few are captures or checks, so you cannot assume."),
       el("ol", {},
         el("li", {}, `First, a checkup: ${data.checkup_size} positions, no feedback. This is your “before”.`),
-        el("li", {}, `Then practice in rounds of ${data.round}. You see the answer and why, and misses come back later.`),
+        el("li", {}, `Then practice in rounds of ${data.round}. You say who is better and list your top three moves, then see the answer and why. Misses come back later.`),
         el("li", {}, "Every 100 practice positions, another checkup on new positions.")),
       el("p", {}, "To tell whether practice is what helped, a coin toss picks three of the six pieces to practise. The other three are only tested."),
       el("button", { class: "primary", onClick: async (event) => {
@@ -84,6 +84,16 @@ async function viewOverview({ el, api, go, toast }) {
         ...[row.before, row.since, row.practice].map((pair) => el("td", { class: "num" }, percent(pair),
           el("div", { class: "sub" }, pair[1] ? `of ${pair[1].toLocaleString()}` : "none yet"))))))))));
 
+  const calls = data.judging;
+  if (calls.calls || calls.lists) {
+    page.append(el("div", { class: "card" }, el("h2", {}, "Judging the position"),
+      calls.calls ? el("p", {}, `Right about who is better: ${calls.right} of ${calls.calls}. `
+        + `Too hopeful ${calls.too_hopeful}, too gloomy ${calls.too_gloomy}.`) : null,
+      calls.lists ? el("p", {}, `Best move among your three: ${calls.best_listed} of ${calls.lists}, `
+        + `and first on the list in ${calls.best_first}.`) : null,
+      el("p", { class: "sub" }, "New practice positions only, not repeats.")));
+  }
+
   if (data.checkups.length) {
     page.append(el("div", { class: "card" }, el("h2", {}, "Checkup scores"),
       el("p", {}, data.checkups.map((c) => `No. ${c.form}: ${c.score[0]} of ${c.score[1]}`).join(" · "))));
@@ -110,23 +120,35 @@ function evidenceCard(measure, decides, el) {
 
 /* ---------- a session ---------- */
 
-async function viewSession(mode, { el, api, go, toast, onLeave }) {
+const VERDICTS = [["losing", "Losing"], ["equal", "Equal"], ["winning", "Winning"]];
+const LISTED = 3;
+
+/* They open over this page, which keeps its place underneath. */
+function openButtons({ el, beside }, fen, side, uci) {
+  return [["analysis", "Analysis"], ["xray", "X-ray"]].map(([name, label]) => el("button", {
+    onClick: () => beside(name, { fen, side, uci }, "Back to training"),
+  }, label));
+}
+
+async function viewSession(mode, { el, api, go, toast, beside, onLeave }) {
   let alive = true;
   let item = null;
   let shownAt = 0;
   let busy = false;
   let waiting = false;        // an answer is on screen; the next step is "Next"
+  let verdict = null;
+  let listed = [];            // your moves in order; the first is the answer
   const tally = { right: 0, asked: 0 };
 
   const host = el("div", { class: "board-lg" });
-  const board = new Board(host, { onMove: (uci) => answer(uci) });
+  const board = new Board(host, { onMove: (uci) => (mode === "checkup" ? answer(uci) : list(uci)) });
   const place = el("p", { class: "sub" });
   const prompt = el("h1", {});
   const panel = el("div", { class: "gym-panel", "aria-live": "polite" });
   const controls = el("div", { class: "row" });
 
   const onKey = (event) => {
-    if (event.target.closest?.("input, button, a, summary")) return;
+    if (event.target.closest?.("input, button, a, summary") || host.closest("[hidden]")) return;
     if (waiting && (event.key === " " || event.key === "Enter")) { event.preventDefault(); next(); }
   };
   document.addEventListener("keydown", onKey);
@@ -147,10 +169,53 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
     board.setState({ ...item.state, last: null });
     place.textContent = `${mode === "checkup" ? `Checkup ${item.form}` : "Practice"}: ${item.place} of ${item.of}`;
     prompt.textContent = `${item.turn === "white" ? "White" : "Black"} to move`;
-    panel.append(el("p", {}, "One move is clearly best. Find it."),
-      mode === "checkup" ? el("p", { class: "sub" }, "No feedback here, so the score stays honest. You can stop and come back.") : "");
-    controls.append(el("button", { class: "ghost", onClick: () => answer(null) }, "I don’t see it"));
+    verdict = null;
+    listed = [];
+    if (mode === "checkup") {
+      panel.append(el("p", {}, "One move is clearly best. Find it."),
+        el("p", { class: "sub" }, "No feedback here, so the score stays honest. You can stop and come back."));
+      controls.append(el("button", { class: "ghost", onClick: () => answer(null) }, "I don’t see it"));
+    } else ask();
     shownAt = performance.now();
+  }
+
+  /* Playing a move on the board adds it to the list; nothing is sent until
+   * you check, so the order and the call can still be changed. */
+  function list(uci) {
+    if (busy || waiting || !item) return;
+    if (listed.includes(uci)) toast(`${item.sans[uci]} is already on your list.`);
+    else if (listed.length === LISTED) toast("Three moves listed. Take one off to add another.");
+    else listed.push(uci);
+    ask();
+  }
+
+  function ask() {
+    board.setState({ ...item.state, last: null });
+    board.setDecorations({ arrows: listed.map((uci, i) => (
+      { from: uci.slice(0, 2), to: uci.slice(2, 4), kind: i ? "alt" : "best" })) });
+    const side = item.turn === "white" ? "White" : "Black";
+    panel.replaceChildren(
+      el("p", { class: "gym-ask" }, `How is it for ${side}, with best play?`),
+      el("div", { class: "chips gym-calls", role: "group", "aria-label": "Who is better" },
+        VERDICTS.map(([key, label]) => el("button", {
+          class: `chip${key === verdict ? " on" : ""}`, "aria-pressed": String(key === verdict),
+          onClick: () => { verdict = key; ask(); },
+        }, label))),
+      el("p", { class: "gym-ask" }, "Your top three moves, best first. Play them on the board."),
+      el("ol", { class: "gym-list" }, Array.from({ length: LISTED }, (_, i) => {
+        const uci = listed[i];
+        if (!uci) return el("li", { class: "faint" }, i ? "—" : "your answer");
+        return el("li", {}, el("strong", {}, item.sans[uci]),
+          i ? el("button", { class: "ghost tiny", onClick: () => { listed.splice(i, 1); listed.unshift(uci); ask(); } }, "Make first") : null,
+          el("button", { class: "ghost tiny", "aria-label": `Remove ${item.sans[uci]}`,
+            onClick: () => { listed.splice(i, 1); ask(); } }, "✕"));
+      })));
+    const missing = [verdict ? null : "say who is better",
+      listed.length < LISTED ? `add ${LISTED - listed.length} more` : null].filter(Boolean);
+    controls.replaceChildren(
+      el("button", { class: "primary", disabled: !listed.length, onClick: () => answer(listed[0]) }, "Check"),
+      el("button", { class: "ghost", onClick: () => { listed = []; answer(null); } }, "I don’t see it"),
+      el("p", { class: "sub gym-missing" }, listed.length && missing.length ? `You can still ${missing.join(" and ")}.` : ""));
   }
 
   async function answer(uci) {
@@ -159,7 +224,8 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
     board.setFrozen(true);
     let result;
     try {
-      result = await api("/api/gym/answer", { mode, id: item.id, uci, ms: Math.round(performance.now() - shownAt) });
+      result = await api("/api/gym/answer", { mode, id: item.id, uci, ms: Math.round(performance.now() - shownAt),
+        ...(mode === "checkup" ? {} : { verdict, listed }) });
     } catch (error) {
       if (alive) { toast(error.message); busy = false; next(); }
       return;
@@ -180,7 +246,7 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
     waiting = true;
     showFeedback(result.feedback, uci);
     controls.replaceChildren(nextButton(result.last),
-      el("button", { class: "ghost", onClick: () => go("xray", { fen: item.fen, uci: result.feedback.best }) }, "X-ray"));
+      ...openButtons({ el, beside }, item.fen, item.turn, result.feedback.best));
   }
 
   const nextButton = (last) => {
@@ -194,6 +260,7 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
     tally.right += told.correct ? 1 : 0;
     const at = item.id;
     const arrows = [{ from: told.best.slice(0, 2), to: told.best.slice(2, 4), kind: "best" }];
+    const place = told.listed.findIndex((move) => move.uci === told.best);
     if (uci && !told.correct) arrows.push({ from: uci.slice(0, 2), to: uci.slice(2, 4), kind: "bad" });
     board.setState({ ...item.state, last: null });
     board.setDecorations({ arrows });
@@ -203,10 +270,12 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
       el("p", { class: "gym-result" }, el("strong", { class: told.correct ? "good-text" : "bad-text" },
         told.correct ? "Yes. " : uci ? "No. " : ""),
       told.correct ? `${told.best_san} is best.`
-        : `The move is ${told.best_san}.${uci ? ` ${told.played_san} gives up ${Math.round(told.lost)} win%.` : ""}`),
+        : `The move is ${told.best_san}.${uci ? ` ${told.played_san} gives up ${Math.round(told.lost)} win%.` : ""}${
+          place > 0 ? ` You had the best move as number ${place + 1}.` : ""}`),
       el("p", {}, told.kind_text, " ", told.on_sight
         ? "The net sees it without searching, so it is a shape to remember."
         : "The net needs to search for it, so expect to calculate."),
+      ...judged(told),
       told.hotspot ? el("p", {}, told.hotspot) : null,
       told.line.length > 1 ? el("p", { class: "sub" }, `Then: ${told.line.slice(1, 7).join(" ")}`) : null,
       why,
@@ -215,9 +284,26 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
       if (!alive || item?.id !== at || !waiting) return;
       why.classList.remove("sub");
       why.textContent = result.headline;
-      board.setDecorations({ arrows, marks: Object.fromEntries(result.pieces.filter((p) => p.matters).slice(0, 4)
-        .map((p, i) => [p.square, p.drop < 0 ? "against" : i === 0 ? "heat3" : "heat1"])) });
+      board.setDecorations({ arrows, marks: Object.fromEntries(result.pieces
+        .filter((p) => p.matters && p.group !== "material").slice(0, 4)
+        .map((p) => [p.square, `job-${p.group}`])) });
     }, () => { if (alive && item?.id === at) why.textContent = ""; });
+  }
+
+  function judged(told) {
+    const near = told.borderline ? ", close to the line, so either call counts" : "";
+    const call = `With best play you are ${told.verdict} (${Math.round(told.win)} win%${near}).`;
+    const right = told.verdict_right;
+    const cell = (move) => el("td", {}, move ? [el("strong", {}, move.san), ` ${Math.round(move.win)}%`] : "—");
+    return [
+      el("p", {}, right === null ? null : el("strong", { class: right ? "good-text" : "bad-text" },
+        right ? "Right call. " : `You said ${told.said}. `), call),
+      el("table", { class: "gym-top" },
+        el("thead", {}, el("tr", {}, el("th", {}, ""), el("th", {}, "Engine’s top three"), el("th", {}, "Yours"), el("th", {}, "Rank of yours"))),
+        el("tbody", {}, told.top.map((move, i) => el("tr", {}, el("td", { class: "muted" }, i + 1), cell(move), cell(told.listed[i]),
+          el("td", { class: told.listed[i]?.in_top ? "good-text" : "muted" },
+            told.listed[i] ? `${told.listed[i].place}${told.listed[i].in_top ? " ✓" : ""}` : ""))))),
+    ];
   }
 
   function finish(message) {
@@ -241,7 +327,7 @@ async function viewSession(mode, { el, api, go, toast, onLeave }) {
 
 /* ---------- misses ---------- */
 
-async function viewMisses({ el, api, go }) {
+async function viewMisses({ el, api, go, beside }) {
   const { items } = await api("/api/gym/misses");
   return el("div", { class: "gym" },
     el("div", { class: "view-title" }, el("h1", {}, "Misses"),
@@ -253,7 +339,8 @@ async function viewMisses({ el, api, go }) {
       mini.setState(staticState(item.fen));
       mini.arrow(item.best.slice(0, 2), item.best.slice(2, 4));
       return el("div", { class: "xr-example" }, host,
-        el("button", { class: "ghost", onClick: () => go("xray", { fen: item.fen, uci: item.best }) }, `Why ${item.best_san}?`),
+        el("div", { class: "sub" }, `Best: ${item.best_san}`),
+        el("div", { class: "row tight" }, openButtons({ el, beside }, item.fen, item.fen.split(" ")[1] === "b" ? "black" : "white", item.best)),
         el("div", { class: "sub" }, item.played_san ? `You played ${item.played_san}, −${Math.round(item.lost)} win%` : "You passed"));
     })) : el("p", { class: "sub" }, "Nothing here yet."));
 }

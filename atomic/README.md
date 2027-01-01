@@ -99,6 +99,13 @@ repertoire, and a board to play any position out on — all at
 http://127.0.0.1:8771. The generators, the trap scan, and the difficulty rater
 can be started and watched from there too.
 
+Beside a puzzle, `U` saves it as an unfamiliar type (grouped by theme or a name of
+your own) and `L` marks it as one you learned from, with a note, to review later.
+Neither shows its details until the puzzle is over. The **Improvement** page draws
+the solve rate per theme as a circle and trains what you missed, all together or
+by theme. In **Training** practice you also call the position winning, equal or
+losing and list three moves before the answer.
+
 `openings` is what makes the book memorable. Atomic has no ECO and almost no
 published names, so lines are named in the grammar standard chess already uses
 — Defence, Gambit, Attack, Counterattack — and each suffix is a *test* over the

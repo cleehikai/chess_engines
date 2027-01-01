@@ -7,16 +7,34 @@
  * browser except a colour.
  */
 
-import { Board, staticState } from "/board.js";
+import { Board, parseFen, pieceNode, staticState } from "/board.js";
 
 const PAGES = [["position", "This position"], ["atlas", "Hotspots"], ["net", "Inside the net"]];
 const PIECES = ["pawn", "knight", "bishop", "rook", "queen", "king"];
+
+/* What a piece is doing for the move. The server decides which; see `_role` in
+ * trainer/xray.py. Shown in this order, and only the groups that have pieces. */
+const JOBS = [
+  ["target", () => "What the move goes after", "The pieces it takes or threatens to take."],
+  ["threat", (me, other) => `${other} threats it has to respect`, "Because of these, other moves fail or lose something."],
+  ["helper", (me) => `${me} pieces that make it work`, "Take one away and the move gets worse."],
+  ["blocker", (me, other) => `${other} pieces in their own way`, "They block the answer their own side would like."],
+  ["pinned", () => "Stuck in front of a king", "If one moves, its king is open to attack."],
+  ["stake", (me) => `What ${me} would lose otherwise`, "Other moves leave these to be taken."],
+  ["rival", () => "Why other moves fall short", "These stop another move from being just as good."],
+  ["against", () => "What counts against it", "The move would be even better without these."],
+];
+const SHOWN = 3;         // pieces per group before the rest fold away
+const LARGE = 25, MEDIUM = 12;    // win% that makes a piece decisive, or important
+
 const signed = (value, digits = 1) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits)}`;
 const percent = (value) => `${Math.round(value * 100)}%`;
 
 export async function viewXray(query, ctx) {
   const page = PAGES.some(([name]) => name === query.get("page")) ? query.get("page") : "position";
   const { el, go } = ctx;
+  // Over another page there is one position to look at and a bar above it.
+  if (ctx.beside) return el("div", { class: "xr" }, await viewPosition(query, ctx));
   const body = await { position: viewPosition, atlas: viewAtlas, net: viewNet }[page](query, ctx);
   return el("div", { class: "xr" },
     el("div", { class: "chips xr-pages", role: "tablist" }, PAGES.map(([name, label]) => el("button", {
@@ -28,7 +46,7 @@ export async function viewXray(query, ctx) {
 
 /* ---------- one position ---------- */
 
-async function viewPosition(query, { el, api, go, toast, onLeave }) {
+async function viewPosition(query, { el, api, go, toast, onLeave, onPosition, beside }) {
   let fen = query.get("fen") || localStorage.getItem("atomic-xray-fen");
   if (!fen) fen = (await api("/api/new", {})).fen;
   let state;
@@ -39,7 +57,8 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
     localStorage.removeItem("atomic-xray-fen");
     throw error;
   }
-  localStorage.setItem("atomic-xray-fen", fen);
+  if (!beside) localStorage.setItem("atomic-xray-fen", fen);
+  onPosition?.(fen);
 
   let alive = true;
   let ticket = 0;
@@ -56,53 +75,128 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
   const headline = el("p", { class: "xr-headline", "aria-live": "polite" });
   const title = el("h1", {}, "Why this move?");
   const layers = el("div", { class: "chips" });
+  const jobs = el("div", { class: "xr-jobs" });
   const pieces = el("div", { class: "xr-pieces" });
-  const splitBox = el("div", { class: "card" }, el("h2", {}, "Pattern or calculation"), el("p", { class: "sub" }, "Looking…"));
-  const plansBox = el("div", { class: "card" }, el("h2", {}, "What each side wants"), el("p", { class: "sub" }, "Looking…"));
+  const numbers = el("details", { class: "disclosure quiet", hidden: true },
+    el("summary", {}, "The numbers behind this"), layers, pieces);
+  const fold = (name) => {
+    const answer = el("span", { class: "sub" }, "looking…");
+    const inside = el("div", { class: "xr-fold-body" });
+    return { answer, inside, node: el("details", { class: "card xr-fold" }, el("summary", {}, el("strong", {}, name), answer), inside) };
+  };
+  const splitBox = fold("Pattern or calculation");
+  const plansBox = fold("What each side wants");
+  const failed = (box, message) => { box.answer.textContent = "not available"; box.inside.replaceChildren(el("p", { class: "sub" }, message)); };
 
   function reset(move = uci) {
     board.setState({ ...state, last: null });
     decorate(null, move);
   }
 
+  /** Every piece with a job, by job. Pieces that could not be taken off count:
+   * the reason they could not is itself the job. */
+  const withJobs = (result) => [...(result?.untested || []), ...(result?.pieces || []).filter((row) => row.matters)]
+    .filter((row) => row.group && row.group !== "material");
+
   function decorate(result, move = uci) {
     const marks = {};
-    const top = result?.pieces.find((row) => row.matters)?.drop;
-    for (const row of result?.pieces || []) {
-      if (!row.matters) continue;
-      const share = Math.abs(row.drop / top);
-      marks[row.square] = row.drop < 0 ? "against" : share > 0.66 ? "heat3" : share > 0.33 ? "heat2" : "heat1";
+    const count = {};
+    for (const row of withJobs(result)) {
+      count[row.group] = (count[row.group] || 0) + 1;
+      if (count[row.group] <= SHOWN) marks[row.square] = `job-${row.group}`;
     }
-    board.setDecorations({
-      marks, arrows: move ? [{ from: move.slice(0, 2), to: move.slice(2, 4), kind: "best" }] : [],
-    });
+    board.setDecorations({ marks, arrows: arrowOf(move) });
+  }
+
+  const arrowOf = (move, kind = "best") => (move ? [{ from: move.slice(0, 2), to: move.slice(2, 4), kind }] : []);
+
+  /** One piece on its own, with the move that shows its job. */
+  function point(row) {
+    const mover = row.arrow && parseFen(state.fen)[row.arrow.from];
+    // Red for the other side's move. Our own follow-ups start on a square that
+    // may be empty until the move is played.
+    const theirs = mover && (mover === mover.toUpperCase()) !== (state.turn === "white");
+    const same = row.arrow && uci?.startsWith(row.arrow.from + row.arrow.to);
+    board.setDecorations({ marks: { [row.square]: `job-${row.group}` },
+      arrows: [...arrowOf(uci), ...(row.arrow && !same ? [{ ...row.arrow, kind: theirs ? "bad" : "hint" }] : [])] });
+  }
+
+  function jobRow(row, result) {
+    const size = row.drop === undefined ? "" : Math.abs(row.drop) >= LARGE ? "decisive"
+      : Math.abs(row.drop) >= MEDIUM ? "important" : "minor";
+    const letter = row.piece === "knight" ? "n" : row.piece[0];
+    const show = () => point(row);
+    const rest = () => decorate(result);
+    return el("div", { class: "xr-job", tabindex: "0", onPointerenter: show, onPointerleave: rest, onFocus: show, onBlur: rest },
+      pieceNode(row.color === "white" ? letter.toUpperCase() : letter),
+      el("div", {},
+        el("div", { class: "xr-job-top" },
+          el("strong", {}, `${row.piece[0].toUpperCase()}${row.piece.slice(1)} on ${row.square}`),
+          size ? el("span", { class: `xr-size ${size}` }, size) : null),
+        el("div", {}, row.text)));
+  }
+
+  function paintJobs(result) {
+    jobs.textContent = "";
+    const me = state.turn === "white" ? "White" : "Black";
+    const other = me === "White" ? "Black" : "White";
+    const all = withJobs(result);
+    for (const [key, name, what] of JOBS) {
+      const rows = all.filter((row) => row.group === key);
+      if (!rows.length) continue;
+      const more = rows.slice(SHOWN);
+      jobs.append(el("section", { class: `xr-group ${key}` },
+        el("h3", {}, name(me, other)), el("p", { class: "sub" }, what),
+        rows.slice(0, SHOWN).map((row) => jobRow(row, result)),
+        more.length ? el("details", { class: "disclosure quiet" }, el("summary", {}, `${more.length} more`),
+          more.map((row) => jobRow(row, result))) : null));
+    }
+    const plain = result.pieces.filter((row) => row.matters && row.group === "material");
+    if (plain.length) {
+      jobs.append(el("details", { class: "disclosure quiet" },
+        el("summary", {}, `${plain.length} ${plain.length === 1 ? "piece" : "pieces"} with no clear job`),
+        el("p", { class: "sub" }, "Taking these off changes the comparison, but no line shows them doing anything in particular. "
+          + `Usually that is only the material count: ${plain.map((row) => row.name).join(", ")}.`)));
+    }
+    if (!all.length && !plain.length) jobs.append(el("p", { class: "sub" }, "No single piece makes a real difference here."));
   }
 
   function paint() {
     layers.replaceChildren(...[["search", "With search"], ["net", "Net only"]].map(([name, label]) => el("button", {
       class: `chip${name === layer ? " on" : ""}`, "aria-pressed": String(name === layer),
-      onClick: () => { layer = name; paint(); },
+      onClick: () => { layer = name; paint(); if (!answers[name]) load(name, ticket); },
     }, label)));
-    // The net answers first; say so rather than show it under the wrong name.
-    const result = answers[layer];
-    pieces.textContent = "";
-    if (result instanceof Error) {
-      headline.textContent = result.message;
+    const main = answers.search;
+    numbers.hidden = !main || main instanceof Error || main.edge === null;
+    if (main instanceof Error) {
+      headline.textContent = main.message;
+      jobs.textContent = "";
       return decorate(null);
     }
-    if (!result) {
+    if (!main) {
       headline.textContent = "Taking pieces off one at a time and searching again…";
+      jobs.textContent = "";
       return decorate(null);
     }
-    title.textContent = `Why ${result.san}?`;
-    headline.textContent = result.headline;
-    decorate(result);
-    if (result.edge === null) return;
-    const rows = result.pieces.filter((row) => row.matters).slice(0, 7);
+    title.textContent = `Why ${main.san}?`;
+    headline.textContent = main.headline;
+    decorate(main);
+    if (main.edge !== null) paintJobs(main);
+    paintNumbers(answers[layer]);
+  }
+
+  /** The measurement itself, for whoever wants to check it. */
+  function paintNumbers(result) {
+    pieces.textContent = "";
+    if (!result || result instanceof Error || result.edge === null) {
+      pieces.append(el("p", { class: "sub" }, result ? result.message || result.headline : "Looking…"));
+      return;
+    }
+    const rows = result.pieces.filter((row) => row.matters);
     const most = Math.max(...rows.map((row) => Math.abs(row.drop)), 1e-6);
     pieces.append(
       el("p", { class: "sub" }, layer === "search"
-        ? `${result.san} is ${result.edge.toFixed(1)} win% ${result.edge < 0 ? "from" : "over"} the best alternative. How that changes when a piece is removed:`
+        ? `${result.san} is ${Math.abs(result.edge).toFixed(1)} win% ${result.edge < 0 ? "behind" : "ahead of"} the best alternative. How that changes when a piece is removed:`
         : `The net likes ${result.san} ${result.edge.toFixed(1)} pawns more than a typical move. How that changes when a piece is removed:`),
       ...rows.map((row) => el("div", { class: "xr-piece" },
         el("div", { class: "xr-piece-top" },
@@ -128,21 +222,22 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
     return [...parts, ...row.relations].join(" · ") || "Its part in the move is indirect";
   }
 
+  async function load(name, mine) {
+    let result;
+    try { result = await api("/api/xray", { fen, uci, layer: name }); } catch (error) { result = error; }
+    if (!alive || mine !== ticket) return;
+    answers[name] = result;
+    paint();
+  }
+
   async function ask(move) {
     const mine = ++ticket;
     uci = move;
     answers = {};
+    layer = "search";
     reset(move);
     paint();
-    const load = async (name) => {
-      let result;
-      try { result = await api("/api/xray", { fen, uci, layer: name }); } catch (error) { result = error; }
-      if (!alive || mine !== ticket) return;
-      answers[name] = result;
-      if (name === layer) paint();
-    };
-    await load("net");
-    if (alive && mine === ticket) await load("search");
+    await load("search", mine);
   }
 
   const sanButton = (move, text) => el("button", {
@@ -151,14 +246,14 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
 
   function paintSplit(split) {
     const kind = { pattern: "Pattern", calculation: "Calculation", check: "In check" }[split.kind];
-    splitBox.replaceChildren(el("h2", {}, "Pattern or calculation"),
-      el("p", {}, el("strong", {}, `${kind}. `), split.text));
+    splitBox.answer.textContent = kind;
+    splitBox.inside.replaceChildren(el("p", {}, split.text));
     if (split.moves.length) {
-      splitBox.append(el("p", { class: "sub" }, "What the net likes on sight:"),
+      splitBox.inside.append(el("p", { class: "sub" }, "What the net likes on sight:"),
         el("div", { class: "row tight" }, split.moves.map((move) => sanButton(move, `${move.san} ${signed(move.score)}`))));
     }
     if (split.changes.length > 1) {
-      splitBox.append(el("p", { class: "sub" }, `Search changed its mind: ${split.changes.slice(-6).map((c) =>
+      splitBox.inside.append(el("p", { class: "sub" }, `Search changed its mind: ${split.changes.slice(-6).map((c) =>
         `${c.san} (${c.nodes.toLocaleString()})`).join(" → ")}.`));
     }
   }
@@ -171,14 +266,16 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
         ? "cannot be tested, a king is in check." : `${line || "nothing"}${end}.`);
     };
     const other = plans.turn === "white" ? "Black" : "White";
-    plansBox.replaceChildren(el("h2", {}, "What each side wants"),
-      el("p", { class: "sub" }, "If the other side kept passing:"),
+    const first = plans.mine.moves[0], theirs = plans.theirs.moves[0];
+    plansBox.answer.textContent = [first && `${plans.turn === "white" ? "White" : "Black"}: ${first.san}`,
+      theirs && `${other}: ${theirs.san}`].filter(Boolean).join(", ");
+    plansBox.inside.replaceChildren(el("p", { class: "sub" }, "If the other side kept passing:"),
       run(plans.mine, plans.turn === "white" ? "White" : "Black"), run(plans.theirs, other));
     if (plans.forcing) {
-      plansBox.append(el("p", { class: "sub" }, "Only one or two moves are playable here, so there is no time for plans."));
+      plansBox.inside.append(el("p", { class: "sub" }, "Only one or two moves are playable here, so there is no time for plans."));
     } else {
       const label = { plan: "keeps", sometimes: "sometimes keeps", "now or never": "now or never", untested: "not enough to test" };
-      plansBox.append(el("p", { class: "sub" }, "Play something else first. Is the move still good a turn later?"),
+      plansBox.inside.append(el("p", { class: "sub" }, "Play something else first. Is the move still good a turn later?"),
         el("table", {}, el("tbody", {}, plans.ideas.map((idea) => el("tr", {},
           el("td", {}, sanButton(idea)),
           el("td", {}, label[idea.kind]),
@@ -186,19 +283,19 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
     }
   }
 
-  const fill = async (path, box, painter, name) => {
+  const fill = async (path, box, painter) => {
     try {
       const result = await api(path, { fen });
       if (alive) painter(result);
     } catch (error) {
-      if (alive) box.replaceChildren(el("h2", {}, name), el("p", { class: "sub" }, error.message));
+      if (alive) failed(box, error.message);
     }
   };
 
   board.setState(state);
   if (state.over) {
     headline.textContent = "The game is over here.";
-    splitBox.hidden = plansBox.hidden = true;
+    splitBox.node.hidden = plansBox.node.hidden = true;
   } else {
     headline.textContent = "Looking for the engine's move…";
     (async () => {
@@ -210,11 +307,11 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
         first ||= split.best.uci;
       } catch (error) {
         if (!alive) return;
-        splitBox.replaceChildren(el("h2", {}, "Pattern or calculation"), el("p", { class: "sub" }, error.message));
+        failed(splitBox, error.message);
         if (!first) { headline.textContent = error.message; return; }
       }
       if (!ticket) await ask(first);
-      if (alive) await fill("/api/xray/plans", plansBox, paintPlans, "What each side wants");
+      if (alive) await fill("/api/xray/plans", plansBox, paintPlans);
     })();
   }
 
@@ -224,18 +321,15 @@ async function viewPosition(query, { el, api, go, toast, onLeave }) {
 
   return el("div", { class: "xr-position" },
     el("div", { class: "xr-board" }, host,
-      el("p", { class: "sub xr-legend" },
-        el("span", { class: "xr-key heat3" }), "the move needs it",
-        el("span", { class: "xr-key against" }), "it works against the move"),
-      el("p", { class: "sub" }, "Make any move on the board to ask about it."),
-      el("div", { class: "row tight" }, paste, el("button", { class: "ghost", onClick: open }, "Open"),
+      el("p", { class: "sub" }, "Point at a piece in the list to see its part. Make any move on the board to ask about it."),
+      el("div", { class: "row tight" }, ...(beside ? [] : [paste, el("button", { class: "ghost", onClick: open }, "Open")]),
         el("button", { class: "ghost", onClick: () => board.setFlipped(!board.flipped) }, "Flip"),
         el("button", { class: "ghost", onClick: () => (uci
           ? api("/api/move", { fen, uci }).then((next) => go("xray", { fen: next.fen }), (error) => toast(error.message))
           : null) }, "Play the move"),
-        el("button", { class: "ghost", onClick: () => go("analysis", { fen }) }, "Analysis"))),
+        beside ? null : el("button", { class: "ghost", onClick: () => go("analysis", { fen }) }, "Analysis"))),
     el("div", { class: "xr-panel" },
-      el("div", { class: "card" }, title, headline, layers, pieces), splitBox, plansBox));
+      el("div", { class: "card" }, title, headline, jobs, numbers), splitBox.node, plansBox.node));
 }
 
 /* ---------- the atlas ---------- */

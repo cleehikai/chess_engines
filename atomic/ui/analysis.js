@@ -69,14 +69,14 @@ const opponentOf = (game) => (game.my_color === "black" ? game.white : game.blac
 function scoreText(line, turn) {
   const sign = turn === "white" ? 1 : -1;
   if (line.mate !== null && line.mate !== undefined) {
-    return (sign * line.mate > 0 ? "#" : "−#") + Math.abs(line.mate);
+    return (sign * line.mate > 0 ? "M" : "−M") + Math.abs(line.mate);
   }
   if (line.cp === null || line.cp === undefined) return "";
   const pawns = (sign * line.cp) / 100;
   return (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(1);
 }
 
-export async function viewAnalysis(query, { el, api, go, toast, evalGraph, improveButton, onLeave }) {
+export async function viewAnalysis(query, { el, api, go, toast, evalGraph, improveButton, onLeave, onPosition }) {
   document.body.classList.add("analysis-view");
 
   /* ---------- which game ---------- */
@@ -114,6 +114,8 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
   let ticket = 0;
   let quickTimer = null, deepTimer = null;
   const known = new Map(); // fen -> { deep, data }
+  const nextMove = new Map(); // fen -> the best move, from the game or a line
+  for (const move of plies) if (move.best_uci) nextMove.set(move.fen, move.best_uci);
   let style = localStorage.getItem("atomic-style") || "best";
   if (!STYLES.some(([name]) => name === style)) style = "best";
   let styleTimer = null;
@@ -168,20 +170,54 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
     return marks;
   };
 
-  function restingDecorations() {
-    if (!shown || shown.fen !== here().fen) return { marks: {}, arrows: [] };
-    const danger = shown.ideas.find((idea) => idea.kind === "danger");
-    const best = linesNow()[0];
-    const arrows = [...(danger?.arrows || [])];
-    if (best) arrows.push({ from: best.uci.slice(0, 2), to: best.uci.slice(2, 4), kind: "best" });
-    return { marks: {}, arrows };
+  /** The move to point at on the board as it stands, or null if none is known.
+   * There is an arrow whenever there is a move to make: a style with nothing
+   * to offer, or a search still running, falls back to the best move so far. */
+  function bestNow() {
+    const step = stepNow();
+    if (step) return preview.line.steps[preview.k]?.uci || nextMove.get(step.fen);
+    const { fen: at } = here();
+    return (shown?.fen === at && linesNow()[0]?.uci)
+      || known.get(at)?.data.lines[0]?.uci || nextMove.get(at);
   }
 
   function decorate(override = null) {
     const step = stepNow();
-    if (override) board.setDecorations(override);
-    else if (step) board.setDecorations({ marks: zoneMarks(step.zone), arrows: step.arrows });
-    else board.setDecorations(restingDecorations());
+    const danger = shown?.fen === here().fen
+      && shown.ideas?.find((idea) => idea.kind === "danger");
+    const extra = override ? override.arrows
+      // A threat made by the step is grey, so blue always means "best move".
+      : step ? step.arrows.map((arrow) => ({ ...arrow, kind: arrow.kind === "best" ? "alt" : arrow.kind }))
+        : danger?.arrows || [];
+    const best = bestNow();
+    const arrows = extra.filter((arrow) => arrow.from + arrow.to !== best?.slice(0, 4));
+    if (best) arrows.push({ from: best.slice(0, 2), to: best.slice(2, 4), kind: "best" });
+    board.setDecorations({ marks: override?.marks || (step ? zoneMarks(step.zone) : {}), arrows });
+    if (!best) findBest();
+  }
+
+  /** At the end of a line nothing says what comes next, so ask. */
+  const asked = new Set();
+  async function findBest() {
+    const now = fenNow();
+    if (!stepNow() || asked.has(now)) return;
+    asked.add(now);
+    try {
+      const { lines } = await api("/api/evaluate", { fen: now, ...QUICK });
+      if (!lines.length) return;
+      nextMove.set(now, lines[0].uci);
+      if (fenNow() === now) decorate();
+    } catch { asked.delete(now); }
+  }
+
+  /** Remember the moves inside each line: they answer the positions in it. */
+  function learn(insight) {
+    for (const line of insight.lines || []) {
+      line.steps.forEach((step, i) => {
+        const next = line.steps[i + 1];
+        if (next && !nextMove.has(step.fen)) nextMove.set(step.fen, next.uci);
+      });
+    }
   }
 
   function paintBoard() {
@@ -193,6 +229,7 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
       ? { ...base, last: step.uci, blast: step.blast, check: step.check }
       : { ...base, last: node.uci || null, blast: node.blast || [] });
     decorate();
+    onPosition?.(now);
   }
 
   /** Ask the referee what may be moved in the position on the board. */
@@ -215,13 +252,57 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
     }, 60);
   }
 
-  function paintBar(insight) {
-    const white = insight.verdict.white ?? (insight.result === "1-0" ? 100
-      : insight.result === "0-1" ? 0 : 50);
+  /** The line that decides the verdict: the engine's first, unless any search
+   * of this position, a style's included, has found a forced win or a faster one. */
+  function topLine() {
+    const found = STYLES.flatMap(([name]) => {
+      const lines = styled.get(`${name} ${shown.fen}`);
+      return Array.isArray(lines) ? lines : [];
+    });
+    const wins = [...shown.lines, ...found].filter((line) => line.mate > 0);
+    return wins.sort((a, b) => a.mate - b.mate)[0] || shown.lines[0];
+  }
+
+  function paintHead() {
+    const top = topLine();
+    const forced = top?.mate ?? null;
+    const white = shown.verdict.white;
+    const side = shown.turn === "white" ? "White" : "Black";
+    headline.textContent = forced > 0 ? `${side} wins by force in ${forced}` : shown.verdict.text;
+    // With a forced win the headline already says how far away it is.
+    chance.textContent = (forced === null
+      ? `${Math.min(99, Math.round(Math.max(white, 100 - white)))}%, ` : "") + `${side} to move`;
+  }
+
+  /** The bar's reading for what is on the board: White's share, and the label.
+   * A forced win counts down in moves; 100 would hide how far away it is. */
+  function barReading() {
+    const result = (text) => ({ white: { "1-0": 100, "0-1": 0 }[text] ?? 50, text: text === "1/2-1/2" ? "½" : text });
+    if (shown.over) return result(shown.result);
+    const step = stepNow();
+    const line = step ? preview.line : topLine();
+    if (!line) return { white: 50, text: "" };
+    if (step) {
+      const [men] = step.fen.split(" ");
+      if (!men.includes("k")) return result("1-0");
+      if (!men.includes("K")) return result("0-1");
+    }
+    const white = shown.turn === "white" ? line.win : 100 - line.win;
+    if (line.mate === null || line.mate === undefined) {
+      return { white, text: Math.min(99, Math.round(Math.max(white, 100 - white))) };
+    }
+    const plies = line.mate > 0 ? 2 * line.mate - 1 : -2 * line.mate;
+    const left = Math.ceil((plies - (step ? preview.k : 0)) / 2);
+    return left > 0 ? { white, text: `M${left}` } : result(white > 50 ? "1-0" : "0-1");
+  }
+
+  function paintBar() {
+    if (!shown) return;
+    const { white, text } = barReading();
     bar.classList.add("on");
     bar.classList.toggle("flipped", board.flipped);
     barFill.style.height = `${white}%`;
-    barScore.textContent = Math.round(Math.max(white, 100 - white));
+    barScore.textContent = text;
     barScore.classList.toggle("low", (white >= 50) !== board.flipped);
     barScore.classList.toggle("on-fill", white >= 50);
   }
@@ -271,17 +352,14 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
     ideasBox.textContent = "";
     linesBox.textContent = "";
     styleBar.hidden = Boolean(insight.over);
-    paintBar(insight);
+    paintBar();
     if (insight.over) {
       headline.textContent = insight.result === "1-0" ? "White won"
         : insight.result === "0-1" ? "Black won" : "Draw";
       chance.textContent = "Game over";
       return;
     }
-    const white = insight.verdict.white;
-    headline.textContent = insight.verdict.text;
-    chance.textContent = `${Math.round(Math.max(white, 100 - white))}%, `
-      + `${insight.turn === "white" ? "White" : "Black"} to move`;
+    paintHead();
 
     for (const idea of insight.ideas) {
       const show = () => { if (!preview) decorate({ marks: zoneMarks(idea.zone, idea.focus), arrows: idea.arrows }); };
@@ -334,6 +412,8 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
       // While a line is playing the list stays put; closing it repaints.
       if (here() !== node || style !== name || preview || !shown) return;
       fillLines();
+      paintHead();
+      paintBar();
       decorate();
     }, delay);
   }
@@ -427,6 +507,7 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
         const insight = await api("/api/insight", { fen: node.fen, ...budget });
         // Two searches can land out of order; never let the quick one win.
         if (deep || !known.get(node.fen)?.deep) known.set(node.fen, { deep, data: insight });
+        learn(insight);
         if (mine !== ticket) return;
         // Swapping the lines under a preview would pull the page out from
         // under the reader. It is applied when the preview closes.
@@ -468,6 +549,7 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
     paintBoard();
     paintCaption();
     paintLines();
+    paintBar();
     wantLegal();
   }
 
@@ -693,7 +775,7 @@ export async function viewAnalysis(query, { el, api, go, toast, evalGraph, impro
   };
   function flip() {
     board.setFlipped(!board.flipped);
-    if (shown) paintBar(shown);
+    paintBar();
   }
   // A mouse click should not leave focus on a button, or Space would press it
   // again instead of playing the line.

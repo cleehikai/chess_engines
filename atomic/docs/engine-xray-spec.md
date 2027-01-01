@@ -28,6 +28,13 @@ move*, not to the position.
 - A piece whose removal makes the position or the move illegal is reported as
   untestable, never as unimportant.
 
+- **Jobs** (search layer): each piece that matters gets one job, read off the
+  lines the search found: target, threat, helper, blocker (in its own side's
+  way), pinned in front of a king, at stake, rules out another move, or counts
+  against the move. A piece with no line to show for it is listed as having no
+  clear job, usually only material. An untestable piece still gets a job if the
+  reason it cannot be removed is one (it shields a king, or is captured).
+
 **Gate:** on a constructed position the captured/attacked piece ranks first.
 
 ## 2. Hotspot atlas: `trainer/atlas.py`, `GET /api/atlas`
@@ -83,7 +90,9 @@ feature that does not reappear under a second seed is not shown.
 ## Page
 
 One new tab, **X-ray**, plus "X-ray this position" on the Analysis menu:
-board with importance shading, then *Why / Wants / Pattern or calculation*.
+pieces grouped by job, with the numbers and *Wants / Pattern or calculation*
+folded under them. From a training round or a puzzle, X-ray and Analysis open
+over the page, with a button back to it (`openBeside` in `ui/trainer.js`).
 The atlas and concepts are sub-pages. Every example opens on the board.
 
 ## Rules for all five

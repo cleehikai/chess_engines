@@ -318,6 +318,8 @@ class Api:
             saved_type=one("type"),
             limit=min(int(one("limit") or 60), 500),
             order=one("order") or "recent",
+            # Lists you picked yourself are shown whole.
+            distinct=not (one("failed") == "1" or one("saved") or one("game")),
         )
         profile = puzzles.player_profile(db)
         rated_queue = one("rated") == "1"
@@ -1416,14 +1418,19 @@ class Api:
         with gym_bank.open_gym() as own:
             item = gym.next_item(own, str(payload.get("mode")))
         if not item["done"]:
-            item["state"] = _state(chess.variant.AtomicBoard(item["fen"]))
+            board = chess.variant.AtomicBoard(item["fen"])
+            item["state"] = _state(board)
+            # For the list you write out; every legal move, so it says nothing.
+            item["sans"] = {move.uci(): board.san(move) for move in board.legal_moves}
         return item
 
     @staticmethod
     def gym_answer(payload: dict) -> dict:
         with gym_bank.open_gym() as own:
             return gym.answer(own, str(payload.get("mode")), str(payload.get("id")),
-                              payload.get("uci") or None, payload.get("ms"))
+                              payload.get("uci") or None, payload.get("ms"),
+                              verdict=payload.get("verdict") or None,
+                              listed=[str(move) for move in payload.get("listed") or []])
 
     def style(self, db: sqlite3.Connection, payload: dict) -> dict:
         """Moves with a chosen character instead of the engine's favourites."""

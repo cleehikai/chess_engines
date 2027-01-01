@@ -82,7 +82,9 @@ CREATE TABLE IF NOT EXISTS answers (
     correct  INTEGER NOT NULL,
     lost     REAL NOT NULL,          -- win% given up
     ms       INTEGER,
-    at       REAL NOT NULL
+    at       REAL NOT NULL,
+    verdict  TEXT,                   -- your call: winning | equal | losing
+    listed   TEXT                    -- JSON list of uci, your answer first
 );
 CREATE UNIQUE INDEX IF NOT EXISTS answers_once
     ON answers(item, mode) WHERE mode != 'review';
@@ -109,6 +111,10 @@ def open_gym(path: Path | None = None) -> Iterator[sqlite3.Connection]:
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA foreign_keys=ON")
         db.executescript(_SCHEMA)
+        have = {row["name"] for row in db.execute("PRAGMA table_info(answers)")}
+        for column in ("verdict", "listed"):        # added after answers existed
+            if column not in have:
+                db.execute(f"ALTER TABLE answers ADD COLUMN {column} TEXT")
         yield db
     finally:
         db.close()

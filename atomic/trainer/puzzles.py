@@ -397,6 +397,11 @@ class Filter:
     #: the right default for a redo queue and the wrong one for a session of
     #: new material, so the two are separate flags and the page picks.
     unseen: bool = False
+    #: One puzzle per idea. A long endgame can yield several positions with the
+    #: same answer (one king step apart), which feels like the same puzzle over
+    #: and over. With this, only the first is offered, and with `unseen` having
+    #: tried one counts as having tried them all.
+    distinct: bool = False
     failed: bool = False
     #: Puzzles you set aside yourself: a kind from `saves.KINDS`, optionally
     #: narrowed to one of your unfamiliar types.
@@ -449,6 +454,13 @@ class Filter:
             clauses.append(
                 "NOT EXISTS (SELECT 1 FROM puzzle_attempts a WHERE a.puzzle_id = p.id)"
             )
+            if self.distinct:
+                clauses.append(
+                    "NOT EXISTS (SELECT 1 FROM puzzles q "
+                    "JOIN puzzle_attempts a ON a.puzzle_id = q.id "
+                    "WHERE q.game_id = p.game_id AND q.solver = p.solver "
+                    "AND q.solution = p.solution)"
+                )
         if self.failed:
             # Narrower than `unsolved`, and the one the improvement tab wants:
             # a puzzle you have *tried* and never solved. `unsolved` also
@@ -501,17 +513,27 @@ _ORDERS = {
 def search(db: sqlite3.Connection, spec: Filter) -> list[Puzzle]:
     where, params = spec._where()
     order = _ORDERS.get(spec.order, _ORDERS["recent"])
-    rows = db.execute(
-        f"{_WITH_RATING}{where} ORDER BY {order} LIMIT ?",
-        [*params, spec.limit],
-    )
-    return [_from_row(row) for row in rows]
+    rows = db.execute(f"{_WITH_RATING}{where} ORDER BY {order} LIMIT ?",
+                      [*params, -1 if spec.distinct else spec.limit])
+    if not spec.distinct:
+        return [_from_row(row) for row in rows]
+    first: dict[tuple, sqlite3.Row] = {}
+    for row in rows:
+        first.setdefault(_idea(row), row)
+    return [_from_row(row) for row in list(first.values())[:spec.limit]]
+
+
+def _idea(row: sqlite3.Row) -> tuple:
+    """What makes two puzzles the same to solve: one game, one side, one answer."""
+    return (row["game_id"] or row["id"], row["solver"], row["solution"])
 
 
 def count(db: sqlite3.Connection, spec: Filter) -> int:
     where, params = spec._where()
+    what = ("DISTINCT COALESCE(p.game_id, p.id) || ' ' || p.solver || ' ' || p.solution"
+            if spec.distinct else "*")
     return db.execute(
-        "SELECT COUNT(*) AS n FROM puzzles p "
+        f"SELECT COUNT({what}) AS n FROM puzzles p "
         "LEFT JOIN puzzle_ratings r ON r.puzzle_id = p.id" + where,
         params,
     ).fetchone()["n"]
