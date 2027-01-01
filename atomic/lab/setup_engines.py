@@ -112,12 +112,13 @@ def main() -> int:
     print("\nSmoke test, 1,000,000 nodes from the start position:")
     for name, (exe, net) in engines().items():
         engine = horizon.open_uci(exe, net)
+        label = engine.id.get("name")
         try:
             info = engine.analyse(chess.variant.AtomicBoard(), chess.engine.Limit(nodes=1_000_000))
         finally:
             engine.quit()
         print(f"  {name:<9} {info['score'].white()}  depth {info['depth']}  "
-              f"{info['nodes'] / info['time'] / 1e6:.2f} Mnps  {engine.id.get('name')}")
+              f"{info['nodes'] / info['time'] / 1e6:.2f} Mnps  {label}")
     report_machine()
     return 0
 

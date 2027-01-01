@@ -46,10 +46,12 @@ py -3.13 -m pytest -q tests/test_horizon.py tests/test_rules.py
 py -3.13 -m lab.baseline --quick
 ```
 
-Pass: no test failures, and every step prints a result. The quick numbers mean
+Pass: no test failures, and every step prints a result (about a minute in all).
+`test_rules.py` shows as skipped unless the Rust core is built, which this work does
+not need. The quick numbers mean
 nothing; they only prove the pipeline.
 
-## Stage 2: the real baseline (plug in, leave it alone for some hours)
+## Stage 2: the real baseline (plug in, leave it alone; allow one to three hours)
 
 ```powershell
 py -3.13 -m lab.baseline
@@ -76,7 +78,8 @@ numbers into `docs/stronger-engine-plan.md` either way.
    `pacman -S --needed git make curl mingw-w64-ucrt-x86_64-gcc`
 2. `git clone https://github.com/Belzedar94/Atomic-Stockfish`, check out
    `5701bce1`, and in `src` run `make -j4 build ARCH=x86-64-bmi2 COMP=mingw`.
-   That is the base: tuned search plus Varifish's 0.9 net. Keep the executable.
+   `./atomic-stockfish.exe bench` must report 741199 nodes (checked on the first
+   laptop). That is the base: tuned search plus Varifish's 0.9 net. Keep the executable.
 3. Check whether Varifish's 0.10 net is better in it: same executable on both
    sides of `lab.duel`, with `--a-net` set to `data/atomic-73d9477660ed.nnue`.
    The better one becomes the base.
